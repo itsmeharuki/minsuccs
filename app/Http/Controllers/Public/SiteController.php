@@ -1,0 +1,42 @@
+<?php
+
+namespace App\Http\Controllers\Public;
+
+use App\Domain\Content\Contracts\AnnouncementReader;
+use App\Domain\Content\Contracts\EventReader;
+use App\Domain\Content\Contracts\MediaUrlResolver;
+use App\Domain\Content\Contracts\NewsReader;
+use App\Domain\Content\Contracts\PageReader;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class SiteController
+{
+    public function __construct(private AnnouncementReader $announcements, private NewsReader $news, private EventReader $events, private PageReader $pages, private MediaUrlResolver $media) {}
+
+    public function home(): Response
+    {
+        return Inertia::render('public/Home', ['announcements' => $this->announcements->announcements(), 'news' => $this->news->news(), 'events' => $this->events->events(), 'programs' => $this->pages->listing('programs'), 'background' => $this->media->campusBackground()]);
+    }
+
+    public function listing(Request $request, PageReader $pages, string $kind): Response
+    {
+        $request->validate(['q' => ['nullable', 'string', 'max:120'], 'page' => ['nullable', 'integer', 'min:1']]);
+
+        return Inertia::render('public/Listing', ['kind' => $kind, 'records' => $pages->listing($kind, search: $request->string('q')->toString(), page: $request->integer('page', 1)), 'search' => $request->string('q')->toString()]);
+    }
+
+    public function detail(PageReader $pages, string $kind, string $slug): Response
+    {
+        $record = $pages->find($kind, $slug);
+        abort_unless($record, 404);
+
+        return Inertia::render('public/Detail', ['record' => $record]);
+    }
+
+    public function page(PageReader $pages, string $slug): Response
+    {
+        return Inertia::render('public/Information', ['slug' => $slug, 'record' => $pages->find('pages', $slug)]);
+    }
+}

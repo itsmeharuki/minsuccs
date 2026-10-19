@@ -1,0 +1,49 @@
+<?php
+
+namespace App\Http\Controllers\Student;
+
+use App\Domain\Academics\ReleasedGrades;
+use App\Domain\Academics\Student;
+use App\Domain\Content\Contracts\AnnouncementReader;
+use App\Domain\Content\Contracts\EventReader;
+use App\Domain\Content\Contracts\PageReader;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+
+class PortalController
+{
+    public function __construct(private AnnouncementReader $announcements, private EventReader $events) {}
+
+    public function dashboard(Request $request)
+    {
+        return Inertia::render('student/Portal', ['section' => 'dashboard', 'announcements' => $this->announcements->announcements('students'), 'events' => $this->events->events('students')]);
+    }
+
+    public function grades(Request $request, ReleasedGrades $grades)
+    {
+        return Inertia::render('student/Portal', ['section' => 'grades', 'grades' => $grades->forStudent($request->user())]);
+    }
+
+    public function content(Request $request, PageReader $pages, string $kind)
+    {
+        return Inertia::render('student/Portal', ['section' => $kind, 'records' => $pages->listing($kind, 'students', page: $request->integer('page', 1))]);
+    }
+
+    public function detail(PageReader $pages, string $kind, string $slug)
+    {
+        $record = $pages->find($kind, $slug, 'students');
+        abort_unless($record, 404);
+
+        return Inertia::render('student/Portal', ['section' => $kind, 'record' => $record]);
+    }
+
+    public function profile(Request $request)
+    {
+        return Inertia::render('student/Portal', ['section' => 'profile', 'profile' => Student::where('user_id', $request->user()->id)->first()?->only('student_number', 'program', 'year_level')]);
+    }
+
+    public function settings()
+    {
+        return Inertia::render('student/Portal', ['section' => 'settings']);
+    }
+}

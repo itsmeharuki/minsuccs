@@ -1,0 +1,2 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#176B46"><meta name="description" content="College of Computer Studies — Mindoro State University departmental website development preview."><link rel="icon" href="/assets/images/ccslogo.png" type="image/png">@viteReactRefresh @vite('resources/js/app.tsx') @inertiaHead</head><body>@inertia</body></html>

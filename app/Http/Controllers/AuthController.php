@@ -1,0 +1,57 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rules\Password;
+use Illuminate\Validation\ValidationException;
+use Inertia\Inertia;
+
+class AuthController
+{
+    public function create()
+    {
+        return Inertia::render('auth/Login');
+    }
+
+    public function store(Request $request)
+    {
+        $data = $request->validate(['email' => ['required', 'email', 'max:255'], 'password' => ['required', 'string'], 'remember' => ['boolean']]);
+        $key = 'login:'.Str::lower($data['email']).'|'.$request->ip();
+        if (RateLimiter::tooManyAttempts($key, 5)) {
+            throw ValidationException::withMessages(['email' => 'Too many attempts. Please try again in '.RateLimiter::availableIn($key).' seconds.']);
+        }
+        if (! Auth::attempt(['email' => $data['email'], 'password' => $data['password'], 'active' => true], $data['remember'] ?? false)) {
+            RateLimiter::hit($key, 60);
+            throw ValidationException::withMessages(['email' => 'Unable to sign in with those credentials.']);
+        }
+        RateLimiter::clear($key);
+        $request->session()->regenerate();
+
+        return redirect('/'.$request->user()->role.'/dashboard');
+    }
+
+    public function destroy(Request $request)
+    {
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+        Inertia::clearHistory();
+
+        return redirect('/');
+    }
+
+    public function password(Request $request)
+    {
+        abort_unless($request->user()->active, 403);
+        $data = $request->validate(['current_password' => ['required', 'current_password'], 'password' => ['required', 'confirmed', Password::min(12)->mixedCase()->numbers()]]);
+        $request->user()->forceFill(['password' => Hash::make($data['password']), 'remember_token' => Str::random(60)])->save();
+        $request->session()->regenerate();
+
+        return back()->with('success', 'Your password has been updated.');
+    }
+}
