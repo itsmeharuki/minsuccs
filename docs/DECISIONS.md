@@ -50,3 +50,34 @@ Owner requested visible semi-transparent orange/yellow/green identity colors on 
 
 Shared branding prioritizes the larger supplied department logo and College of Computer Studies name; the university seal/name are secondary. The department logo is also used on the desktop homepage hero and as favicon. Login is one unified two-column panel inspired by the referenced MinSU enrollment site: large department logo and college name on the identity side, sign-in form on the other. Mobile stacks a compact department identity header above the form. No reference-site code or assets are copied. Functional controls and existing role/privacy behavior are unchanged. Statamic readiness is preserved.
 
+
+## ADR 011 — Minimal shadcn/ui redesign (2026-10-19)
+
+Owner requested a minimalistic, more modern, responsive and smoother design using shadcn/ui. This supersedes ADR 007's fixed campus photo behind every section: the photo now appears only in the homepage hero and the desktop sign-in panel, always under a light wash (ADR 009 still applies: no dark overlays). Other surfaces are white or the spec's soft `#F8FAF7`.
+
+- UI primitives are shadcn/ui (new-york style, Radix) in `resources/js/components/ui`, configured by `components.json` with the `@/` alias for `resources/js`. Forms keep native `<select>` (shadcn NativeSelect) so status/audience remain real comboboxes. Publication confirmation is an AlertDialog; mobile public and portal navigation are Sheets.
+- Tokens live in `resources/css/app.css` (`department-theme.css` removed). Spec green `#176B46` drives navigation, headings and focus; primary buttons use orange `#B4510B` (5.1:1 with white, WCAG AA) because spec orange `#E88B24` is 2.6:1; yellow is the accent. A flat green/yellow/orange band is the single signature element (header top, hero base, footer, sign-in, portal sidebar).
+- Type: self-hosted Bricolage Grotesque (headings) and Public Sans (body) via Fontsource; no external font requests.
+- Performance: `npm run images` writes resized WebP/AVIF derivatives to `public/assets/images/optimized` (hero 25–160 KB instead of the 2.9 MB JPEG; logos 8–22 KB instead of 403 KB). Supplied originals are untouched and the JPEG remains the `<img>` fallback. Inertia links prefetch on hover; vendor code splits into inertia/radix chunks.
+- Motion: one hero entrance plus user-triggered sheet/dialog transitions; all disabled under `prefers-reduced-motion`.
+
+Presentation only: no route, controller, auth, role, grade, database, content DTO or CMS changes. Statamic readiness is unchanged.
+
+## ADR 012 — Yellow-led theme (2026-10-19)
+
+Owner clarified that the college theme is yellowish. This supersedes ADR 009/011's orange primary actions: yellow `#F4C542` is now the primary color (main buttons, avatars, portal call-to-action, selected sidebar tint) with dark ink text (10:1 contrast); pale yellow `#FFFBEB` replaces `#F8FAF7` as the soft surface (listing headers, updates band, footer, portal background); the hero and sign-in photo washes are warm yellow instead of white. Green stays for headings, navigation text, focus rings, success and published states, and for buttons placed on yellow surfaces. Orange remains in the three-color band and accents. White text is never placed on yellow. Presentation only; Statamic readiness unchanged.
+
+## ADR 013 — Inter typeface (2026-10-19)
+
+Owner requested a professional sans-serif font. Inter (self-hosted via `@fontsource-variable/inter`) replaces ADR 011's Bricolage Grotesque headings and Public Sans body; one family is used for all text, with weight and size carrying hierarchy. `--font-display` aliases `--font-sans`. Presentation only.
+
+## ADR 014 — Campus stats banner and dean's message (2026-10-19)
+
+Owner supplied a reference for a campus-photo stats banner and a leader-message section. Homepage order is now: … About → dean's message → announcements & events → programs → News → stats banner → student portal banner → footer (dean moved after About at owner request).
+
+- Stats banner (`components/home/CampusStats.tsx`): campus photo under a deep-green overlay, with yellow figures and white labels. This is an owner-requested exception to ADR 009's light-wash rule, scoped to this banner. The figures are those supplied by the owner (Staff 302, Students 10,531, Years 3); "Colleges" was removed at the owner's request. They live in one constant and need verification before launch. Numbers count up once when the banner scrolls into view. Under reduced motion they appear immediately, and screen readers get the final value.
+- Dean's message (`components/home/DeanMessage.tsx`): portrait with a yellow nameplate, an opening quote mark and message paragraphs. The dean's name, photo and message are awaiting the owner, so a clearly labeled placeholder renders until the `dean` constant is filled. No name or message was invented.
+
+Presentation only; Statamic readiness unchanged.
+
+Update (2026-10-19): the owner supplied the dean's portrait and name, John Edgar S. Anthony. The photo's background was removed locally with an on-device model and no frame is drawn; the cutout sits directly on the page above the yellow nameplate. The original and the cutout are kept in `resources/images/` (not publicly served); `npm run images` writes `optimized/dean-{480,800}.webp` with transparency. The message is temporary lorem ipsum at the owner's request and must be replaced before launch.

@@ -1,12 +1,13 @@
 import { Head } from "@inertiajs/react";
-import PublicLayout from "../../layouts/PublicLayout";
+import PublicLayout from "@/layouts/PublicLayout";
 import {
     labels,
     ContentCards,
     ContentPager,
+    PageHeader,
     SearchBox,
-} from "../../components/shared";
-import type { ContentList } from "../../types";
+} from "@/components/shared";
+import type { ContentList } from "@/types";
 const intro: Record<string, string> = {
     programs: "Approved academic program information.",
     faculty: "Approved faculty and staff information.",
@@ -28,32 +29,29 @@ export default function Listing({
     return (
         <PublicLayout>
             <Head title={labels[kind]} />
-            <section className="page-heading">
-                <div className="container">
-                    <span className="eyebrow">COLLEGE INFORMATION</span>
-                    <h1>{labels[kind]}</h1>
-                    <p>{intro[kind]}</p>
+            <section className="border-b bg-ccs-soft">
+                <div className="container-page py-12 sm:py-16">
+                    <PageHeader title={labels[kind]} text={intro[kind]} />
                 </div>
             </section>
-            <section className="section">
-                <div className="container">
-                    <SearchBox action={`/${kind}`} initial={search} />
-                    <div className="list-meta">
+            <section className="container-page py-10 sm:py-12">
+                <SearchBox action={`/${kind}`} initial={search} />
+                <p className="mt-6 mb-2 flex justify-between text-sm text-muted-foreground">
+                    <span>
                         {search
                             ? `Results for “${search}”`
                             : "Published updates"}
-                        <span>
-                            {records.total}{" "}
-                            {records.total === 1 ? "item" : "items"}
-                        </span>
-                    </div>
-                    <ContentCards records={records} />
-                    <ContentPager
-                        records={records}
-                        base={`/${kind}`}
-                        search={search}
-                    />
-                </div>
+                    </span>
+                    <span>
+                        {records.total} {records.total === 1 ? "item" : "items"}
+                    </span>
+                </p>
+                <ContentCards records={records} />
+                <ContentPager
+                    records={records}
+                    base={`/${kind}`}
+                    search={search}
+                />
             </section>
         </PublicLayout>
     );

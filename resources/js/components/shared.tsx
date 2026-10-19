@@ -1,6 +1,17 @@
 import { Link, useForm } from "@inertiajs/react";
-import { CalendarDays, Search, ChevronLeft, ChevronRight } from "lucide-react";
-import type { Content, ContentList, Pagination } from "../types";
+import {
+    CalendarDays,
+    ChevronLeft,
+    ChevronRight,
+    MapPin,
+    Search,
+} from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { cn } from "@/lib/utils";
+import type { Content, ContentList, Pagination } from "@/types";
 export const labels: Record<string, string> = {
     programs: "Academic programs",
     faculty: "Faculty & staff",
@@ -16,41 +27,156 @@ export const labels: Record<string, string> = {
     settings: "Account settings",
     grades: "My grades",
 };
+const zone = "Asia/Manila";
 export function date(value: string | null) {
     return value
         ? new Intl.DateTimeFormat("en-PH", {
               month: "short",
               day: "numeric",
               year: "numeric",
-              timeZone: "Asia/Manila",
+              timeZone: zone,
           }).format(new Date(value))
         : "";
 }
-export function ArrowLink({
+function dayParts(value: string) {
+    const d = new Date(value);
+    const part = (o: Intl.DateTimeFormatOptions) =>
+        new Intl.DateTimeFormat("en-PH", { ...o, timeZone: zone }).format(d);
+    return { month: part({ month: "short" }), day: part({ day: "numeric" }) };
+}
+export function TextLink({
     href,
     children,
+    className,
 }: {
     href: string;
     children: React.ReactNode;
+    className?: string;
 }) {
     return (
-        <Link className="arrow-link" href={href}>
+        <Link
+            href={href}
+            prefetch
+            className={cn(
+                "inline-flex items-center gap-1 text-sm font-semibold text-ccs-green underline decoration-ccs-yellow decoration-2 underline-offset-[6px] transition-colors hover:text-ccs-green-deep hover:decoration-ccs-orange",
+                className,
+            )}
+        >
             {children}
         </Link>
+    );
+}
+export function PageHeader({
+    title,
+    text,
+    children,
+}: {
+    title: React.ReactNode;
+    text?: React.ReactNode;
+    children?: React.ReactNode;
+}) {
+    return (
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div className="max-w-2xl">
+                <h1 className="text-3xl font-semibold sm:text-4xl">{title}</h1>
+                {text && (
+                    <p className="mt-2 text-base text-muted-foreground">
+                        {text}
+                    </p>
+                )}
+            </div>
+            {children}
+        </div>
+    );
+}
+export function Panel({
+    title,
+    action,
+    flush = false,
+    className,
+    children,
+}: {
+    title?: string;
+    action?: React.ReactNode;
+    flush?: boolean;
+    className?: string;
+    children: React.ReactNode;
+}) {
+    return (
+        <section
+            className={cn(
+                "overflow-hidden rounded-xl border bg-white",
+                !flush && "p-5 sm:p-6",
+                className,
+            )}
+        >
+            {title && (
+                <div
+                    className={cn(
+                        "mb-4 flex items-center justify-between gap-4",
+                        flush && "px-5 pt-5 sm:px-6",
+                    )}
+                >
+                    <h2 className="text-lg font-semibold">{title}</h2>
+                    {action}
+                </div>
+            )}
+            {children}
+        </section>
+    );
+}
+const statusStyles: Record<string, string> = {
+    published: "border-ccs-green/30 bg-ccs-green-soft text-ccs-green-deep",
+    scheduled: "border-ccs-yellow bg-[#fffaeb] text-[#7a5300]",
+    draft: "border-border bg-muted text-muted-foreground",
+    archived: "border-border bg-white text-muted-foreground",
+    active: "border-ccs-green/30 bg-ccs-green-soft text-ccs-green-deep",
+    inactive: "border-border bg-muted text-muted-foreground",
+};
+export function StatusBadge({ status }: { status: string }) {
+    return (
+        <Badge
+            variant="outline"
+            className={cn("capitalize", statusStyles[status.toLowerCase()])}
+        >
+            {status}
+        </Badge>
     );
 }
 export function Empty({
     title = "Nothing published yet",
     text = "Check back for updates from the college.",
+    className,
 }: {
     title?: string;
     text?: string;
+    className?: string;
 }) {
     return (
-        <div className="empty">
-            <h3>{title}</h3>
-            <p>{text}</p>
+        <div
+            className={cn(
+                "rounded-lg border border-dashed bg-ccs-soft px-5 py-8 text-center",
+                className,
+            )}
+        >
+            <h3 className="font-display text-base font-semibold">{title}</h3>
+            <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">
+                {text}
+            </p>
         </div>
+    );
+}
+function DateBlock({ value }: { value: string }) {
+    const { month, day } = dayParts(value);
+    return (
+        <span className="flex w-12 shrink-0 flex-col items-center rounded-md border bg-white py-1 leading-none">
+            <span className="text-[0.7rem] font-semibold text-primary">
+                {month}
+            </span>
+            <span className="font-display text-xl font-semibold text-ccs-green-deep">
+                {day}
+            </span>
+        </span>
     );
 }
 export function ContentCards({
@@ -62,34 +188,124 @@ export function ContentCards({
     prefix?: string;
     compact?: boolean;
 }) {
-    return records.items.length ? (
-        <div className={compact ? "feed" : "card-grid"}>
-            {records.items.slice(0, compact ? 3 : 9).map((record) => (
+    if (!records.items.length)
+        return (
+            <Empty
+                title={compact ? "No updates posted" : "Nothing published yet"}
+                text="Approved college updates will appear here once published."
+            />
+        );
+    if (compact)
+        return (
+            <ul className="divide-y">
+                {records.items.slice(0, 3).map((record) => (
+                    <li key={record.slug}>
+                        <Link
+                            href={`${prefix}/${record.kind}/${record.slug}`}
+                            prefetch
+                            className="group flex gap-4 py-4 first:pt-0"
+                        >
+                            {record.startsAt && (
+                                <DateBlock value={record.startsAt} />
+                            )}
+                            <span className="min-w-0">
+                                {!record.startsAt && record.publishedAt && (
+                                    <time className="text-xs text-muted-foreground">
+                                        {date(record.publishedAt)}
+                                    </time>
+                                )}
+                                <span className="block font-semibold text-foreground group-hover:text-ccs-green group-hover:underline">
+                                    {record.title}
+                                </span>
+                                <span className="mt-0.5 line-clamp-2 text-sm text-muted-foreground">
+                                    {record.summary}
+                                </span>
+                                {record.venue && (
+                                    <span className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
+                                        <MapPin
+                                            className="size-3"
+                                            aria-hidden
+                                        />
+                                        {record.venue}
+                                    </span>
+                                )}
+                            </span>
+                        </Link>
+                    </li>
+                ))}
+            </ul>
+        );
+    return (
+        <div className="grid gap-x-8 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
+            {records.items.slice(0, 9).map((record) => (
                 <Link
-                    className={compact ? "feed-item" : "content-card"}
                     key={record.slug}
                     href={`${prefix}/${record.kind}/${record.slug}`}
+                    prefetch
+                    className="group flex flex-col gap-2 border-t-2 border-border py-5 transition-colors hover:border-ccs-yellow"
                 >
-                    <span className="eyebrow">
+                    <span className="text-xs font-medium text-muted-foreground">
                         {record.startsAt
                             ? date(record.startsAt)
                             : date(record.publishedAt) || labels[record.kind]}
                     </span>
-                    <h3>{record.title}</h3>
-                    <p>{record.summary}</p>
-                    {record.venue && <small>{record.venue}</small>}
+                    <h3 className="text-lg font-semibold leading-snug group-hover:underline group-hover:decoration-ccs-yellow group-hover:decoration-2 group-hover:underline-offset-4">
+                        {record.title}
+                    </h3>
+                    <p className="line-clamp-3 text-sm text-muted-foreground">
+                        {record.summary}
+                    </p>
+                    {record.venue && (
+                        <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                            <MapPin className="size-3" aria-hidden />
+                            {record.venue}
+                        </span>
+                    )}
                 </Link>
             ))}
         </div>
-    ) : (
-        <Empty
-            title={
-                compact
-                    ? "No updates posted"
-                    : `No ${labels[records.items[0]?.kind] || "content"} published yet`
-            }
-            text="Approved college updates will appear here once published."
-        />
+    );
+}
+function PagerNav({
+    page,
+    last,
+    prev,
+    next,
+}: {
+    page: number;
+    last: number;
+    prev: string | null;
+    next: string | null;
+}) {
+    return (
+        <nav
+            className="mt-6 flex items-center justify-between gap-3 border-t pt-4"
+            aria-label="Pagination"
+        >
+            {prev ? (
+                <Button variant="outline" size="sm" asChild>
+                    <Link href={prev} preserveScroll={false}>
+                        <ChevronLeft />
+                        Previous
+                    </Link>
+                </Button>
+            ) : (
+                <span />
+            )}
+            <span className="text-sm text-muted-foreground">
+                Page {page} of {last}
+            </span>
+            {next ? (
+                <Button variant="outline" size="sm" asChild>
+                    <Link href={next}>
+                        Next
+                        <ChevronRight />
+                    </Link>
+                </Button>
+            ) : (
+                <span />
+            )}
+        </nav>
     );
 }
 export function ContentPager({
@@ -101,43 +317,27 @@ export function ContentPager({
     base: string;
     search?: string;
 }) {
+    const url = (page: number) =>
+        `${base}?page=${page}&q=${encodeURIComponent(search)}`;
     return records.lastPage > 1 ? (
-        <nav className="pagination" aria-label="Pagination">
-            {records.page > 1 && (
-                <Link
-                    href={`${base}?page=${records.page - 1}&q=${encodeURIComponent(search)}`}
-                >
-                    <ChevronLeft size={16} />
-                    Previous
-                </Link>
-            )}
-            <span>
-                Page {records.page} of {records.lastPage}
-            </span>
-            {records.page < records.lastPage && (
-                <Link
-                    href={`${base}?page=${records.page + 1}&q=${encodeURIComponent(search)}`}
-                >
-                    Next
-                    <ChevronRight size={16} />
-                </Link>
-            )}
-        </nav>
+        <PagerNav
+            page={records.page}
+            last={records.lastPage}
+            prev={records.page > 1 ? url(records.page - 1) : null}
+            next={
+                records.page < records.lastPage ? url(records.page + 1) : null
+            }
+        />
     ) : null;
 }
 export function Pager<T>({ records }: { records: Pagination<T> }) {
     return records.last_page > 1 ? (
-        <nav className="pagination" aria-label="Pagination">
-            {records.prev_page_url && (
-                <Link href={records.prev_page_url}>Previous</Link>
-            )}
-            <span>
-                Page {records.current_page} of {records.last_page}
-            </span>
-            {records.next_page_url && (
-                <Link href={records.next_page_url}>Next</Link>
-            )}
-        </nav>
+        <PagerNav
+            page={records.current_page}
+            last={records.last_page}
+            prev={records.prev_page_url}
+            next={records.next_page_url}
+        />
     ) : null;
 }
 export function SearchBox({
@@ -150,44 +350,98 @@ export function SearchBox({
     children?: React.ReactNode;
 }) {
     return (
-        <form className="search-form" action={action} method="get">
-            <div className="search-input">
-                <Search size={19} />
-                <input
+        <form
+            className="flex flex-col gap-2 sm:flex-row"
+            action={action}
+            method="get"
+            role="search"
+        >
+            <div className="relative flex-1">
+                <Search
+                    className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+                    aria-hidden
+                />
+                <Input
                     aria-label="Search"
                     name="q"
-                    placeholder="Search by keyword…"
+                    type="search"
+                    placeholder="Search by keyword"
                     defaultValue={initial}
                     maxLength={120}
+                    className="h-10 bg-white pl-9"
                 />
             </div>
             {children}
-            <button className="btn btn-green" type="submit">
+            <Button variant="green" type="submit">
                 Search
-            </button>
+            </Button>
         </form>
     );
 }
 export function Article({ record }: { record: Content }) {
     return (
-        <article className="article">
-            <span className="eyebrow">
-                {labels[record.kind]}
-                {record.publishedAt && ` · ${date(record.publishedAt)}`}
-            </span>
-            <h1>{record.title}</h1>
-            <p className="article-lead">{record.summary}</p>
+        <article className="max-w-3xl">
+            <p className="text-sm text-muted-foreground">
+                <span className="font-semibold text-ccs-green">
+                    {labels[record.kind]}
+                </span>
+                {record.publishedAt && (
+                    <>
+                        <span aria-hidden> / </span>
+                        <time>{date(record.publishedAt)}</time>
+                    </>
+                )}
+            </p>
+            <h1 className="mt-3 text-3xl font-semibold leading-tight sm:text-[2.5rem]">
+                {record.title}
+            </h1>
+            <p className="mt-4 text-lg text-muted-foreground">
+                {record.summary}
+            </p>
             {record.startsAt && (
-                <div className="notice">
-                    <CalendarDays size={20} />
-                    <div>
+                <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 rounded-lg border-l-4 border-ccs-yellow bg-ccs-soft px-4 py-3 text-sm">
+                    <span className="flex items-center gap-2 font-medium">
+                        <CalendarDays
+                            className="size-4 text-ccs-green"
+                            aria-hidden
+                        />
                         {date(record.startsAt)}
-                        {record.venue && ` · ${record.venue}`}
-                    </div>
+                    </span>
+                    {record.venue && (
+                        <span className="flex items-center gap-2">
+                            <MapPin
+                                className="size-4 text-ccs-green"
+                                aria-hidden
+                            />
+                            {record.venue}
+                        </span>
+                    )}
                 </div>
             )}
-            <div className="prose">{record.body}</div>
+            <div className="prose-plain mt-8 border-t pt-8">{record.body}</div>
         </article>
+    );
+}
+export function Field({
+    label,
+    error,
+    hint,
+    children,
+    id,
+}: {
+    label: string;
+    error?: string;
+    hint?: React.ReactNode;
+    children: React.ReactNode;
+    id: string;
+}) {
+    return (
+        <div className="grid gap-2">
+            <Label htmlFor={id}>{label}</Label>
+            {children}
+            {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
+            <FieldError message={error} />
+        </div>
     );
 }
 export function PasswordForm() {
@@ -196,54 +450,49 @@ export function PasswordForm() {
         password: "",
         password_confirmation: "",
     });
+    const fields = [
+        ["current_password", "Current password", "current-password"],
+        ["password", "New password", "new-password"],
+        ["password_confirmation", "Confirm new password", "new-password"],
+    ] as const;
     return (
         <form
-            className="form-panel"
+            className="grid max-w-xl gap-5 rounded-xl border bg-white p-5 sm:p-6"
             onSubmit={(e) => {
                 e.preventDefault();
                 f.put("/account/password", { onSuccess: () => f.reset() });
             }}
         >
-            <h2>Update password</h2>
-            <p>
-                Use at least 12 characters with uppercase, lowercase, and a
-                number.
-            </p>
-            {(
-                [
-                    "current_password",
-                    "password",
-                    "password_confirmation",
-                ] as const
-            ).map((key, i) => (
-                <label key={key}>
-                    {
-                        [
-                            "Current password",
-                            "New password",
-                            "Confirm new password",
-                        ][i]
-                    }
-                    <input
+            <div>
+                <h2 className="text-xl font-semibold">Update password</h2>
+                <p className="mt-1 text-sm text-muted-foreground">
+                    Use at least 12 characters with uppercase, lowercase, and a
+                    number.
+                </p>
+            </div>
+            {fields.map(([key, label, auto]) => (
+                <Field key={key} id={key} label={label} error={f.errors[key]}>
+                    <Input
+                        id={key}
                         type="password"
-                        autoComplete={i ? "new-password" : "current-password"}
+                        autoComplete={auto}
                         value={f.data[key]}
                         onChange={(e) => f.setData(key, e.target.value)}
+                        aria-invalid={!!f.errors[key] || undefined}
                         required
                     />
-                    <FieldError message={f.errors[key]} />
-                </label>
+                </Field>
             ))}
-            <button className="btn btn-green" disabled={f.processing}>
+            <Button variant="green" className="w-fit" disabled={f.processing}>
                 {f.processing ? "Saving…" : "Update password"}
-            </button>
+            </Button>
         </form>
     );
 }
 export function FieldError({ message }: { message?: string }) {
     return message ? (
-        <span className="field-error" role="alert">
+        <p className="text-sm font-medium text-destructive" role="alert">
             {message}
-        </span>
+        </p>
     ) : null;
 }

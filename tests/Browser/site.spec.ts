@@ -65,14 +65,16 @@ for (const path of routes)
             });
         }
         if (path === "/") {
+            const hero = page.locator("img[data-campus-photo]");
+            await expect(hero).toBeAttached();
             expect(
-                await page
-                    .locator("body")
-                    .evaluate(
-                        (body) =>
-                            getComputedStyle(body, "::before").backgroundImage,
-                    ),
-            ).toContain("campus-background.jpg");
+                await hero.evaluate(
+                    (img: HTMLImageElement) =>
+                        img.complete &&
+                        img.naturalWidth > 0 &&
+                        /campus/.test(img.currentSrc),
+                ),
+            ).toBeTruthy();
             const asset = await page.request.get(
                 "/assets/images/campus-background.jpg",
             );

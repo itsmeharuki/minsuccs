@@ -1,15 +1,28 @@
 import { Link } from "@inertiajs/react";
-import { Plus } from "lucide-react";
-import PortalLayout from "../../layouts/PortalLayout";
+import { Info, Plus } from "lucide-react";
+import PortalLayout from "@/layouts/PortalLayout";
 import {
     labels,
     date,
     Empty,
+    PageHeader,
     Pager,
+    Panel,
     PasswordForm,
     SearchBox,
-} from "../../components/shared";
-import type { Editorial, Pagination } from "../../types";
+    StatusBadge,
+} from "@/components/shared";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import {
+    Table,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow,
+} from "@/components/ui/table";
+import type { Editorial, Pagination } from "@/types";
 type Student = {
     id: number;
     name: string;
@@ -35,6 +48,12 @@ type Props = {
     audits?: Pagination<Audit>;
     search?: string;
 };
+const intro: Record<string, string> = {
+    dashboard: "Manage college content and keep your community informed.",
+    students:
+        "Institutional student records. Access is restricted to administrators.",
+    "audit-logs": "A read-only history of recorded administrative changes.",
+};
 export default function Console({
     section,
     stats,
@@ -45,213 +64,216 @@ export default function Console({
 }: Props) {
     return (
         <PortalLayout section={section}>
-            <div className="portal-page-heading">
-                <span className="eyebrow">CCS ADMINISTRATION</span>
-                <h1>
-                    {section === "dashboard" ? "Dashboard" : labels[section]}
-                </h1>
-                <p>
-                    {section === "dashboard"
-                        ? "Manage college content and keep your community informed."
-                        : section === "students"
-                          ? "Institutional student records. Access is restricted to administrators."
-                          : section === "audit-logs"
-                            ? "A read-only history of recorded administrative changes."
-                            : "Manage your account security."}
-                </p>
+            <div className="mb-8">
+                <PageHeader
+                    title={
+                        section === "dashboard" ? "Dashboard" : labels[section]
+                    }
+                    text={intro[section] ?? "Manage your account security."}
+                >
+                    {stats && (
+                        <div className="flex flex-wrap gap-2">
+                            <Button asChild>
+                                <Link href="/admin/announcements/create">
+                                    <Plus />
+                                    New announcement
+                                </Link>
+                            </Button>
+                            <Button asChild variant="outline">
+                                <Link href="/admin/events/create">
+                                    Create event
+                                </Link>
+                            </Button>
+                        </div>
+                    )}
+                </PageHeader>
             </div>
             {stats && (
-                <>
-                    <div className="stat-grid">
+                <div className="grid gap-6">
+                    <dl className="grid grid-cols-3 divide-x overflow-hidden rounded-xl border bg-white">
                         {[
-                            {
-                                name: "Students",
-                                value: stats.students,
-                            },
-                            {
-                                name: "Published public items",
-                                value: stats.published,
-                            },
-                            {
-                                name: "Draft content",
-                                value: stats.drafts,
-                            },
-                        ].map(({ name, value }) => (
-                            <div className="stat-card" key={name}>
-                                <span>{name}</span>
-                                <strong>{value}</strong>
+                            ["Students", stats.students],
+                            ["Published public items", stats.published],
+                            ["Draft content", stats.drafts],
+                        ].map(([name, value]) => (
+                            <div key={name} className="p-3 sm:p-6">
+                                <dt className="text-xs text-muted-foreground sm:text-sm">
+                                    {name}
+                                </dt>
+                                <dd className="mt-1 font-display text-2xl sm:text-3xl font-semibold text-ccs-green-deep">
+                                    {value}
+                                </dd>
                             </div>
                         ))}
-                    </div>
-                    <div className="admin-actions">
-                        <Link
-                            className="btn btn-green"
-                            href="/admin/announcements/create"
-                        >
-                            <Plus size={17} />
-                            New announcement
-                        </Link>
-                        <Link
-                            className="btn btn-outline"
-                            href="/admin/events/create"
-                        >
-                            Create event
-                        </Link>
-                    </div>
-                    <section className="panel">
-                        <div className="panel-heading">
-                            <h2>Recently updated content</h2>
-                        </div>
+                    </dl>
+                    <Panel
+                        title="Recently updated content"
+                        flush={!!recent?.length}
+                    >
                         {recent?.length ? (
-                            <div className="table-wrap">
-                                <table>
-                                    <thead>
-                                        <tr>
-                                            <th>Title</th>
-                                            <th>Collection</th>
-                                            <th>Status</th>
-                                            <th>Updated</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {recent.map((r) => (
-                                            <tr key={r.id}>
-                                                <td>
-                                                    <Link
-                                                        className="table-link"
-                                                        href={`/admin/${r.kind}/${r.id}/edit`}
-                                                    >
-                                                        {r.title}
-                                                    </Link>
-                                                </td>
-                                                <td>{labels[r.kind]}</td>
-                                                <td>
-                                                    <span
-                                                        className={`status-pill ${r.status}`}
-                                                    >
-                                                        {r.status}
-                                                    </span>
-                                                </td>
-                                                <td>{date(r.updated_at)}</td>
-                                            </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
-                            </div>
+                            <Table>
+                                <TableHeader>
+                                    <TableRow>
+                                        <TableHead className="pl-5">
+                                            Title
+                                        </TableHead>
+                                        <TableHead>Collection</TableHead>
+                                        <TableHead>Status</TableHead>
+                                        <TableHead>Updated</TableHead>
+                                    </TableRow>
+                                </TableHeader>
+                                <TableBody>
+                                    {recent.map((r) => (
+                                        <TableRow key={r.id}>
+                                            <TableCell className="pl-5">
+                                                <Link
+                                                    className="font-medium text-ccs-green-deep hover:underline"
+                                                    href={`/admin/${r.kind}/${r.id}/edit`}
+                                                >
+                                                    {r.title}
+                                                </Link>
+                                            </TableCell>
+                                            <TableCell>
+                                                {labels[r.kind]}
+                                            </TableCell>
+                                            <TableCell>
+                                                <StatusBadge
+                                                    status={r.status}
+                                                />
+                                            </TableCell>
+                                            <TableCell>
+                                                {date(r.updated_at)}
+                                            </TableCell>
+                                        </TableRow>
+                                    ))}
+                                </TableBody>
+                            </Table>
                         ) : (
                             <Empty
                                 title="No content yet"
                                 text="Create an announcement or event, review it, and choose when it goes live."
                             />
                         )}
-                    </section>
-                    <div className="notice">
-                        <p>
+                    </Panel>
+                    <Alert className="bg-white">
+                        <Info className="text-ccs-green" />
+                        <AlertDescription>
                             Academic administration and grade publication are a
                             separate implementation milestone. Institutional
                             grading rules and authorization must be confirmed
                             before activation.
-                        </p>
-                    </div>
-                </>
+                        </AlertDescription>
+                    </Alert>
+                </div>
             )}
             {students && (
-                <>
+                <div className="grid gap-6">
                     <SearchBox action="/admin/students" initial={search} />
-                    <section className="panel">
-                        {students.data.length ? (
-                            <>
-                                <div className="table-wrap">
-                                    <table>
-                                        <thead>
-                                            <tr>
-                                                <th>Student</th>
-                                                <th>Student number</th>
-                                                <th>Program / year</th>
-                                                <th>Status</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            {students.data.map((s) => (
-                                                <tr key={s.id}>
-                                                    <td>
-                                                        <strong>
-                                                            {s.name}
-                                                        </strong>
-                                                        <small>{s.email}</small>
-                                                    </td>
-                                                    <td>{s.student_number}</td>
-                                                    <td>
-                                                        {s.program ||
-                                                            "Not assigned"}
-                                                        <small>
-                                                            {s.year_level
-                                                                ? `Year ${s.year_level}`
-                                                                : "Year not assigned"}
-                                                        </small>
-                                                    </td>
-                                                    <td>
-                                                        <span className="status-pill">
-                                                            {s.active
-                                                                ? "Active"
-                                                                : "Inactive"}
-                                                        </span>
-                                                    </td>
-                                                </tr>
-                                            ))}
-                                        </tbody>
-                                    </table>
-                                </div>
+                    {students.data.length ? (
+                        <Panel flush>
+                            <Table>
+                                <TableHeader>
+                                    <TableRow>
+                                        <TableHead className="pl-5">
+                                            Student
+                                        </TableHead>
+                                        <TableHead>Student number</TableHead>
+                                        <TableHead>Program / year</TableHead>
+                                        <TableHead>Status</TableHead>
+                                    </TableRow>
+                                </TableHeader>
+                                <TableBody>
+                                    {students.data.map((s) => (
+                                        <TableRow key={s.id}>
+                                            <TableCell className="pl-5">
+                                                <strong className="block font-medium">
+                                                    {s.name}
+                                                </strong>
+                                                <span className="text-xs text-muted-foreground">
+                                                    {s.email}
+                                                </span>
+                                            </TableCell>
+                                            <TableCell>
+                                                {s.student_number}
+                                            </TableCell>
+                                            <TableCell>
+                                                {s.program || "Not assigned"}
+                                                <span className="block text-xs text-muted-foreground">
+                                                    {s.year_level
+                                                        ? `Year ${s.year_level}`
+                                                        : "Year not assigned"}
+                                                </span>
+                                            </TableCell>
+                                            <TableCell>
+                                                <StatusBadge
+                                                    status={
+                                                        s.active
+                                                            ? "Active"
+                                                            : "Inactive"
+                                                    }
+                                                />
+                                            </TableCell>
+                                        </TableRow>
+                                    ))}
+                                </TableBody>
+                            </Table>
+                            <div className="px-5 pb-4">
                                 <Pager records={students} />
-                            </>
-                        ) : (
-                            <Empty
-                                title="No student records found"
-                                text="Student account provisioning and roster management will follow the approved institutional process."
-                            />
-                        )}
-                    </section>
-                </>
-            )}
-            {audits && (
-                <section className="panel">
-                    {audits.data.length ? (
-                        <>
-                            <div className="table-wrap">
-                                <table>
-                                    <thead>
-                                        <tr>
-                                            <th>Action</th>
-                                            <th>Actor</th>
-                                            <th>Record</th>
-                                            <th>Date</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {audits.data.map((a) => (
-                                            <tr key={a.id}>
-                                                <td>{a.action}</td>
-                                                <td>{a.actor || "System"}</td>
-                                                <td>
-                                                    {a.subject_type} #
-                                                    {a.subject_id}
-                                                </td>
-                                                <td>{date(a.created_at)}</td>
-                                            </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
                             </div>
-                            <Pager records={audits} />
-                        </>
+                        </Panel>
                     ) : (
                         <Empty
-                            title="No changes recorded yet"
-                            text="Recorded administrative changes will appear here."
+                            className="bg-white"
+                            title="No student records found"
+                            text="Student account provisioning and roster management will follow the approved institutional process."
                         />
                     )}
-                </section>
+                </div>
             )}
+            {audits &&
+                (audits.data.length ? (
+                    <Panel flush>
+                        <Table>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead className="pl-5">
+                                        Action
+                                    </TableHead>
+                                    <TableHead>Actor</TableHead>
+                                    <TableHead>Record</TableHead>
+                                    <TableHead>Date</TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {audits.data.map((a) => (
+                                    <TableRow key={a.id}>
+                                        <TableCell className="pl-5 font-mono text-xs">
+                                            {a.action}
+                                        </TableCell>
+                                        <TableCell>
+                                            {a.actor || "System"}
+                                        </TableCell>
+                                        <TableCell>
+                                            {a.subject_type} #{a.subject_id}
+                                        </TableCell>
+                                        <TableCell>
+                                            {date(a.created_at)}
+                                        </TableCell>
+                                    </TableRow>
+                                ))}
+                            </TableBody>
+                        </Table>
+                        <div className="px-5 pb-4">
+                            <Pager records={audits} />
+                        </div>
+                    </Panel>
+                ) : (
+                    <Empty
+                        className="bg-white"
+                        title="No changes recorded yet"
+                        text="Recorded administrative changes will appear here."
+                    />
+                ))}
             {section === "settings" && <PasswordForm />}
         </PortalLayout>
     );

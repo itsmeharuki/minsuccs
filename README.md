@@ -1,6 +1,6 @@
 # MinSU CCS
 
-College of Computer Studies departmental website and student portal foundation. Laravel 13 · PHP 8.3+ · MySQL 8+ · Inertia 2 · React 19 · TypeScript · Tailwind 4 · Vite. Application files are directly in this repository root.
+College of Computer Studies departmental website and student portal foundation. Laravel 13 · PHP 8.3+ · MySQL 8+ · Inertia 2 · React 19 · TypeScript · Tailwind 4 · shadcn/ui · Vite. Application files are directly in this repository root.
 
 Read [the master specification](docs/CCS_WEBSITE_MASTER_SPEC.md), [decisions](docs/DECISIONS.md), and [implementation plan](docs/IMPLEMENTATION_PLAN.md) before extending the application.
 
@@ -49,6 +49,10 @@ Then sign in at `/login`. Password input is hidden. Student number is required f
 - Application-owned content reader contracts and immutable PageData/AnnouncementData/NewsData/EventData DTOs; replaceable database adapter. Statamic is deferred and **not installed**.
 
 The supplied image was copied byte-for-byte from `background.jpg` to `public/assets/images/campus-background.jpg`. The original remains in place. No official seal, program offerings, faculty records, contacts, or real grades were invented.
+
+## Images
+
+Resized hero/logo derivatives are committed under `public/assets/images/optimized`. Regenerate them after replacing a supplied image with `npm run images`. Originals stay untouched.
 
 ## Verification
 

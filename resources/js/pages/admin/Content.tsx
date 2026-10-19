@@ -1,8 +1,30 @@
 import { Link } from "@inertiajs/react";
-import { Plus, Pencil } from "lucide-react";
-import PortalLayout from "../../layouts/PortalLayout";
-import { labels, date, SearchBox, Empty, Pager } from "../../components/shared";
-import type { Editorial, Pagination } from "../../types";
+import { Pencil, Plus } from "lucide-react";
+import PortalLayout from "@/layouts/PortalLayout";
+import {
+    labels,
+    date,
+    Empty,
+    PageHeader,
+    Pager,
+    Panel,
+    SearchBox,
+    StatusBadge,
+} from "@/components/shared";
+import { Button } from "@/components/ui/button";
+import {
+    NativeSelect,
+    NativeSelectOption,
+} from "@/components/ui/native-select";
+import {
+    Table,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow,
+} from "@/components/ui/table";
+import type { Editorial, Pagination } from "@/types";
 export default function Content({
     kind,
     records,
@@ -16,103 +38,120 @@ export default function Content({
 }) {
     return (
         <PortalLayout section={kind}>
-            <div className="portal-page-heading heading-with-action">
-                <div>
-                    <span className="eyebrow">EDITORIAL CONTENT</span>
-                    <h1>{labels[kind]}</h1>
-                    <p>
-                        Create, review, and publish approved college
-                        information.
-                    </p>
-                </div>
-                <Link className="btn btn-green" href={`/admin/${kind}/create`}>
-                    <Plus size={18} />
-                    Create content
-                </Link>
-            </div>
-            <SearchBox action={`/admin/${kind}`} initial={search}>
-                <select
-                    name="status"
-                    aria-label="Filter publication status"
-                    defaultValue={status}
+            <div className="mb-8">
+                <PageHeader
+                    title={labels[kind]}
+                    text="Create, review, and publish approved college information."
                 >
-                    <option value="">All statuses</option>
-                    <option value="draft">Draft</option>
-                    <option value="published">Published / scheduled</option>
-                    <option value="archived">Archived</option>
-                </select>
-            </SearchBox>
-            <section className="panel">
+                    <Button asChild>
+                        <Link href={`/admin/${kind}/create`}>
+                            <Plus />
+                            Create content
+                        </Link>
+                    </Button>
+                </PageHeader>
+            </div>
+            <div className="grid gap-6">
+                <SearchBox action={`/admin/${kind}`} initial={search}>
+                    <NativeSelect
+                        name="status"
+                        aria-label="Filter publication status"
+                        defaultValue={status}
+                        className="h-10 bg-white"
+                        wrapperClassName="sm:w-52"
+                    >
+                        <NativeSelectOption value="">
+                            All statuses
+                        </NativeSelectOption>
+                        <NativeSelectOption value="draft">
+                            Draft
+                        </NativeSelectOption>
+                        <NativeSelectOption value="published">
+                            Published / scheduled
+                        </NativeSelectOption>
+                        <NativeSelectOption value="archived">
+                            Archived
+                        </NativeSelectOption>
+                    </NativeSelect>
+                </SearchBox>
                 {records.data.length ? (
-                    <>
-                        <div className="table-wrap">
-                            <table>
-                                <thead>
-                                    <tr>
-                                        <th>Title</th>
-                                        <th>Status</th>
-                                        <th>Audience</th>
-                                        <th>Release date</th>
-                                        <th>
-                                            <span className="sr-only">
-                                                Actions
+                    <Panel flush>
+                        <Table>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead className="pl-5">
+                                        Title
+                                    </TableHead>
+                                    <TableHead>Status</TableHead>
+                                    <TableHead>Audience</TableHead>
+                                    <TableHead>Release date</TableHead>
+                                    <TableHead>
+                                        <span className="sr-only">Actions</span>
+                                    </TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {records.data.map((r) => (
+                                    <TableRow key={r.id}>
+                                        <TableCell className="pl-5">
+                                            <Link
+                                                className="font-medium text-ccs-green-deep hover:underline"
+                                                href={`/admin/${kind}/${r.id}/edit`}
+                                            >
+                                                {r.title}
+                                            </Link>
+                                            <span className="block text-xs text-muted-foreground">
+                                                /{kind}/{r.slug}
                                             </span>
-                                        </th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {records.data.map((r) => (
-                                        <tr key={r.id}>
-                                            <td>
-                                                <Link
-                                                    className="table-link"
-                                                    href={`/admin/${kind}/${r.id}/edit`}
-                                                >
-                                                    {r.title}
-                                                </Link>
-                                                <small>
-                                                    /{kind}/{r.slug}
-                                                </small>
-                                            </td>
-                                            <td>
-                                                <span
-                                                    className={`status-pill ${r.status}`}
-                                                >
-                                                    {r.status === "published" &&
+                                        </TableCell>
+                                        <TableCell>
+                                            <StatusBadge
+                                                status={
+                                                    r.status === "published" &&
                                                     r.published_at &&
                                                     new Date(r.published_at) >
                                                         new Date()
                                                         ? "Scheduled"
-                                                        : r.status}
-                                                </span>
-                                            </td>
-                                            <td>{r.audience}</td>
-                                            <td>
-                                                {date(r.published_at) || "—"}
-                                            </td>
-                                            <td>
+                                                        : r.status
+                                                }
+                                            />
+                                        </TableCell>
+                                        <TableCell className="capitalize">
+                                            {r.audience}
+                                        </TableCell>
+                                        <TableCell>
+                                            {date(r.published_at) || "—"}
+                                        </TableCell>
+                                        <TableCell className="pr-5 text-right">
+                                            <Button
+                                                asChild
+                                                variant="ghost"
+                                                size="icon-sm"
+                                            >
                                                 <Link
-                                                    className="icon-button"
                                                     aria-label={`Edit ${r.title}`}
                                                     href={`/admin/${kind}/${r.id}/edit`}
                                                 >
-                                                    <Pencil size={17} />
+                                                    <Pencil />
                                                 </Link>
-                                            </td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
+                                            </Button>
+                                        </TableCell>
+                                    </TableRow>
+                                ))}
+                            </TableBody>
+                        </Table>
+                        <div className="px-5 pb-4">
+                            <Pager records={records} />
                         </div>
-                        <Pager records={records} />
-                    </>
+                    </Panel>
                 ) : (
                     <Empty
+                        className="bg-white"
                         title={`No ${labels[kind].toLowerCase()} yet`}
                         text="Start with approved content, save a draft, then publish when it is ready."
                     />
                 )}
-            </section>
+            </div>
         </PortalLayout>
     );
 }

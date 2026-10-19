@@ -40,3 +40,9 @@ Checks: TypeScript/production build passed; 44 browser checks passed, 1 desktop-
 - Updated source: department-theme.css; PublicLayout, Home, Information, Login, student Portal, admin Console, shared UI components; app.blade.php favicon. Decisions recorded in ADRs 009–010.
 - Validation: TypeScript/production build PASS; 44 browser checks PASS, 1 intentional desktop/mobile-menu skip. Manual 1440/390/320 homepage, About and login captures show no horizontal overflow. Intermediate-width results checked separately. Screenshots refreshed under docs/screenshots.
 - No new functional issues found in these checks. No database/auth/grade/content-contract changes. Statamic readiness preserved.
+
+## Minimal shadcn/ui redesign — 2026-10-19
+
+See ADR 011. All pages and both layouts were rebuilt on shadcn/ui primitives with one token sheet. Homepage: full-width campus hero with light wash, divided quick links, rule-separated update lists with event date blocks. Sign-in: photo identity panel on desktop, compact identity header on mobile. Portal: fixed sidebar on desktop (≥1024px), Sheet drawer below; grades table stacks into a list on phones.
+
+Validation: TypeScript/production build PASS; PHPUnit 19 passed, 202 assertions; Playwright 44 passed, 1 intentional desktop skip (1440/390/320). A 320px overflow in the homepage section headings was found by the suite and fixed. Screenshots in docs/screenshots refreshed and reviewed. The homepage browser check now asserts the optimized hero image loads instead of the removed `body::before` background.
