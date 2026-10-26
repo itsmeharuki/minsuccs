@@ -179,7 +179,7 @@ export default function Login() {
                                 href="/register"
                                 className="font-medium text-ccs-green-deep underline"
                             >
-                                Create a student account
+                                Sign up
                             </Link>
                             .
                             <span className="mt-2 block">

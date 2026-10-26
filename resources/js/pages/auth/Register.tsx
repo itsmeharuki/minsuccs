@@ -1,4 +1,14 @@
 import { Link, useForm } from "@inertiajs/react";
+import {
+    GraduationCap,
+    IdCard,
+    KeyRound,
+    Layers3,
+    LockKeyhole,
+    Mail,
+    UserRound,
+    type LucideIcon,
+} from "lucide-react";
 import RegistrationLayout from "@/layouts/RegistrationLayout";
 import { Field } from "@/components/shared";
 import { Button } from "@/components/ui/button";
@@ -7,6 +17,85 @@ import {
     NativeSelect,
     NativeSelectOption,
 } from "@/components/ui/native-select";
+
+type TextField =
+    | "student_number"
+    | "first_name"
+    | "last_name"
+    | "middle_name"
+    | "email"
+    | "section"
+    | "password"
+    | "password_confirmation";
+const fields: Array<{
+    key: TextField | "year_level";
+    label: string;
+    placeholder: string;
+    icon: LucideIcon;
+    type?: string;
+    autoComplete?: string;
+    optional?: boolean;
+}> = [
+    {
+        key: "first_name",
+        label: "First name",
+        placeholder: "First name",
+        icon: UserRound,
+        autoComplete: "given-name",
+    },
+    {
+        key: "last_name",
+        label: "Last name",
+        placeholder: "Last name",
+        icon: UserRound,
+        autoComplete: "family-name",
+    },
+    {
+        key: "middle_name",
+        label: "Middle name (optional)",
+        placeholder: "Optional",
+        icon: UserRound,
+        autoComplete: "additional-name",
+        optional: true,
+    },
+    {
+        key: "student_number",
+        label: "Student ID number",
+        placeholder: "Student ID",
+        icon: IdCard,
+    },
+    {
+        key: "year_level",
+        label: "Year level",
+        placeholder: "Year",
+        icon: GraduationCap,
+    },
+    { key: "section", label: "Section", placeholder: "e.g. 2A", icon: Layers3 },
+    {
+        key: "email",
+        label: "Email address",
+        placeholder: "you@example.com",
+        icon: Mail,
+        type: "email",
+        autoComplete: "email",
+    },
+    {
+        key: "password",
+        label: "Password",
+        placeholder: "Password",
+        icon: LockKeyhole,
+        type: "password",
+        autoComplete: "new-password",
+    },
+    {
+        key: "password_confirmation",
+        label: "Confirm password",
+        placeholder: "Confirm",
+        icon: KeyRound,
+        type: "password",
+        autoComplete: "new-password",
+    },
+];
 
 export default function Register() {
     const form = useForm({
@@ -21,57 +110,98 @@ export default function Register() {
         password_confirmation: "",
         website: "",
     });
-    const fields: Array<{
-        key:
-            | "student_number"
-            | "first_name"
-            | "last_name"
-            | "middle_name"
-            | "email"
-            | "section"
-            | "password"
-            | "password_confirmation";
-        label: string;
-        type?: string;
-        autoComplete?: string;
-        optional?: boolean;
-    }> = [
-        { key: "student_number", label: "Student ID number" },
-        { key: "first_name", label: "First name", autoComplete: "given-name" },
-        { key: "last_name", label: "Last name", autoComplete: "family-name" },
-        {
-            key: "middle_name",
-            label: "Middle name (optional)",
-            autoComplete: "additional-name",
-            optional: true,
-        },
-        {
-            key: "email",
-            label: "Email address",
-            type: "email",
-            autoComplete: "email",
-        },
-        { key: "section", label: "Section" },
-        {
-            key: "password",
-            label: "Password",
-            type: "password",
-            autoComplete: "new-password",
-        },
-        {
-            key: "password_confirmation",
-            label: "Confirm password",
-            type: "password",
-            autoComplete: "new-password",
-        },
-    ];
+    const renderField = (key: TextField | "year_level") => {
+        const { icon: Icon, ...field } = fields.find(
+            (field) => field.key === key,
+        )!;
+        return (
+            <div key={key} className="min-w-0">
+                <Field id={key} label={field.label} error={form.errors[key]}>
+                    <div className="relative">
+                        <Icon
+                            aria-hidden="true"
+                            strokeWidth={1.5}
+                            className="pointer-events-none absolute top-1/2 left-3 z-10 size-4 -translate-y-1/2 text-muted-foreground"
+                        />
+                        {key === "year_level" ? (
+                            <NativeSelect
+                                id="year_level"
+                                name="year_level"
+                                required
+                                className="h-11 pl-9"
+                                value={form.data.year_level}
+                                aria-invalid={
+                                    !!form.errors.year_level || undefined
+                                }
+                                onChange={(event) =>
+                                    form.setData(
+                                        "year_level",
+                                        event.target.value,
+                                    )
+                                }
+                            >
+                                <NativeSelectOption value="">
+                                    Select year
+                                </NativeSelectOption>
+                                {[
+                                    "First year",
+                                    "Second year",
+                                    "Third year",
+                                    "Fourth year",
+                                ].map((label, index) => (
+                                    <NativeSelectOption
+                                        key={label}
+                                        value={index + 1}
+                                    >
+                                        {label}
+                                    </NativeSelectOption>
+                                ))}
+                            </NativeSelect>
+                        ) : (
+                            <Input
+                                id={key}
+                                name={key}
+                                type={field.type || "text"}
+                                placeholder={field.placeholder}
+                                autoComplete={field.autoComplete || "off"}
+                                required={!field.optional}
+                                className="h-11 pl-9"
+                                maxLength={
+                                    field.type === "password" || key === "email"
+                                        ? 255
+                                        : key === "student_number"
+                                          ? 50
+                                          : key === "section"
+                                            ? 30
+                                            : 80
+                                }
+                                minLength={
+                                    field.type === "password" ? 12 : undefined
+                                }
+                                value={form.data[key]}
+                                aria-invalid={!!form.errors[key] || undefined}
+                                onChange={(event) =>
+                                    form.setData(
+                                        key as TextField,
+                                        event.target.value,
+                                    )
+                                }
+                            />
+                        )}
+                    </div>
+                </Field>
+            </div>
+        );
+    };
     return (
         <RegistrationLayout
-            title="Create student account"
-            description="Verify your email, then wait for your college administrator to approve your registration."
+            wide
+            title="Sign up"
+            description="Enter your student details to get started."
         >
             <form
-                className="mt-8 grid gap-5 sm:grid-cols-2"
+                className="mt-7 space-y-5"
+                data-registration-form
                 onSubmit={(event) => {
                     event.preventDefault();
                     form.post("/register", {
@@ -80,64 +210,43 @@ export default function Register() {
                     });
                 }}
             >
-                {fields.map((field) => (
-                    <Field
-                        key={field.key}
-                        id={field.key}
-                        label={field.label}
-                        error={form.errors[field.key]}
-                    >
-                        <Input
-                            id={field.key}
-                            name={field.key}
-                            type={field.type || "text"}
-                            autoComplete={field.autoComplete || "off"}
-                            required={!field.optional}
-                            maxLength={
-                                field.type === "password"
-                                    ? 255
-                                    : field.key === "email"
-                                      ? 255
-                                      : field.key === "student_number"
-                                        ? 50
-                                        : field.key === "section"
-                                          ? 30
-                                          : 80
-                            }
-                            minLength={
-                                field.type === "password" ? 12 : undefined
-                            }
-                            value={form.data[field.key]}
-                            aria-invalid={!!form.errors[field.key] || undefined}
-                            onChange={(event) =>
-                                form.setData(field.key, event.target.value)
-                            }
-                        />
-                    </Field>
-                ))}
-                <Field
-                    id="year_level"
-                    label="Year level"
-                    error={form.errors.year_level}
+                <div
+                    className="grid grid-cols-2 gap-4 sm:grid-cols-3"
+                    data-registration-row="name"
                 >
-                    <NativeSelect
-                        id="year_level"
-                        required
-                        value={form.data.year_level}
-                        onChange={(event) =>
-                            form.setData("year_level", event.target.value)
-                        }
+                    {renderField("first_name")}
+                    {renderField("last_name")}
+                    <div className="col-span-2 sm:col-span-1">
+                        {renderField("middle_name")}
+                    </div>
+                </div>
+                <div
+                    className="grid gap-4 sm:grid-cols-2"
+                    data-registration-row="contact"
+                >
+                    {renderField("student_number")}
+                    {renderField("email")}
+                </div>
+                <div
+                    className="grid grid-cols-[1.2fr_.8fr] gap-4 sm:grid-cols-2"
+                    data-registration-row="academic"
+                >
+                    {renderField("year_level")}
+                    {renderField("section")}
+                </div>
+                <div className="border-t pt-5">
+                    <div
+                        className="grid grid-cols-2 gap-4"
+                        data-registration-row="password"
                     >
-                        <NativeSelectOption value="">
-                            Select year
-                        </NativeSelectOption>
-                        {[1, 2, 3, 4, 5, 6].map((year) => (
-                            <NativeSelectOption key={year} value={year}>
-                                Year {year}
-                            </NativeSelectOption>
-                        ))}
-                    </NativeSelect>
-                </Field>
+                        {renderField("password")}
+                        {renderField("password_confirmation")}
+                    </div>
+                    <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+                        Use 12 or more characters, uppercase and lowercase
+                        letters, and a number.
+                    </p>
+                </div>
                 <div className="hidden" aria-hidden="true">
                     <label htmlFor="website">Website</label>
                     <input
@@ -151,22 +260,21 @@ export default function Register() {
                         }
                     />
                 </div>
-                <p className="text-sm text-muted-foreground sm:col-span-2">
-                    Use at least 12 characters, uppercase and lowercase letters,
-                    and a number. Your student ID, name, year and section will
-                    be checked by the college.
-                </p>
-                <Button
-                    type="submit"
-                    disabled={form.processing}
-                    className="sm:col-span-2"
-                >
-                    {form.processing
-                        ? "Sending code…"
-                        : "Send verification code"}
-                </Button>
+                <div className="space-y-3 pt-1">
+                    <Button
+                        type="submit"
+                        disabled={form.processing}
+                        className="h-11 w-full"
+                    >
+                        {form.processing ? "Signing up…" : "Sign up"}
+                    </Button>
+                    <p className="text-center text-xs leading-relaxed text-muted-foreground">
+                        Email verification and college approval are required
+                        before signing in.
+                    </p>
+                </div>
             </form>
-            <p className="mt-6 text-sm text-muted-foreground">
+            <p className="mt-6 text-center text-sm text-muted-foreground">
                 Already have an account?{" "}
                 <Link
                     href="/login"

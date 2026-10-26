@@ -1,5 +1,16 @@
 import { test, expect, type Page } from "@playwright/test";
 import { mkdirSync, readFileSync } from "node:fs";
+async function handleTrialNotice(page: Page) {
+    await page.addLocatorHandler(
+        page.getByRole("dialog", { name: "Licensing Alert", exact: true }),
+        async (dialog) => {
+            await dialog
+                .getByRole("button", { name: "Snooze", exact: true })
+                .click();
+        },
+    );
+}
+test.beforeEach(async ({ page }) => handleTrialNotice(page));
 const routes = [
     "/",
     "/about",
@@ -154,9 +165,6 @@ test("native CMS renders admin tools and collections", async ({
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(e.message));
     await login(page, "admin");
-    const snooze = page.getByRole("button", { name: "Snooze", exact: true });
-    await expect(page.locator(".ccs-cms").or(snooze).first()).toBeVisible();
-    if (await snooze.isVisible()) await snooze.click();
     await expect(
         page.getByRole("heading", { name: "College overview", exact: true }),
     ).toBeVisible();
@@ -283,10 +291,57 @@ test("student registration requires email OTP and administrator approval", async
     const email = `registration-${info.project.name}@example.test`;
     const studentId = `QA-REG-${info.project.name}`.toUpperCase();
     await page.goto("/login");
-    await page
-        .getByRole("link", { name: "Create a student account", exact: true })
-        .click();
+    const signInHeight = await page
+        .getByLabel("Email address", { exact: true })
+        .evaluate((el) => el.getBoundingClientRect().height);
+    await page.getByRole("link", { name: "Sign up", exact: true }).click();
     await expect(page).toHaveURL("/register");
+    await expect(
+        page.getByRole("heading", { name: "Verify your email", exact: true }),
+    ).toHaveCount(0);
+    const registrationInputs = page.locator(
+        '[data-registration-form] input:not([name="website"])',
+    );
+    expect(await registrationInputs.count()).toBe(8);
+    expect(
+        await registrationInputs.evaluateAll(
+            (inputs, height) =>
+                inputs.every(
+                    (input) =>
+                        input.getBoundingClientRect().height === height &&
+                        !!input.getAttribute("placeholder") &&
+                        !!input.parentElement?.querySelector("svg"),
+                ),
+            signInHeight,
+        ),
+    ).toBeTruthy();
+    const nameColumns = await page
+        .locator('[data-registration-row="name"]')
+        .evaluate(
+            (row) =>
+                getComputedStyle(row).gridTemplateColumns.split(" ").length,
+        );
+    expect(nameColumns).toBe(info.project.name === "desktop" ? 3 : 2);
+    for (const row of ["academic", "password"]) {
+        expect(
+            await page
+                .locator(`[data-registration-row="${row}"]`)
+                .evaluate(
+                    (el) =>
+                        getComputedStyle(el).gridTemplateColumns.split(" ")
+                            .length,
+                ),
+        ).toBe(2);
+    }
+    await expect(
+        page.getByLabel("Year level", { exact: true }).locator("option"),
+    ).toHaveText([
+        "Select year",
+        "First year",
+        "Second year",
+        "Third year",
+        "Fourth year",
+    ]);
     await page.getByLabel("Student ID number", { exact: true }).fill(studentId);
     await page.getByLabel("First name", { exact: true }).fill("Test");
     await page.getByLabel("Last name", { exact: true }).fill("Student");
@@ -307,9 +362,7 @@ test("student registration requires email OTP and administrator approval", async
         path: `docs/screenshots/registration-${info.project.name}.png`,
         fullPage: true,
     });
-    await page
-        .getByRole("button", { name: "Send verification code", exact: true })
-        .click();
+    await page.getByRole("button", { name: "Sign up", exact: true }).click();
     await expect(
         page.getByRole("heading", { name: "Verify your email", exact: true }),
     ).toBeVisible();
@@ -358,15 +411,8 @@ test("student registration requires email OTP and administrator approval", async
     });
     try {
         const reviewer = await reviewerContext.newPage();
+        await handleTrialNotice(reviewer);
         await login(reviewer, "reviewer");
-        const snooze = reviewer.getByRole("button", {
-            name: "Snooze",
-            exact: true,
-        });
-        await expect(
-            reviewer.locator(".ccs-cms").or(snooze).first(),
-        ).toBeVisible();
-        if (await snooze.isVisible()) await snooze.click();
         await reviewer.goto("/cp/utilities/student-approvals");
         await expect(reviewer.locator(".ccs-cms")).toContainText(studentId);
         await fits(reviewer);

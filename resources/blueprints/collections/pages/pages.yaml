@@ -106,7 +106,7 @@
                   "alpha_dash:ascii",
                   "max:180"
                 ],
-                "instructions": "Built-in pages use about, contact, privacy, or accessibility. Existing public URLs are preserved."
+                "instructions": "Use about, contact, privacy or accessibility for standalone pages. Use programs, faculty or news to configure the matching listing title, introduction and body. About title/summary also appear on the homepage; programs/news title/summary configure those homepage sections."
               }
             }
           ]

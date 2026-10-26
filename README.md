@@ -125,6 +125,19 @@ Open **Collections**, then select the content you want to manage:
 
 For Pages, use the exact slug `about`, `contact`, `privacy` or `accessibility` to update the corresponding page. An arbitrary new Pages slug does not create a new public route. Page layouts and navigation remain in the frontend code.
 
+### Configure About CCS, Programs, Faculty and News
+
+Use **Collections → Public pages** for section introductions, then publish the entry:
+
+| Page slug | Editable content |
+| --- | --- |
+| `about` | Title and summary on the homepage; title, summary and body on `/about` |
+| `programs` | Homepage section title/summary; title, summary and body on `/programs` |
+| `faculty` | Title, summary and body on `/faculty` |
+| `news` | Homepage News & updates title/summary; title, summary and body on `/news` |
+
+Individual program, faculty and news entries are managed in their matching **Programs**, **Faculty** and **News** collections. Draft, scheduled, expired and archived content stays hidden according to the normal publication rules. No frontend code changes are needed to update these texts.
+
 ### Create, edit and publish
 
 1. Open a collection and choose **Create Entry**.
@@ -171,7 +184,7 @@ The current release includes a read-only own-grade student portal. Grade entry/i
 
 ## Student registration and approval
 
-Students open `/register`, enter their ID, name, email, year/section and password, then verify the emailed code. Email verification does **not** sign them in. The verified registration waits in **CMS → Utilities → Student approvals**. An admin or super admin checks the details and approves or rejects it. Only approved, active students can sign in. A rejection requires a reason; pending/rejected registrations remain blocked even if an active flag is changed elsewhere.
+Students open `/register`, enter their ID, name, email, year/section and password, then select **Sign up**. The OTP form opens after the request succeeds. Year choices are First year through Fourth year. Email verification does **not** sign them in. The verified registration waits in **CMS → Utilities → Student approvals**. An admin or super admin checks the details and approves or rejects it. Only approved, active students can sign in. A rejection requires a reason; pending/rejected registrations remain blocked even if an active flag is changed elsewhere.
 
 CMS **admin** accounts manage content and student approvals. **super_admin** has the previous full CMS access, system settings, audit log and staff account creation. Existing full-access admin accounts are promoted by the migration. Use **Utilities → Administrator accounts** as a super admin to add staff. Do not use CMS groups/super toggles to assign application access; use the application account roles.
 

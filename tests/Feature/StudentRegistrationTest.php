@@ -53,6 +53,15 @@ class StudentRegistrationTest extends TestCase
         return User::where('email', $changes['email'] ?? 'ana@example.test')->firstOrFail();
     }
 
+    public function test_registration_rejects_years_outside_first_through_fourth(): void
+    {
+        foreach ([0, 5, 6] as $year) {
+            $this->post('/register', $this->data(['year_level' => $year]))->assertSessionHasErrors('year_level');
+        }
+        Mail::assertNothingSent();
+        $this->assertDatabaseCount('student_registrations', 0);
+    }
+
     public function test_registration_form_and_challenge_are_private_and_guest_only(): void
     {
         $r = $this->get('/register')->assertOk()->assertInertia(fn (Assert $p) => $p->component('auth/Register'));

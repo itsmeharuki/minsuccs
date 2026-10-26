@@ -54,3 +54,10 @@ The MySQL runner requires local database creation privileges and uncached applic
 ## Limits
 
 This verifies implemented behavior, not every vendor feature or a production deployment. Grade entry/import/correction, roster editing, gallery album uploads and password recovery remains unimplemented. Live OTP delivery requires provider credentials and inbox acceptance. Native assets/forms/navigation pages rendering does not establish an institutional upload/form workflow. Statamic production licensing, hosting, email delivery and institutional acceptance still require separate verification. CMS/editorial ownership and the academic privacy boundary remains unchanged; the owner-approved role expansion is documented in ADR 016.
+
+
+## Registration UI and CMS introductions follow-up (ADR 017)
+
+The updated SQLite suite passes 55 tests / 940 assertions, including CMS-controlled homepage About text, Programs/Faculty/News introductions, hidden/scheduled intro-page isolation and first-to-fourth-year validation. TypeScript/Vite build, Pint, Prettier and diff checks pass. The earlier isolated MySQL result above remains the last MySQL run.
+
+Registration uses mixed 3/2-column rows, icons/placeholders, sign-in input height and consistent Sign up wording. All six targeted CMS/signup browser cases passed at 1440px, 390px and 320px after the final layout change; the 41 public/student browser checks passed in the broader run. Browser checks compare control heights, assert row alignment and all four year labels, and complete the OTP/admin-approval flow. The CMS browser harness handles the native local Pro trial notice when it appears between page loads; production licensing requirements are unchanged.

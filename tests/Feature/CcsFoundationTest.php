@@ -481,4 +481,31 @@ class CcsFoundationTest extends TestCase
         $this->get('/announcements?q=Unique')->assertInertia(fn (Assert $p) => $p->has('records.items', 1)->where('records.total', 1));
         $this->get('/news?q='.str_repeat('x', 121))->assertSessionHasErrors('q');
     }
+
+    public function test_cms_pages_configure_home_about_programs_faculty_and_news_introductions(): void
+    {
+        $this->actingAs($this->user('super_admin'));
+        foreach (['about', 'programs', 'faculty', 'news'] as $slug) {
+            $this->postJson('/cp/collections/pages/entries/default', $this->payload([
+                '_blueprint' => 'pages', 'slug' => $slug, 'title' => 'CMS '.$slug,
+                'summary' => 'CMS summary '.$slug, 'body' => 'CMS body '.$slug, 'published' => true,
+            ]))->assertSuccessful();
+        }
+        $this->get('/')->assertInertia(fn (Assert $p) => $p
+            ->where('about.title', 'CMS about')->where('about.summary', 'CMS summary about')
+            ->where('sectionPages.programs.title', 'CMS programs')->where('sectionPages.news.title', 'CMS news'));
+        $this->get('/about')->assertInertia(fn (Assert $p) => $p->where('record.body', 'CMS body about'));
+        foreach (['programs', 'faculty', 'news'] as $slug) {
+            $this->get('/'.$slug)->assertInertia(fn (Assert $p) => $p->where('introPage.title', 'CMS '.$slug)->where('introPage.summary', 'CMS summary '.$slug)->where('introPage.body', 'CMS body '.$slug));
+        }
+    }
+
+    public function test_home_and_listing_introductions_do_not_leak_unpublished_cms_pages(): void
+    {
+        $this->actingAs($this->user('admin'));
+        $this->postJson('/cp/collections/pages/entries/default', $this->payload(['_blueprint' => 'pages', 'slug' => 'about', 'published' => false]))->assertSuccessful();
+        $this->postJson('/cp/collections/pages/entries/default', $this->payload(['_blueprint' => 'pages', 'slug' => 'news', 'published' => true, 'released_at' => now()->addDay()->utc()->format('Y-m-d\TH:i:s.v\Z')]))->assertSuccessful();
+        $this->get('/')->assertInertia(fn (Assert $p) => $p->where('about', null)->where('sectionPages.news', null));
+        $this->get('/news')->assertInertia(fn (Assert $p) => $p->where('introPage', null));
+    }
 }

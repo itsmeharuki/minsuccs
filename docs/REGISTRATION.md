@@ -4,8 +4,8 @@ Owner-approved extension of the Statamic integration (ADR 016). The application 
 
 ## Registration workflow
 
-1. A student opens `/register` and supplies student ID, first/last/optional middle name, email, year, section and a confirmed password.
-2. An email code is sent. The draft is stored encrypted; no user/student is created and nothing appears in the approval queue yet.
+1. A student opens `/register` and supplies student ID, first/last/optional middle name, email, year, section and a confirmed password. Year choices are First year, Second year, Third year and Fourth year; the server rejects values outside 1–4.
+2. The student selects **Sign up**. The OTP form appears only after the registration request succeeds and an email code is sent. The draft is stored encrypted; no user/student is created and nothing appears in the approval queue yet.
 3. The student enters the six-digit code at `/register/verify`. Verification creates an email-verified, inactive, pending student. It does not log them in.
 4. An active admin or super admin opens **CMS → Utilities → Student approvals**, checks the details and approves or rejects the request. Rejection requires a reason.
 5. Approval activates the student account. Pending/rejected students cannot sign in or read student/grade pages. The registration status page can be refreshed from the original browser session.

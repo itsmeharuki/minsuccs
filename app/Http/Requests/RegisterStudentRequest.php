@@ -26,7 +26,7 @@ class RegisterStudentRequest extends FormRequest
             'first_name' => $name, 'last_name' => $name,
             'middle_name' => ['nullable', 'string', 'max:80', "regex:/\A[\p{L}\p{M} .'-]+\z/u"],
             'email' => ['required', 'email:rfc', 'max:255', 'unique:users,email'],
-            'year_level' => ['required', 'integer', 'between:1,6'],
+            'year_level' => ['required', 'integer', 'between:1,4'],
             'section' => ['required', 'string', 'max:30', 'regex:/\A[\p{L}\p{N} ._-]+\z/u'],
             'password' => ['required', 'confirmed', Password::min(12)->mixedCase()->numbers()],
             'website' => ['nullable', 'max:0'],

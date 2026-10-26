@@ -7,7 +7,7 @@ import {
     PageHeader,
     SearchBox,
 } from "@/components/shared";
-import type { ContentList } from "@/types";
+import type { Content, ContentList } from "@/types";
 const intro: Record<string, string> = {
     programs: "Approved academic program information.",
     faculty: "Approved faculty and staff information.",
@@ -21,20 +21,30 @@ export default function Listing({
     kind,
     records,
     search,
+    introPage,
 }: {
     kind: string;
     records: ContentList;
     search: string;
+    introPage: Content | null;
 }) {
     return (
         <PublicLayout>
-            <Head title={labels[kind]} />
+            <Head title={introPage?.title || labels[kind]} />
             <section className="border-b bg-ccs-soft">
                 <div className="container-page py-12 sm:py-16">
-                    <PageHeader title={labels[kind]} text={intro[kind]} />
+                    <PageHeader
+                        title={introPage?.title || labels[kind]}
+                        text={introPage?.summary || intro[kind]}
+                    />
                 </div>
             </section>
             <section className="container-page py-10 sm:py-12">
+                {introPage && (
+                    <div className="prose-plain mb-8 max-w-3xl">
+                        {introPage.body}
+                    </div>
+                )}
                 <SearchBox action={`/${kind}`} initial={search} />
                 <p className="mt-6 mb-2 flex justify-between text-sm text-muted-foreground">
                     <span>
