@@ -264,6 +264,8 @@ Editorial entries are files under `content/collections`; collection blueprints a
 
 Before production, configure the approved domain, HTTPS, `APP_ENV=production`, `APP_DEBUG=false`, secure sessions, database access, persistent storage, backups and the appropriate Statamic license. Deployment and institutional acceptance remain separate steps.
 
+For Hostinger/Apache/LiteSpeed shared hosting, follow the [deployment audit and playbook](docs/SHARED_HOSTING_DEPLOYMENT.md). It includes production environment and server templates, document-root alternatives, permissions, cache/queue handling, verification and rollback. The current dependency lock requires PHP **8.4.1+**, including the web handler and cron binary.
+
 ## Project documentation
 
 - [Master specification](docs/CCS_WEBSITE_MASTER_SPEC.md)
@@ -272,4 +274,5 @@ Before production, configure the approved domain, HTTPS, `APP_ENV=production`, `
 - [Implementation plan](docs/IMPLEMENTATION_PLAN.md)
 - [Registration and approvals](docs/REGISTRATION.md)
 - [CMS migration and operations](docs/STATAMIC_MIGRATION.md)
+- [Shared-hosting deployment](docs/SHARED_HOSTING_DEPLOYMENT.md)
 - [Module test report](docs/MODULE_TEST_REPORT.md)
