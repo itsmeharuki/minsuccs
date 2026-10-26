@@ -4,9 +4,9 @@ Tested the implemented application modules and native Statamic integration local
 
 | Check | Result |
 | --- | --- |
-| PHP suite on in-memory SQLite | 34 passed; 628 assertions |
-| Same PHP suite on temporary MySQL database | 34 passed; 628 assertions; temporary database removed |
-| Chromium desktop 1440px, mobile 390px, small mobile 320px | 44 passed; 1 expected skip (mobile navigation on desktop) |
+| PHP suite on in-memory SQLite | 52 passed; 836 assertions |
+| Same PHP suite on temporary MySQL database | 52 passed; 836 assertions; temporary database removed |
+| Chromium desktop 1440px, mobile 390px, small mobile 320px | 47 passed; 1 expected skip (mobile navigation on desktop) |
 | TypeScript and Vite production build | Passed |
 | Composer validation, Pint, Prettier and diff checks | Passed |
 
@@ -15,6 +15,9 @@ Tested the implemented application modules and native Statamic integration local
 | Module | Verified behavior |
 | --- | --- |
 | Pages, programs, faculty, announcements, news, events, gallery | Native create/edit, draft, publish, archive, restore, delete, correct public DTOs, deletion audit |
+| Registration / email OTP | Encrypted unverified drafts, hashed/expiring codes, resend/attempt quotas, replay and cross-session protection, failed SMTP and duplicate-ID checks |
+| Student approvals and staff roles | Pending/rejected login blocking, regular-admin review, stale review rejection, super-admin-only account creation, native identity bypass rejection |
+| Registration browser workflow | Form, wrong then correct OTP through isolated test mailbox, pending login rejection, separate admin approval and approved student login/profile on all three screen sizes |
 | Native CMS browser workflow | All seven collection editors render; draft save, publish, public detail, unpublish, audit visibility and CMS logout work at all three sizes |
 | Publication | Same-day scheduling, exact-second release/expiry boundaries, archived/draft isolation, student-only and both audiences |
 | Validation | Required plain text, slug/path rejection, duplicate slugs, audience, release/expiry order, event start/end order, password strength/current password |
@@ -25,9 +28,11 @@ Tested the implemented application modules and native Statamic integration local
 | Authentication/authorization | Shared login and role redirects, inactive accounts, throttling, password changes, admin-only CMS reads/writes, ignored stored super flag, old admin write removal, React/CP navigation boundary |
 | Editorial importer | Dry run writes nothing, retry idempotency, preservation of CMS edits, source conflicts and whole-batch slug collision rejection |
 
-## Fix found during testing
+## Fixes and registration extension
 
 HTML-tag-only body/summary values passed validation and became empty after sanitization. The editorial lifecycle now strips tags and trims before validating required plain text. Regression checks verify rejection and ensure invalid content is not written.
+
+The owner-approved registration extension adds student/admin/super_admin roles, OTP-before-review and explicit student approval (ADR 016). Registration/password changes and role authorization are covered without external inbox delivery. Native Statamic frontend auth actions are blocked so they cannot create a session outside this workflow.
 
 The browser tests also now use the native CMS logout destination (`/login`) and the mobile Sidebar tab when editing slugs.
 
@@ -48,4 +53,4 @@ The MySQL runner requires local database creation privileges and uncached applic
 
 ## Limits
 
-This verifies implemented behavior, not every vendor feature or a production deployment. Grade entry/import/correction, roster editing, gallery album uploads and password recovery/mail remain unimplemented milestones. Native assets/forms/navigation pages rendering does not establish an institutional upload/form workflow. Statamic production licensing, hosting, email delivery and institutional acceptance still require separate verification. CMS/editorial ownership and the two-role academic privacy boundary remain unchanged.
+This verifies implemented behavior, not every vendor feature or a production deployment. Grade entry/import/correction, roster editing, gallery album uploads and password recovery remains unimplemented. Live OTP delivery requires provider credentials and inbox acceptance. Native assets/forms/navigation pages rendering does not establish an institutional upload/form workflow. Statamic production licensing, hosting, email delivery and institutional acceptance still require separate verification. CMS/editorial ownership and the academic privacy boundary remains unchanged; the owner-approved role expansion is documented in ADR 016.

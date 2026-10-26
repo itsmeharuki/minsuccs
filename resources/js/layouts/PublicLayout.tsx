@@ -50,7 +50,7 @@ export default function PublicLayout({
     const { auth } = usePage<Shared>().props;
     const path = usePage().url.split("?")[0];
     const portal = auth.user
-        ? auth.user.role === "admin"
+        ? auth.user.role !== "student"
             ? "/cp"
             : "/student/dashboard"
         : "/login";
@@ -89,7 +89,7 @@ export default function PublicLayout({
                         <Button asChild className="hidden sm:inline-flex">
                             <a href={portal}>
                                 {auth.user
-                                    ? auth.user.role === "admin"
+                                    ? auth.user.role !== "student"
                                         ? "Content management"
                                         : "My dashboard"
                                     : "Student portal"}

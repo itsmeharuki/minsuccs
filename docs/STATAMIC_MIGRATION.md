@@ -15,7 +15,7 @@ Approved 2026-10-26. Native Statamic 6.38 runs inside this repository at `/cp`. 
 
 Save drafts in the native entry editor. Use Publish to publish, Release date/time to schedule, optional Expiry date/time, and Archived to hide an entry. Announcements support public/students/both audiences. Other collections are public-only. Publishing without a release date records the current application time. Public visibility requires published, non-archived, released, unexpired content and matching audience. Body and summary are plain text. Event start is required. About/contact/privacy/accessibility retain their page slugs.
 
-Student records, grades, enrollments, passwords and audits remain relational. Grade entry/import, roster editing and album upload did not exist in the old console and are not introduced here. Account creation remains the approved interactive `php artisan ccs:create-account`; no default accounts or passwords are created. Student CMS access and impersonation are blocked.
+Student records, grades, enrollments, passwords and audits remain relational. Grade entry/import, roster editing and album upload did not exist in the old console and are not introduced here. Account creation remains the approved interactive `php artisan ccs:create-account`; no default accounts or passwords are created. Student CMS access and impersonation are blocked. ADR 016 adds public registration with OTP/admin approval and separates admin from super_admin access; see [registration operations](REGISTRATION.md).
 
 ## Installation and activation
 
@@ -44,7 +44,7 @@ Filesystem saves and database audits are not one transaction. A database audit i
 
 ## Local verification (2026-10-26)
 
-The expanded [module test report](MODULE_TEST_REPORT.md) records 34 passing PHP tests / 628 assertions on both SQLite and isolated MySQL, plus 44 passing browser checks and one expected desktop skip. Native collection create/edit/publish/archive/restore/delete, exact release/expiry boundaries, admin tools and student grade privacy are covered. Production build and formatting/dependency checks passed.
+The expanded [module test report](MODULE_TEST_REPORT.md) records 52 passing PHP tests / 836 assertions on both SQLite and isolated MySQL, plus 47 passing browser checks and one expected desktop skip. Native collection create/edit/publish/archive/restore/delete, exact release/expiry boundaries, admin tools and student grade privacy are covered. Production build and formatting/dependency checks passed.
 
 A validation fix now sanitizes plain-text body/summary before checking required fields, preventing HTML-only values from becoming empty saved content. Browser accounts/content remain confined to ignored test storage.
 

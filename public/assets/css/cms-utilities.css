@@ -65,7 +65,8 @@
     margin-top: 5px;
     opacity: 0.75;
 }
-.ccs-cms input {
+.ccs-cms input,
+.ccs-cms select {
     display: block;
     border: 1px solid #aab9a7;
     border-radius: 5px;
@@ -131,4 +132,11 @@
         align-items: stretch;
         flex-direction: column;
     }
+}
+
+.ccs-cms details {
+    margin-top: 12px;
+}
+.ccs-cms summary {
+    cursor: pointer;
 }

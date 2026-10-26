@@ -22,7 +22,7 @@ final class EditorialLifecycle
         }
         $actor = auth()->user();
         if ($actor) {
-            abort_unless($actor->role === 'admin' && $actor->active, 403);
+            abort_unless($actor->isAdministrator(), 403);
         }
         $data = $entry->data()->all();
         foreach (['body', 'summary'] as $field) {
@@ -60,7 +60,7 @@ final class EditorialLifecycle
     public function deleting(EntryDeleting $event): void
     {
         if (auth()->check()) {
-            abort_unless(auth()->user()->role === 'admin' && auth()->user()->active, 403);
+            abort_unless(auth()->user()->isAdministrator(), 403);
             $this->audit('content.delete_requested', $event->entry);
         }
     }

@@ -32,9 +32,13 @@ foreach (glob(base_path('content/collections/*.yaml')) as $file) {
 Artisan::call('migrate:fresh', ['--force' => true]);
 foreach (['admin', 'student'] as $role) {
     $user = new User;
-    $user->forceFill(['name' => 'Synthetic '.ucfirst($role), 'email' => $role.'@example.test', 'role' => $role, 'active' => true, 'password' => Hash::make(getenv('BROWSER_TEST_PASSWORD'))])->save();
+    $user->forceFill(['name' => 'Synthetic '.ucfirst($role), 'email' => $role.'@example.test', 'role' => $role === 'admin' ? 'super_admin' : $role, 'active' => true, 'password' => Hash::make(getenv('BROWSER_TEST_PASSWORD'))])->save();
     if ($role === 'student') {
         Student::create(['user_id' => $user->id, 'student_number' => 'SYNTHETIC-BROWSER-ONLY']);
     }
 }
 echo "Isolated browser fixtures ready.\n";
+
+$reviewer = new User;
+$reviewer->forceFill(['name' => 'Synthetic Reviewer', 'email' => 'reviewer@example.test', 'role' => 'admin', 'active' => true, 'password' => Hash::make(getenv('BROWSER_TEST_PASSWORD'))])->save();
+File::put(storage_path('framework/testing/browser-mail.log'), '');

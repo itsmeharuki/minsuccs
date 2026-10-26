@@ -13,7 +13,7 @@ class RequireCmsAdministrator
         if (! $request->user()) {
             return redirect('/login');
         }
-        abort_unless($request->user()?->role === 'admin' && $request->user()?->active, 403);
+        abort_unless($request->user()?->isAdministrator(), 403);
         $response = $next($request);
         $response->headers->set('Cache-Control', 'private, no-store');
         $response->headers->set('X-Robots-Tag', 'noindex, nofollow');

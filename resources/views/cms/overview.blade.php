@@ -9,8 +9,8 @@
     <nav class="ccs-cms-nav" aria-label="College administration">
         <a href="{{ cp_route('collections.entries.index', 'announcements') }}">Announcements</a>
         <a href="{{ cp_route('collections.entries.index', 'events') }}">Events</a>
-        <a href="{{ cp_route('utilities.student-directory') }}">Student directory</a>
-        <a href="{{ cp_route('utilities.academic-audit-log') }}">Audit log</a>
+        <a href="{{ cp_route('utilities.student-directory') }}">Student directory</a><a href="{{ cp_route('utilities.student-approvals') }}">Student approvals ({{ $pending }})</a>
+        @if(auth()->user()->isSuperAdministrator())<a href="{{ cp_route('utilities.academic-audit-log') }}">Audit log</a><a href="{{ cp_route('utilities.administrator-accounts') }}">Administrator accounts</a>@endif
         <a href="{{ cp_route('utilities.account-security') }}">Account settings</a>
     </nav>
     <h2>Recently updated content</h2>

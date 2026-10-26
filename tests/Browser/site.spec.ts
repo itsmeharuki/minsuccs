@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 const routes = [
     "/",
     "/about",
@@ -29,9 +29,9 @@ async function login(page: Page, role: string) {
         .fill(process.env.BROWSER_TEST_PASSWORD!);
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
     await expect(page).toHaveURL(
-        role === "admin"
-            ? /\/cp\/utilities\/college-overview$/
-            : "/student/dashboard",
+        role === "student"
+            ? "/student/dashboard"
+            : /\/cp\/utilities\/college-overview$/,
     );
 }
 for (const path of routes)
@@ -273,4 +273,135 @@ test("native CMS renders admin tools and collections", async ({
     await page.goto("/cp/utilities/college-overview");
     await expect(page).toHaveURL("/login");
     expect(errors).toEqual([]);
+});
+
+test("student registration requires email OTP and administrator approval", async ({
+    page,
+    browser,
+}, info) => {
+    test.setTimeout(150000);
+    const email = `registration-${info.project.name}@example.test`;
+    const studentId = `QA-REG-${info.project.name}`.toUpperCase();
+    await page.goto("/login");
+    await page
+        .getByRole("link", { name: "Create a student account", exact: true })
+        .click();
+    await expect(page).toHaveURL("/register");
+    await page.getByLabel("Student ID number", { exact: true }).fill(studentId);
+    await page.getByLabel("First name", { exact: true }).fill("Test");
+    await page.getByLabel("Last name", { exact: true }).fill("Student");
+    await page
+        .getByLabel("Middle name (optional)", { exact: true })
+        .fill("Browser");
+    await page.getByLabel("Email address", { exact: true }).fill(email);
+    await page.getByLabel("Year level", { exact: true }).selectOption("2");
+    await page.getByLabel("Section", { exact: true }).fill("BSIT-2A");
+    await page
+        .getByLabel("Password", { exact: true })
+        .fill("BrowserSecret123456");
+    await page
+        .getByLabel("Confirm password", { exact: true })
+        .fill("BrowserSecret123456");
+    await fits(page);
+    await page.screenshot({
+        path: `docs/screenshots/registration-${info.project.name}.png`,
+        fullPage: true,
+    });
+    await page
+        .getByRole("button", { name: "Send verification code", exact: true })
+        .click();
+    await expect(
+        page.getByRole("heading", { name: "Verify your email", exact: true }),
+    ).toBeVisible();
+    await fits(page);
+    const mail = readFileSync(
+        "storage/framework/testing/browser-mail.log",
+        "utf8",
+    );
+    expect(mail).toContain(`To: ${email}`);
+    const code = mail
+        .split(`To: ${email}`)
+        .at(-1)
+        ?.match(/verification code is: (\d{6})/)?.[1];
+    expect(code).toBeTruthy();
+    await page.getByLabel("Verification code", { exact: true }).fill("000000");
+    await page
+        .getByRole("button", { name: "Verify email", exact: true })
+        .click();
+    await expect(
+        page.getByText("The verification code is incorrect.", { exact: true }),
+    ).toBeVisible();
+    await page.getByLabel("Verification code", { exact: true }).fill(code!);
+    await page
+        .getByRole("button", { name: "Verify email", exact: true })
+        .click();
+    await expect(
+        page.getByRole("heading", {
+            name: "Waiting for approval",
+            exact: true,
+        }),
+    ).toBeVisible();
+    await page.goto("/login");
+    await page.getByLabel("Email address", { exact: true }).fill(email);
+    await page
+        .getByLabel("Password", { exact: true })
+        .fill("BrowserSecret123456");
+    await page.getByRole("button", { name: "Sign in", exact: true }).click();
+    await expect(
+        page.getByText("Unable to sign in with those credentials.", {
+            exact: true,
+        }),
+    ).toBeVisible();
+    const reviewerContext = await browser.newContext({
+        baseURL: "http://127.0.0.1:8017",
+        viewport: page.viewportSize()!,
+    });
+    try {
+        const reviewer = await reviewerContext.newPage();
+        await login(reviewer, "reviewer");
+        const snooze = reviewer.getByRole("button", {
+            name: "Snooze",
+            exact: true,
+        });
+        await expect(
+            reviewer.locator(".ccs-cms").or(snooze).first(),
+        ).toBeVisible();
+        if (await snooze.isVisible()) await snooze.click();
+        await reviewer.goto("/cp/utilities/student-approvals");
+        await expect(reviewer.locator(".ccs-cms")).toContainText(studentId);
+        await fits(reviewer);
+        await reviewer
+            .getByRole("button", { name: `Approve ${studentId}`, exact: true })
+            .click();
+        await expect(
+            reviewer.locator(".ccs-cms").getByRole("status"),
+        ).toContainText("Student registration approved.");
+        const blocked = await reviewer.request.get(
+            "/cp/utilities/administrator-accounts",
+            { headers: { Accept: "application/json" } },
+        );
+        expect(blocked.status()).toBe(403);
+    } finally {
+        await reviewerContext.close();
+    }
+    await page.goto("/register/verify");
+    await expect(
+        page.getByRole("heading", {
+            name: "Registration approved",
+            exact: true,
+        }),
+    ).toBeVisible();
+    await page.getByRole("link", { name: "Sign in", exact: true }).click();
+    await page.getByLabel("Email address", { exact: true }).fill(email);
+    await page
+        .getByLabel("Password", { exact: true })
+        .fill("BrowserSecret123456");
+    await page.getByRole("button", { name: "Sign in", exact: true }).click();
+    await expect(page).toHaveURL("/student/dashboard");
+    await page.goto("/student/profile");
+    await expect(page.getByText(studentId, { exact: true })).toBeVisible();
+    await expect(page.getByText("BSIT-2A", { exact: true })).toBeVisible();
+    expect(
+        (await page.request.get("/cp/utilities/student-approvals")).status(),
+    ).toBe(403);
 });

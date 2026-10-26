@@ -1,0 +1,68 @@
+# Student registration and administrator access
+
+Owner-approved extension of the Statamic integration (ADR 016). The application has three roles: `student`, `admin`, `super_admin`. The CMS has two administrator account levels.
+
+## Registration workflow
+
+1. A student opens `/register` and supplies student ID, first/last/optional middle name, email, year, section and a confirmed password.
+2. An email code is sent. The draft is stored encrypted; no user/student is created and nothing appears in the approval queue yet.
+3. The student enters the six-digit code at `/register/verify`. Verification creates an email-verified, inactive, pending student. It does not log them in.
+4. An active admin or super admin opens **CMS → Utilities → Student approvals**, checks the details and approves or rejects the request. Rejection requires a reason.
+5. Approval activates the student account. Pending/rejected students cannot sign in or read student/grade pages. The registration status page can be refreshed from the original browser session.
+
+Review decisions and verified registrations are audited. Reviews lock the account and refuse stale/repeated decisions. Unique email and student ID constraints are rechecked during verification. The registration request cannot set roles, approval status or active flags.
+
+Statamic's separate frontend identity endpoints (`/!/auth/*`) are disabled, including its built-in register/login handlers. They must not bypass the application's OTP and approval checks. Native `/cp` account/password tools remain available under their administrator gates.
+
+## Access levels
+
+| Action | Student | Admin | Super admin |
+| --- | --- | --- | --- |
+| Own approved student portal/grades | Yes | No impersonation | No impersonation |
+| Editorial collections and publication | No | Yes | Yes |
+| Student directory and verified approvals | No | Yes | Yes |
+| Own password settings | Yes | Yes | Yes |
+| Administrator creation, users/permissions, system configuration | No | No | Yes |
+| Full audit log | No | No | Yes |
+
+Existing full-access admin accounts are migrated to `super_admin` without changing passwords. Existing trusted students retain approved status. Public registration always requires OTP plus review. Trusted operator account creation remains available with `php artisan ccs:create-account`; select `super_admin` for the first full-access administrator. Subsequent staff can be created through **Utilities → Administrator accounts** by a super admin. Roles derive from the application database, not Statamic groups or its stored super toggle.
+
+## Email setup
+
+Configure a real sender in private `.env`. Example for an SMTP provider using port 587:
+
+```dotenv
+MAIL_MAILER=smtp
+MAIL_SCHEME=smtp
+MAIL_HOST=your_smtp_host
+MAIL_PORT=587
+MAIL_USERNAME=your_sender_account
+MAIL_PASSWORD="your_app_password_or_smtp_password"
+MAIL_FROM_ADDRESS="your_approved_sender_address"
+MAIL_FROM_NAME="MinSU CCS"
+```
+
+For implicit TLS on port 465, use `MAIL_SCHEME=smtps`. Follow your provider's sender/account settings. Run `php artisan config:clear` and restart the local server after changes. Sending is synchronous with a 15-second SMTP timeout; no queue worker is needed for OTP delivery.
+
+Normal registration rejects log, array and fallback mail drivers. A delivery failure shows an error and does not create a user or claim verification success. SMTP credentials were not provided during implementation: live inbox/spam-folder delivery remains unverified until the owner configures the provider. Never publish SMTP credentials, OTPs or unverified registration payloads.
+
+## Limits and cleanup
+
+- Codes expire after 10 minutes and allow at most five wrong attempts.
+- Resend requires 60 seconds; each recipient can receive at most five verification emails per hour. A resend rotates the code and resets attempts.
+- Separate IP limits: five registration starts per 15 minutes, ten verification requests per minute, three resend requests per minute. A hidden honeypot rejects simple form bots.
+- Verification challenges are bound to the anonymous browser session. Neither a guessed ID nor a code submitted from another session provides access.
+- OTP hashes and encrypted draft details are cleared after verification. Codes are never returned by application HTTP responses.
+- Unverified drafts older than 24 hours are prunable. The hourly schedule requires the deployment's normal Laravel scheduler (`php artisan schedule:run` every minute), or run cleanup manually:
+
+```powershell
+php artisan model:prune --model=App\Models\StudentRegistration
+```
+
+OTP expiry and approved-content visibility work without the scheduler. The scheduler is needed for automatic draft cleanup only. Keep the existing application key: changing it makes encrypted drafts unreadable.
+
+## Verification
+
+Feature tests cover OTP creation, encryption, expiry, resend, quotas, attempt exhaustion, replay, cross-session access, SMTP failure, duplicate student IDs, pending/rejected login blocking, review audit/authorization and admin escalation rejection. Browser tests exercise actual registration, a wrong code then the correct code through a private test mailbox, pending-login rejection, a separate regular-admin session approving the request, and successful student login/profile on desktop and mobile.
+
+The browser mailbox is under ignored `storage/framework/testing` and only the testing environment accepts its log transport. It is not a production delivery mechanism. Academic records and registration approvals remain relational; none are migrated into CMS collections.

@@ -16,6 +16,7 @@ Keep the terminal open. Press `Ctrl+C` to stop the server.
 | Open | Address |
 | --- | --- |
 | Public website | http://127.0.0.1:8000 |
+| Student registration | http://127.0.0.1:8000/register |
 | Sign in | http://127.0.0.1:8000/login |
 | Admin CMS | http://127.0.0.1:8000/cp |
 | Student dashboard | http://127.0.0.1:8000/student/dashboard |
@@ -82,15 +83,15 @@ npm run build
 
 Generate the key only for a fresh `.env` with an empty `APP_KEY`. The Composer installation also publishes Statamic's prebuilt control-panel assets into `public/vendor/statamic`.
 
-### 4. Create an admin account
+### 4. Create the initial super admin account
 
 ```powershell
 php artisan ccs:create-account
 ```
 
-Enter your name and email, select **admin** at the Role prompt, and enter your password. The default role choice is `student`, so select `admin` deliberately for CMS access.
+Enter your name and email, select **super_admin** at the Role prompt, and enter your password. The default role choice is `student`, so select `super_admin` deliberately for full CMS access.
 
-Passwords require at least 12 characters, uppercase and lowercase letters, and a number. Password input is hidden. There are no default credentials or public registration.
+Passwords require at least 12 characters, uppercase and lowercase letters, and a number. Password input is hidden. There are no default credentials. Students can register at `/register` after email delivery is configured.
 
 To create an approved student account, run the same command, select `student`, and enter the institution-issued student number when prompted.
 
@@ -104,7 +105,7 @@ Open http://127.0.0.1:8000/login and sign in with your admin account. You will e
 
 ## Open and use the CMS
 
-Go to http://127.0.0.1:8000/cp. If you are signed out, the application sends you to `/login`. Sign in with an active **admin** account. Student accounts enter the student dashboard and cannot access the CMS. Use **User Menu → Log out** when finished.
+Go to http://127.0.0.1:8000/cp. If you are signed out, the application sends you to `/login`. Sign in with an active **admin** or **super_admin** account. Approved student accounts enter their dashboard and cannot access the CMS. Use **User Menu → Log out** when finished.
 
 The CMS is part of this local project. You do not sign in at statamic.com to manage this application's content. Old `/admin/*` links redirect to `/cp`.
 
@@ -159,12 +160,39 @@ Open **Utilities** in the CMS navigation:
 | --- | --- |
 | College overview | Content counts, student count and recently updated entries |
 | Student directory | Search student records by name or student number; read-only |
-| Audit log | Review administrative/editorial changes; read-only |
+| Student approvals | Review email-verified pending registrations; approve or reject with a reason |
+| Administrator accounts | Super admin only: create admin/super-admin accounts |
+| Audit log | Super admin only: review administrative/editorial changes; read-only |
 | Account settings | Change your administrator password using your current password |
 
 Student accounts, enrollments, grades and audit records remain in MySQL. Never enter private student records or grades into collection fields or public assets.
 
-The current release includes a read-only own-grade student portal. Grade entry/import/correction, roster editing, gallery album uploads and password recovery/mail are not implemented. Other native Statamic menus do not automatically connect those features to the public site.
+The current release includes a read-only own-grade student portal. Grade entry/import/correction, roster editing, gallery album uploads and password recovery is not implemented. Other native Statamic menus do not automatically connect those features to the public site.
+
+## Student registration and approval
+
+Students open `/register`, enter their ID, name, email, year/section and password, then verify the emailed code. Email verification does **not** sign them in. The verified registration waits in **CMS → Utilities → Student approvals**. An admin or super admin checks the details and approves or rejects it. Only approved, active students can sign in. A rejection requires a reason; pending/rejected registrations remain blocked even if an active flag is changed elsewhere.
+
+CMS **admin** accounts manage content and student approvals. **super_admin** has the previous full CMS access, system settings, audit log and staff account creation. Existing full-access admin accounts are promoted by the migration. Use **Utilities → Administrator accounts** as a super admin to add staff. Do not use CMS groups/super toggles to assign application access; use the application account roles.
+
+### Configure OTP email
+
+The default `MAIL_MAILER=log` does not send email; registration will show an unavailable message until a real mail transport is configured. In your private `.env`, set your provider's details:
+
+```dotenv
+MAIL_MAILER=smtp
+MAIL_SCHEME=smtp
+MAIL_HOST=your_smtp_host
+MAIL_PORT=587
+MAIL_USERNAME=your_sender_account
+MAIL_PASSWORD="your_app_password_or_smtp_password"
+MAIL_FROM_ADDRESS="your_approved_sender_address"
+MAIL_FROM_NAME="MinSU CCS"
+```
+
+Use your provider's required settings. For port 465, use `MAIL_SCHEME=smtps`. Keep credentials in `.env`; never paste them into project docs. Then run `php artisan config:clear` and restart the server. OTP emails are sent synchronously, so no queue worker is needed. Live delivery/spam-folder acceptance must be checked with the configured provider.
+
+Run `php artisan migrate` when updating an existing checkout. See [registration operations and access rules](docs/REGISTRATION.md) for limits, cleanup and testing. Do not regenerate an existing application key; unverified drafts use encrypted storage.
 
 ## Frontend development
 
@@ -189,7 +217,7 @@ After frontend changes, run `npm run build` before using the application without
 | CMS has missing CSS or JavaScript | Run `php artisan statamic:install --no-cache-clear` to republish its assets. |
 | Changes to `.env` do not apply | Run `php artisan config:clear`, then restart the local server. |
 | Saved content is not visible | Check Published, release time, expiry, Archived, Audience and slug. If content files were changed outside the CMS, run `php artisan statamic:stache:clear`. |
-| CMS access is denied | Use an active admin account. Create one with `php artisan ccs:create-account` if needed; a student account cannot open `/cp`. |
+| CMS access is denied | Use an active admin or super-admin account. Create one with `php artisan ccs:create-account` if needed; a student account cannot open `/cp`. |
 | Session expired / 419 | Reload the login page and sign in again. Use the same host consistently (`127.0.0.1` in these instructions). |
 | Port 8000 is already in use | Stop the existing server or use `php artisan serve --host=127.0.0.1 --port=8001` and open port 8001 instead. |
 
@@ -229,5 +257,6 @@ Before production, configure the approved domain, HTTPS, `APP_ENV=production`, `
 - [Architecture](docs/ARCHITECTURE.md)
 - [Decisions](docs/DECISIONS.md)
 - [Implementation plan](docs/IMPLEMENTATION_PLAN.md)
+- [Registration and approvals](docs/REGISTRATION.md)
 - [CMS migration and operations](docs/STATAMIC_MIGRATION.md)
 - [Module test report](docs/MODULE_TEST_REPORT.md)

@@ -39,7 +39,7 @@ class PortalController
 
     public function profile(Request $request)
     {
-        return Inertia::render('student/Portal', ['section' => 'profile', 'profile' => Student::where('user_id', $request->user()->id)->first()?->only('student_number', 'program', 'year_level')]);
+        return Inertia::render('student/Portal', ['section' => 'profile', 'profile' => Student::where('user_id', $request->user()->id)->first()?->only('student_number', 'program', 'year_level', 'section')]);
     }
 
     public function settings()

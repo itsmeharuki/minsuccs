@@ -95,3 +95,16 @@ The importer preflights conflicts, preserves canonical UUID/slugs and visibility
 Filesystem content writes record a database intent before saving and completion afterward. They are not a single cross-storage transaction; an unmatched intent requires reconciliation. Metadata excludes entry body/private academic data. A validated encrypted pre-change database/source backup is retained privately.
 
 Local Pro evaluation is enabled in ignored .env. No license purchase or deployment is included; production license/domain/hosting and institutional UAT remain outstanding. See STATAMIC_MIGRATION.md for operations and rollback.
+
+
+## ADR 016 - Student registration, email OTP and administrator levels (2026-10-26)
+
+Owner explicitly approved public student registration and the new super-admin level. This supersedes the previous exactly-two-role/no-public-registration requirements. Application roles are student, admin and super_admin. Existing full-access admins migrate to super_admin without changing credentials. Admin has content CRUD/publication plus student directory/approvals and own password settings. Super admin retains full native CP access, audit log and administrator creation. Stored Statamic super flags/groups never override the application role.
+
+Registration collects student ID, first/last/optional middle name, email, year and section, plus a confirmed strong password. Unverified drafts use encrypted payloads in a dedicated relational table; they do not create users/students or enter the admin queue. Codes are random six-digit values stored only as hashes, expire after ten minutes, allow five wrong attempts, and cannot be reused to create another account. Resends rotate the code, enforce a 60-second cooldown and five sends per email/hour. Separate IP limits protect start/verify/resend, and a honeypot rejects simple bot submissions. Old unverified drafts can be pruned after 24 hours.
+
+Successful OTP creates an email-verified but inactive pending student and clears the draft payload/code. It does not authenticate the student. Only an active admin/super admin can approve/reject an email-verified pending student in native CP Utilities. Decisions lock the row, require a rejection reason, refuse repeat reviews and write an audit in the same transaction. Student login/portal/grade reads require approved status and active account. Legacy trusted accounts remain approved; trusted operator provisioning remains available through the CLI.
+
+Student data, verification records, approval metadata and audit history remain MySQL-owned and never become CMS collections. OTPs are never returned by application HTTP responses. Production/local normal registration rejects log/array/fallback mail drivers instead of claiming a code was delivered. SMTP/provider setup is required for real delivery; automated checks use fake mail and a private test-only mailbox. No provider credentials were supplied at implementation, so live inbox acceptance remains outstanding.
+
+Native CP uses the shared login, including an auth-expiry redirect alias. Full role/registration operations are documented in REGISTRATION.md and README.md. No grading representation, ownership, public assets or frontend theme is changed.

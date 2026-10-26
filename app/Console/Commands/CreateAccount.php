@@ -20,16 +20,16 @@ class CreateAccount extends Command
     {
         $name = $this->ask('Approved account name');
         $email = $this->ask('Account email');
-        $role = $this->choice('Role', ['student', 'admin']);
+        $role = $this->choice('Role', ['student', 'admin', 'super_admin']);
         $number = $role === 'student' ? $this->ask('Institution-issued student number') : null;
         $password = $this->secret('Password (12+ characters, mixed case, and a number)');
-        $validation = Validator::make(compact('name', 'email', 'role', 'number', 'password'), ['name' => 'required|string|max:255', 'email' => 'required|email|max:255|unique:users,email', 'role' => 'in:admin,student', 'number' => $role === 'student' ? 'required|string|max:100|unique:students,student_number' : 'nullable', 'password' => ['required', Password::min(12)->mixedCase()->numbers()]]);
+        $validation = Validator::make(compact('name', 'email', 'role', 'number', 'password'), ['name' => 'required|string|max:255', 'email' => 'required|email|max:255|unique:users,email', 'role' => 'in:admin,super_admin,student', 'number' => $role === 'student' ? 'required|string|max:100|unique:students,student_number' : 'nullable', 'password' => ['required', Password::min(12)->mixedCase()->numbers()]]);
         if ($validation->fails()) {
             foreach ($validation->errors()->all() as $error) {
                 $this->error($error);
             }
 
-return self::FAILURE;
+            return self::FAILURE;
         }
         DB::transaction(function () use ($name, $email, $role, $number, $password) {
             $user = new User;

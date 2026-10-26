@@ -16,6 +16,8 @@ Object.assign(process.env, {
     CACHE_STORE: "array",
     QUEUE_CONNECTION: "sync",
     BCRYPT_ROUNDS: "4",
+    MAIL_MAILER: "log",
+    MAIL_LOG_CHANNEL: "browser_mail",
 });
 export default defineConfig({
     testDir: "./tests/Browser",
