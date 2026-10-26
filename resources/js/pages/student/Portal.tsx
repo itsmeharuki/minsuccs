@@ -1,6 +1,7 @@
 import { Link, usePage } from "@inertiajs/react";
 import { ArrowLeft, Info } from "lucide-react";
 import PortalLayout from "@/layouts/PortalLayout";
+import ProfileAvatarEditor from "@/components/student/ProfileAvatarEditor";
 import {
     Article,
     ContentCards,
@@ -258,22 +259,7 @@ export default function Portal({
             )}
             {section === "profile" && (
                 <Panel className="max-w-2xl">
-                    <div className="flex items-center gap-4">
-                        <span
-                            className="flex size-14 shrink-0 items-center justify-center rounded-full bg-ccs-yellow font-display text-xl font-semibold text-foreground"
-                            aria-hidden
-                        >
-                            {auth.user?.name[0]}
-                        </span>
-                        <div className="min-w-0">
-                            <h2 className="truncate text-xl font-semibold">
-                                {auth.user?.name}
-                            </h2>
-                            <p className="truncate text-sm text-muted-foreground">
-                                {auth.user?.email}
-                            </p>
-                        </div>
-                    </div>
+                    <ProfileAvatarEditor user={auth.user} />
                     <dl className="mt-6 divide-y border-y">
                         {[
                             ["Student number", profile?.student_number],

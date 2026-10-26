@@ -204,10 +204,18 @@ export default function PortalLayout({
                                 </span>
                             </span>
                             <span
-                                className="flex size-9 items-center justify-center rounded-full bg-ccs-yellow font-display text-sm font-semibold text-foreground"
+                                className="flex size-9 items-center justify-center rounded-full bg-ccs-yellow font-display text-sm font-semibold text-foreground overflow-hidden border border-border/60 shadow-xs"
                                 aria-hidden
                             >
-                                {initials}
+                                {auth.user?.avatar ? (
+                                    <img
+                                        src={auth.user.avatar}
+                                        alt={auth.user.name}
+                                        className="size-full object-cover"
+                                    />
+                                ) : (
+                                    initials
+                                )}
                             </span>
                         </div>
                     </div>

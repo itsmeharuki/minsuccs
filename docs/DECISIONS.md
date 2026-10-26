@@ -81,3 +81,14 @@ Owner supplied a reference for a campus-photo stats banner and a leader-message 
 Presentation only; Statamic readiness unchanged.
 
 Update (2026-10-19): the owner supplied the dean's portrait and name, John Edgar S. Anthony. The photo's background was removed locally with an on-device model and no frame is drawn; the cutout sits directly on the page above the yellow nameplate. The original and the cutout are kept in `resources/images/` (not publicly served); `npm run images` writes `optimized/dean-{480,800}.webp` with transparency. The message is temporary lorem ipsum at the owner's request and must be replaced before launch.
+
+## ADR 015 — Student profile photo upload with client-side optimization (2026-10-20)
+
+Owner requested profile picture upload on `/student/profile` optimized to eliminate upload delays.
+
+- Client-side optimization (`resources/js/lib/image-optimizer.ts`): Crops center 1:1, resizes to 400×400px, and encodes to WebP at 0.85 quality in milliseconds using HTML5 Canvas. A 5–15 MB raw camera photo is reduced to ~30–50 KB before transmission, eliminating network bottlenecks and submission lag.
+- ProfileAvatarEditor component (`resources/js/components/student/ProfileAvatarEditor.tsx`): Supports drag-and-drop or file picker, instant local preview, size savings indicator, save/cancel controls, and photo deletion.
+- Persistence: Nullable `avatar` string column added to `users` table via migration `2026_10_20_000002_add_avatar_to_users_table.php`. Files stored in `storage/app/public/avatars/`; old avatar files removed upon replacement or deletion.
+- Integration: `HandleInertiaRequests` shares `avatar` in `auth.user.avatar`. `PortalLayout` header reflects the uploaded avatar in the navbar profile circle.
+- Statamic readiness: Academic records and identity remain strictly in Laravel Eloquent/MySQL; Statamic readiness is fully preserved.
+
