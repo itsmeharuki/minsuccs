@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\DisableNativeFrontendIdentity;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\RequireRole;
 use Illuminate\Foundation\Application;
@@ -16,12 +17,16 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->web(append: [HandleInertiaRequests::class]);
+        $middleware->web(append: [DisableNativeFrontendIdentity::class, HandleInertiaRequests::class]);
         $middleware->alias(['role' => RequireRole::class]);
-        $middleware->redirectUsersTo(fn (Request $request) => '/'.$request->user()->role.'/dashboard');
+        $middleware->redirectUsersTo(fn (Request $request) => $request->user()->isAdministrator() ? '/cp' : '/student/dashboard');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->dontFlash(['code']);
         $exceptions->respond(function (Response $response) {
+            if (request()->is('cp', 'cp/*')) {
+                return $response;
+            }
             if (in_array($response->getStatusCode(), [403, 404], true) && ! request()->expectsJson()) {
                 $response = Inertia::render('Error', ['status' => $response->getStatusCode()])->toResponse(request())->setStatusCode($response->getStatusCode());
                 $response->headers->set('Cache-Control', 'private, no-store');

@@ -1,0 +1,58 @@
+<?php
+
+namespace App\Services\Academics;
+
+use App\Domain\Academics\Student;
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Statamic\Facades\Entry;
+
+final class CmsAdministration
+{
+    private function authorize(): void
+    {
+        abort_unless(auth()->user()?->isAdministrator(), 403);
+    }
+
+    public function overview(Request $request): array
+    {
+        $this->authorize();
+
+        return ['students' => Student::count(), 'pending' => User::where('role', 'student')->where('approval_status', 'pending')->whereNotNull('email_verified_at')->count(), 'entries' => Entry::query()->count(), 'drafts' => Entry::query()->where('published', false)->count(), 'recent' => Entry::query()->orderBy('last_modified', 'desc')->limit(6)->get()];
+    }
+
+    public function students(Request $request): array
+    {
+        $this->authorize();
+        $request->validate(['q' => 'nullable|string|max:120']);
+
+        return ['search' => $request->string('q')->toString(), 'students' => DB::table('students')->join('users', 'users.id', '=', 'students.user_id')->when($request->filled('q'), fn ($q) => $q->where(fn ($q) => $q->where('users.name', 'like', '%'.$request->q.'%')->orWhere('students.student_number', 'like', '%'.$request->q.'%')))->select('students.student_number', 'students.program', 'students.year_level', 'students.section', 'users.name', 'users.email', 'users.active')->orderBy('students.student_number')->paginate(20)->withQueryString()];
+    }
+
+    public function audits(Request $request): array
+    {
+        abort_unless(auth()->user()?->isSuperAdministrator(), 403);
+
+        return ['audits' => DB::table('audit_logs')->leftJoin('users', 'users.id', '=', 'audit_logs.actor_id')->orderByDesc('audit_logs.id')->select('audit_logs.action', 'audit_logs.subject_type', 'audit_logs.subject_id', 'audit_logs.metadata', 'audit_logs.created_at', 'users.name as actor')->paginate(25)];
+    }
+
+    public function approvals(Request $request): array
+    {
+        $this->authorize();
+        $request->validate(['q' => 'nullable|string|max:120', 'status' => 'nullable|in:pending,approved,rejected']);
+        $status = $request->input('status', 'pending');
+        $rows = DB::table('users')->join('students', 'students.user_id', '=', 'users.id')->where('users.role', 'student')->whereNotNull('users.email_verified_at')->where('users.approval_status', $status)
+            ->when($request->filled('q'), fn ($query) => $query->where(fn ($q) => $q->where('users.name', 'like', '%'.$request->q.'%')->orWhere('students.student_number', 'like', '%'.$request->q.'%')))
+            ->select('users.id', 'users.name', 'users.first_name', 'users.middle_name', 'users.last_name', 'users.email', 'users.created_at', 'users.reviewed_at', 'users.rejection_reason', 'students.student_number', 'students.year_level', 'students.section')->orderBy('users.id')->paginate(20)->withQueryString();
+
+        return ['registrations' => $rows, 'status' => $status, 'search' => $request->string('q')->toString()];
+    }
+
+    public function administrators(Request $request): array
+    {
+        abort_unless(auth()->user()?->isSuperAdministrator(), 403);
+
+        return ['administrators' => User::whereIn('role', ['admin', 'super_admin'])->orderBy('id')->paginate(20)];
+    }
+}

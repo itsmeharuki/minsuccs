@@ -1,5 +1,5 @@
+import "@fontsource-variable/inter";
 import "../css/app.css";
-import "../css/department-theme.css";
 import { createInertiaApp } from "@inertiajs/react";
 import { createRoot } from "react-dom/client";
 const pages = import.meta.glob<{ default: React.ComponentType }>(
@@ -13,5 +13,5 @@ createInertiaApp({
         return load();
     },
     setup: ({ el, App, props }) => createRoot(el).render(<App {...props} />),
-    progress: { color: "#E88B24" },
+    progress: { color: "#E9B72F", delay: 150 },
 });

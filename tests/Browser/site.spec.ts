@@ -1,5 +1,16 @@
 import { test, expect, type Page } from "@playwright/test";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
+async function handleTrialNotice(page: Page) {
+    await page.addLocatorHandler(
+        page.getByRole("dialog", { name: "Licensing Alert", exact: true }),
+        async (dialog) => {
+            await dialog
+                .getByRole("button", { name: "Snooze", exact: true })
+                .click();
+        },
+    );
+}
+test.beforeEach(async ({ page }) => handleTrialNotice(page));
 const routes = [
     "/",
     "/about",
@@ -28,7 +39,11 @@ async function login(page: Page, role: string) {
         .getByLabel("Password", { exact: true })
         .fill(process.env.BROWSER_TEST_PASSWORD!);
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
-    await expect(page).toHaveURL(`/${role}/dashboard`);
+    await expect(page).toHaveURL(
+        role === "student"
+            ? "/student/dashboard"
+            : /\/cp\/utilities\/college-overview$/,
+    );
 }
 for (const path of routes)
     test(`public route ${path} renders without overflow`, async ({
@@ -65,14 +80,16 @@ for (const path of routes)
             });
         }
         if (path === "/") {
+            const hero = page.locator("img[data-campus-photo]");
+            await expect(hero).toBeAttached();
             expect(
-                await page
-                    .locator("body")
-                    .evaluate(
-                        (body) =>
-                            getComputedStyle(body, "::before").backgroundImage,
-                    ),
-            ).toContain("campus-background.jpg");
+                await hero.evaluate(
+                    (img: HTMLImageElement) =>
+                        img.complete &&
+                        img.naturalWidth > 0 &&
+                        /campus/.test(img.currentSrc),
+                ),
+            ).toBeTruthy();
             const asset = await page.request.get(
                 "/assets/images/campus-background.jpg",
             );
@@ -141,50 +158,296 @@ test("student portal protects grades and supports sign out", async ({
     await page.goto("/student/grades");
     await expect(page).toHaveURL("/login");
 });
-test("admin can save draft and explicitly publish targeted content", async ({
+test("native CMS renders admin tools and collections", async ({
     page,
 }, info) => {
+    test.setTimeout(150000);
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
     await login(page, "admin");
+    await expect(
+        page.getByRole("heading", { name: "College overview", exact: true }),
+    ).toBeVisible();
+    await expect(page.locator(".ccs-cms h1")).toHaveCSS("font-size", "25px");
     await page.screenshot({
-        path: `docs/screenshots/admin-${info.project.name}.png`,
+        path: `docs/screenshots/cms-${info.project.name}.png`,
         fullPage: true,
     });
-    await page.goto("/admin/announcements/create");
-    await fits(page);
-    const title = `Synthetic browser notice ${info.project.name}`;
-    await page.getByLabel("Title", { exact: true }).fill(title);
+    for (const path of [
+        "student-directory",
+        "academic-audit-log",
+        "account-security",
+    ]) {
+        await page.goto(`/cp/utilities/${path}`);
+        await expect(page.locator(".ccs-cms")).toBeVisible();
+        await fits(page);
+    }
+    await page.goto("/cp/utilities/student-directory");
     await page
-        .getByLabel("Short summary")
-        .fill("Synthetic test content for automated verification.");
+        .getByRole("searchbox", { name: "Search students" })
+        .fill("SYNTHETIC-BROWSER-ONLY");
+    await page
+        .locator(".ccs-cms")
+        .getByRole("button", { name: "Search", exact: true })
+        .click();
+    await expect(page.locator(".ccs-cms")).toContainText("Synthetic Student");
+    for (const kind of [
+        "pages",
+        "programs",
+        "faculty",
+        "news",
+        "events",
+        "gallery",
+    ]) {
+        await page.goto(`/cp/collections/${kind}/entries/create/default`);
+        await expect(
+            page.getByRole("textbox", { name: /^Title/ }),
+        ).toBeVisible();
+        await expect(
+            page.getByRole("textbox", { name: /^Body/ }),
+        ).toBeVisible();
+        await fits(page);
+    }
+    await page.goto("/cp/collections/announcements/entries/create/default");
+    await expect(page.getByRole("textbox", { name: /^Title/ })).toBeVisible();
+    await fits(page);
+    await page.screenshot({
+        path: `docs/screenshots/cms-editor-${info.project.name}.png`,
+        fullPage: true,
+    });
+    const slug = `synthetic-browser-${info.project.name}`;
+    await page
+        .getByRole("textbox", { name: /^Title/ })
+        .fill(`Synthetic browser ${info.project.name}`);
+    await page
+        .getByRole("textbox", { name: /^Short summary/ })
+        .fill("Synthetic browser check.");
     await page
         .getByRole("textbox", { name: /^Body/ })
-        .fill(
-            "This notice is synthetic and exists only in the isolated browser test database.",
+        .fill("Isolated test content.");
+    if (info.project.name !== "desktop")
+        await page.getByRole("tab", { name: "Sidebar", exact: true }).click();
+    await page.getByRole("textbox", { name: /^Slug/ }).fill(slug);
+    const saved = page.waitForResponse(
+        (r) =>
+            r.request().method() === "POST" &&
+            r.url().endsWith("/announcements/entries/default"),
+    );
+    await page.getByRole("button", { name: "Save Draft", exact: true }).click();
+    const saveResponse = await saved;
+    expect(saveResponse.ok()).toBeTruthy();
+    const entryId = (await saveResponse.json()).data.id;
+    const publicDraft = await page.request.get(`/announcements/${slug}`);
+    expect(publicDraft.status()).toBe(404);
+    await page.goto(`/cp/collections/announcements/entries/${entryId}`);
+    await page.getByRole("switch", { name: "Published", exact: true }).check();
+    const published = page.waitForResponse(
+        (r) =>
+            r.request().method() === "PATCH" &&
+            r.url().endsWith(`/entries/${entryId}`),
+    );
+    await page
+        .getByRole("button", { name: "Save & Publish", exact: true })
+        .click();
+    expect((await published).ok()).toBeTruthy();
+    await page.goto(`/announcements/${slug}`);
+    await expect(
+        page.getByRole("heading", {
+            name: `Synthetic browser ${info.project.name}`,
+            exact: true,
+        }),
+    ).toBeVisible();
+    await page.goto(`/cp/collections/announcements/entries/${entryId}`);
+    await page
+        .getByRole("switch", { name: "Published", exact: true })
+        .uncheck();
+    const unpublished = page.waitForResponse(
+        (r) =>
+            r.request().method() === "PATCH" &&
+            r.url().endsWith(`/entries/${entryId}`),
+    );
+    await page
+        .getByRole("button", { name: "Save & Unpublish", exact: true })
+        .click();
+    expect((await unpublished).ok()).toBeTruthy();
+    expect((await page.request.get(`/announcements/${slug}`)).status()).toBe(
+        404,
+    );
+    await page.goto("/cp/utilities/academic-audit-log");
+    await expect(page.locator(".ccs-cms")).toContainText("content.saved");
+    await page.getByRole("button", { name: "User Menu", exact: true }).click();
+    await page.getByRole("menuitem", { name: /Log out|Sign out/i }).click();
+    await expect(page).toHaveURL("/login");
+    await page.goto("/cp/utilities/college-overview");
+    await expect(page).toHaveURL("/login");
+    expect(errors).toEqual([]);
+});
+
+test("student registration requires email OTP and administrator approval", async ({
+    page,
+    browser,
+}, info) => {
+    test.setTimeout(150000);
+    const email = `registration-${info.project.name}@example.test`;
+    const studentId = `QA-REG-${info.project.name}`.toUpperCase();
+    await page.goto("/login");
+    const signInHeight = await page
+        .getByLabel("Email address", { exact: true })
+        .evaluate((el) => el.getBoundingClientRect().height);
+    await page.getByRole("link", { name: "Sign up", exact: true }).click();
+    await expect(page).toHaveURL("/register");
+    await expect(
+        page.getByRole("heading", { name: "Verify your email", exact: true }),
+    ).toHaveCount(0);
+    const registrationInputs = page.locator(
+        '[data-registration-form] input:not([name="website"])',
+    );
+    expect(await registrationInputs.count()).toBe(8);
+    expect(
+        await registrationInputs.evaluateAll(
+            (inputs, height) =>
+                inputs.every(
+                    (input) =>
+                        input.getBoundingClientRect().height === height &&
+                        !!input.getAttribute("placeholder") &&
+                        !!input.parentElement?.querySelector("svg"),
+                ),
+            signInHeight,
+        ),
+    ).toBeTruthy();
+    const nameColumns = await page
+        .locator('[data-registration-row="name"]')
+        .evaluate(
+            (row) =>
+                getComputedStyle(row).gridTemplateColumns.split(" ").length,
         );
-    await page.getByRole("button", { name: "Save content" }).click();
-    await expect(page).toHaveURL("/admin/announcements");
+    expect(nameColumns).toBe(info.project.name === "desktop" ? 3 : 2);
+    for (const row of ["academic", "password"]) {
+        expect(
+            await page
+                .locator(`[data-registration-row="${row}"]`)
+                .evaluate(
+                    (el) =>
+                        getComputedStyle(el).gridTemplateColumns.split(" ")
+                            .length,
+                ),
+        ).toBe(2);
+    }
     await expect(
-        page.getByText("Content saved.", { exact: false }),
-    ).toBeVisible();
-    await page.getByRole("link", { name: title, exact: true }).click();
+        page.getByLabel("Year level", { exact: true }).locator("option"),
+    ).toHaveText([
+        "Select year",
+        "First year",
+        "Second year",
+        "Third year",
+        "Fourth year",
+    ]);
+    await page.getByLabel("Student ID number", { exact: true }).fill(studentId);
+    await page.getByLabel("First name", { exact: true }).fill("Test");
+    await page.getByLabel("Last name", { exact: true }).fill("Student");
     await page
-        .getByRole("combobox", { name: "Status", exact: true })
-        .selectOption("published");
+        .getByLabel("Middle name (optional)", { exact: true })
+        .fill("Browser");
+    await page.getByLabel("Email address", { exact: true }).fill(email);
+    await page.getByLabel("Year level", { exact: true }).selectOption("2");
+    await page.getByLabel("Section", { exact: true }).fill("BSIT-2A");
     await page
-        .getByRole("combobox", { name: "Audience", exact: true })
-        .selectOption("students");
-    await page.getByLabel("Release date & time").fill("2025-01-01T12:00");
-    await page.getByRole("button", { name: "Save content" }).click();
+        .getByLabel("Password", { exact: true })
+        .fill("BrowserSecret123456");
+    await page
+        .getByLabel("Confirm password", { exact: true })
+        .fill("BrowserSecret123456");
+    await fits(page);
+    await page.screenshot({
+        path: `docs/screenshots/registration-${info.project.name}.png`,
+        fullPage: true,
+    });
+    await page.getByRole("button", { name: "Sign up", exact: true }).click();
     await expect(
-        page.getByText("Confirm publication", { exact: true }),
-    ).toBeVisible();
-    await page.getByRole("button", { name: "Confirm & save" }).click();
-    await expect(page).toHaveURL("/admin/announcements");
-    await page.goto("/announcements");
-    await expect(page.getByText(title, { exact: true })).toHaveCount(0);
-    await page.goto("/admin/audit-logs");
-    await expect(
-        page.getByText("content.created", { exact: true }).first(),
+        page.getByRole("heading", { name: "Verify your email", exact: true }),
     ).toBeVisible();
     await fits(page);
+    const mail = readFileSync(
+        "storage/framework/testing/browser-mail.log",
+        "utf8",
+    );
+    expect(mail).toContain(`To: ${email}`);
+    const code = mail
+        .split(`To: ${email}`)
+        .at(-1)
+        ?.match(/verification code is: (\d{6})/)?.[1];
+    expect(code).toBeTruthy();
+    await page.getByLabel("Verification code", { exact: true }).fill("000000");
+    await page
+        .getByRole("button", { name: "Verify email", exact: true })
+        .click();
+    await expect(
+        page.getByText("The verification code is incorrect.", { exact: true }),
+    ).toBeVisible();
+    await page.getByLabel("Verification code", { exact: true }).fill(code!);
+    await page
+        .getByRole("button", { name: "Verify email", exact: true })
+        .click();
+    await expect(
+        page.getByRole("heading", {
+            name: "Waiting for approval",
+            exact: true,
+        }),
+    ).toBeVisible();
+    await page.goto("/login");
+    await page.getByLabel("Email address", { exact: true }).fill(email);
+    await page
+        .getByLabel("Password", { exact: true })
+        .fill("BrowserSecret123456");
+    await page.getByRole("button", { name: "Sign in", exact: true }).click();
+    await expect(
+        page.getByText("Unable to sign in with those credentials.", {
+            exact: true,
+        }),
+    ).toBeVisible();
+    const reviewerContext = await browser.newContext({
+        baseURL: "http://127.0.0.1:8017",
+        viewport: page.viewportSize()!,
+    });
+    try {
+        const reviewer = await reviewerContext.newPage();
+        await handleTrialNotice(reviewer);
+        await login(reviewer, "reviewer");
+        await reviewer.goto("/cp/utilities/student-approvals");
+        await expect(reviewer.locator(".ccs-cms")).toContainText(studentId);
+        await fits(reviewer);
+        await reviewer
+            .getByRole("button", { name: `Approve ${studentId}`, exact: true })
+            .click();
+        await expect(
+            reviewer.locator(".ccs-cms").getByRole("status"),
+        ).toContainText("Student registration approved.");
+        const blocked = await reviewer.request.get(
+            "/cp/utilities/administrator-accounts",
+            { headers: { Accept: "application/json" } },
+        );
+        expect(blocked.status()).toBe(403);
+    } finally {
+        await reviewerContext.close();
+    }
+    await page.goto("/register/verify");
+    await expect(
+        page.getByRole("heading", {
+            name: "Registration approved",
+            exact: true,
+        }),
+    ).toBeVisible();
+    await page.getByRole("link", { name: "Sign in", exact: true }).click();
+    await page.getByLabel("Email address", { exact: true }).fill(email);
+    await page
+        .getByLabel("Password", { exact: true })
+        .fill("BrowserSecret123456");
+    await page.getByRole("button", { name: "Sign in", exact: true }).click();
+    await expect(page).toHaveURL("/student/dashboard");
+    await page.goto("/student/profile");
+    await expect(page.getByText(studentId, { exact: true })).toBeVisible();
+    await expect(page.getByText("BSIT-2A", { exact: true })).toBeVisible();
+    expect(
+        (await page.request.get("/cp/utilities/student-approvals")).status(),
+    ).toBe(403);
 });

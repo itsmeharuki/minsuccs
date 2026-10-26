@@ -1,139 +1,198 @@
 import { Head, Link, useForm } from "@inertiajs/react";
 import { useState } from "react";
-import { Eye, EyeOff } from "lucide-react";
-import { FieldError } from "../../components/shared";
+import { ArrowLeft, Eye, EyeOff } from "lucide-react";
+import { CcsLogo, SchoolSeal } from "@/components/brand";
+import { Field } from "@/components/shared";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+const photo = "/assets/images/optimized/campus";
 export default function Login() {
     const [show, setShow] = useState(false);
     const f = useForm({ email: "", password: "", remember: false });
     return (
         <>
             <Head title="Sign in" />
-            <main className="login-page">
-                <div className="login-shell">
-                    <section className="login-photo">
-                        <img
-                            className="brand-emblem login-department-logo"
-                            src="/assets/images/ccslogo.png"
-                            alt="MinSU Information Technology department logo"
-                            width="1080"
-                            height="1080"
+            <div className="ccs-band" />
+            <main className="grid min-h-[calc(100dvh-4px)] lg:grid-cols-[1.1fr_1fr]">
+                <section className="relative isolate hidden overflow-hidden lg:flex lg:flex-col lg:justify-between lg:p-12">
+                    <picture className="absolute inset-0 -z-20">
+                        <source
+                            type="image/avif"
+                            srcSet={`${photo}-1280.avif 1280w, ${photo}-1920.avif 1920w`}
+                            sizes="55vw"
                         />
-                        <div className="login-identity">
-                            <h2>
-                                College of
-                                <br />
-                                <em>Computer Studies</em>
-                            </h2>
-                            <p>Student and administrator portal</p>
+                        <img
+                            src={`${photo}-1280.webp`}
+                            srcSet={`${photo}-1280.webp 1280w, ${photo}-1920.webp 1920w`}
+                            sizes="55vw"
+                            alt=""
+                            decoding="async"
+                            className="size-full object-cover"
+                        />
+                    </picture>
+                    <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#fffbeb] via-[#fffbeb]/80 to-ccs-yellow/30" />
+                    <Link
+                        href="/"
+                        className="inline-flex w-fit items-center gap-1.5 rounded-md bg-white/80 px-3 py-1.5 text-sm font-medium text-ccs-green-deep backdrop-blur hover:bg-white"
+                    >
+                        <ArrowLeft className="size-4" />
+                        College website
+                    </Link>
+                    <div>
+                        <CcsLogo className="size-28" size={112} />
+                        <h2 className="mt-6 text-5xl leading-[1.05] font-semibold tracking-[-0.035em]">
+                            College of Computer Studies
+                        </h2>
+                        <p className="mt-3 text-lg text-foreground/80">
+                            Student and administrator portal
+                        </p>
+                        <div className="mt-8 flex items-center gap-3 border-t border-ccs-green/20 pt-6">
+                            <SchoolSeal className="size-10" size={40} />
+                            <span className="text-sm font-medium">
+                                Mindoro State University – Main Campus
+                            </span>
                         </div>
-                        <div className="login-university">
-                            <img
-                                className="brand-emblem login-school-logo"
-                                src="/assets/images/school%20logo.webp"
-                                alt="Mindoro State University seal"
-                                width="734"
-                                height="734"
-                            />
-                            <span>Mindoro State University</span>
-                        </div>
-                    </section>
-                    <section className="login-form-side">
-                        <Link className="back-link" href="/">
-                            Back to college website
+                    </div>
+                </section>
+
+                <section className="flex flex-col px-4 py-8 sm:px-10 lg:px-16">
+                    <div className="flex items-center justify-between gap-4 lg:hidden">
+                        <Link
+                            href="/"
+                            className="flex items-center gap-2.5"
+                            aria-label="MinSU CCS home"
+                        >
+                            <CcsLogo className="size-11" size={44} />
+                            <SchoolSeal className="size-9" size={36} />
+                            <span className="leading-tight">
+                                <span className="block text-xs text-muted-foreground">
+                                    Mindoro State University – Main Campus
+                                </span>
+                                <strong className="block font-display text-sm font-semibold text-ccs-green-deep">
+                                    College of Computer Studies
+                                </strong>
+                            </span>
                         </Link>
-                        <div className="login-form-wrap">
-                            <span className="eyebrow">CCS PORTAL</span>
-                            <h1>Sign in</h1>
-                            <p>Enter your account email and password.</p>
-                            <form
-                                onSubmit={(e) => {
-                                    e.preventDefault();
-                                    f.post("/login", {
-                                        onFinish: () => f.reset("password"),
-                                    });
-                                }}
+                    </div>
+                    <div className="mx-auto my-auto w-full max-w-sm py-10">
+                        <h1 className="text-3xl font-semibold">Sign in</h1>
+                        <p className="mt-2 text-muted-foreground">
+                            Enter your account email and password.
+                        </p>
+                        <form
+                            className="mt-8 grid gap-5"
+                            onSubmit={(e) => {
+                                e.preventDefault();
+                                f.post("/login", {
+                                    onFinish: () => f.reset("password"),
+                                });
+                            }}
+                        >
+                            <Field
+                                id="email"
+                                label="Email address"
+                                error={f.errors.email}
                             >
-                                <label>
-                                    Email address
-                                    <input
-                                        type="email"
-                                        autoComplete="username"
-                                        placeholder="Your account email"
+                                <Input
+                                    id="email"
+                                    type="email"
+                                    autoComplete="username"
+                                    placeholder="you@example.com"
+                                    required
+                                    autoFocus
+                                    className="h-11"
+                                    value={f.data.email}
+                                    aria-invalid={!!f.errors.email || undefined}
+                                    onChange={(e) =>
+                                        f.setData("email", e.target.value)
+                                    }
+                                />
+                            </Field>
+                            <Field
+                                id="password"
+                                label="Password"
+                                error={f.errors.password}
+                            >
+                                <div className="relative">
+                                    <Input
+                                        id="password"
+                                        type={show ? "text" : "password"}
+                                        autoComplete="current-password"
                                         required
-                                        value={f.data.email}
-                                        onChange={(e) =>
-                                            f.setData("email", e.target.value)
+                                        className="h-11 pr-11"
+                                        value={f.data.password}
+                                        aria-invalid={
+                                            !!f.errors.password || undefined
                                         }
-                                    />
-                                    <FieldError message={f.errors.email} />
-                                </label>
-                                <label>
-                                    Password
-                                    <div className="password-input">
-                                        <input
-                                            type={show ? "text" : "password"}
-                                            autoComplete="current-password"
-                                            placeholder="Enter your password"
-                                            required
-                                            value={f.data.password}
-                                            onChange={(e) =>
-                                                f.setData(
-                                                    "password",
-                                                    e.target.value,
-                                                )
-                                            }
-                                        />
-                                        <button
-                                            type="button"
-                                            aria-label={
-                                                show
-                                                    ? "Hide password"
-                                                    : "Show password"
-                                            }
-                                            onClick={() => setShow(!show)}
-                                        >
-                                            {show ? (
-                                                <EyeOff size={19} />
-                                            ) : (
-                                                <Eye size={19} />
-                                            )}
-                                        </button>
-                                    </div>
-                                    <FieldError message={f.errors.password} />
-                                </label>
-                                <label className="checkbox-label">
-                                    <input
-                                        type="checkbox"
-                                        checked={f.data.remember}
                                         onChange={(e) =>
                                             f.setData(
-                                                "remember",
-                                                e.target.checked,
+                                                "password",
+                                                e.target.value,
                                             )
                                         }
                                     />
-                                    Remember me on this device
-                                </label>
-                                <button
-                                    className="btn btn-green login-submit"
-                                    disabled={f.processing}
+                                    <Button
+                                        type="button"
+                                        variant="ghost"
+                                        size="icon-sm"
+                                        className="absolute top-1/2 right-1.5 -translate-y-1/2 text-muted-foreground"
+                                        aria-label={
+                                            show
+                                                ? "Hide password"
+                                                : "Show password"
+                                        }
+                                        onClick={() => setShow(!show)}
+                                    >
+                                        {show ? <EyeOff /> : <Eye />}
+                                    </Button>
+                                </div>
+                            </Field>
+                            <div className="flex items-center gap-2">
+                                <Checkbox
+                                    id="remember"
+                                    checked={f.data.remember}
+                                    onCheckedChange={(v) =>
+                                        f.setData("remember", v === true)
+                                    }
+                                />
+                                <Label
+                                    htmlFor="remember"
+                                    className="font-normal"
                                 >
-                                    {f.processing ? "Signing in…" : "Sign in"}
-                                </button>
-                            </form>
-                            <p className="login-help">
-                                Need an account or help signing in?
-                                <br />
-                                Contact your authorized college administrator.
-                            </p>
-                        </div>
-                        <p className="login-privacy">
-                            Your portal is for authorized college access.
-                            <br />
-                            Department website development preview.
+                                    Remember me on this device
+                                </Label>
+                            </div>
+                            <Button
+                                type="submit"
+                                size="lg"
+                                variant="default"
+                                disabled={f.processing}
+                            >
+                                {f.processing ? "Signing in…" : "Sign in"}
+                            </Button>
+                        </form>
+                        <p className="mt-8 border-t pt-6 text-sm text-muted-foreground">
+                            New student?{" "}
+                            <Link
+                                href="/register"
+                                className="font-medium text-ccs-green-deep underline"
+                            >
+                                Sign up
+                            </Link>
+                            .
+                            <span className="mt-2 block">
+                                For other account concerns, contact your college
+                                administrator.
+                            </span>
                         </p>
-                    </section>
-                </div>
+                    </div>
+                    <p className="text-center text-xs text-muted-foreground lg:text-left">
+                        For authorized college access. Department website
+                        development preview.
+                    </p>
+                </section>
             </main>
         </>
     );

@@ -25,14 +25,14 @@ class AuthController
         if (RateLimiter::tooManyAttempts($key, 5)) {
             throw ValidationException::withMessages(['email' => 'Too many attempts. Please try again in '.RateLimiter::availableIn($key).' seconds.']);
         }
-        if (! Auth::attempt(['email' => $data['email'], 'password' => $data['password'], 'active' => true], $data['remember'] ?? false)) {
+        if (! Auth::attemptWhen(['email' => strtolower(trim($data['email'])), 'password' => $data['password']], fn ($user) => $user->canSignIn(), $data['remember'] ?? false)) {
             RateLimiter::hit($key, 60);
             throw ValidationException::withMessages(['email' => 'Unable to sign in with those credentials.']);
         }
         RateLimiter::clear($key);
         $request->session()->regenerate();
 
-        return redirect('/'.$request->user()->role.'/dashboard');
+        return $request->user()->isAdministrator() ? Inertia::location('/cp') : redirect('/student/dashboard');
     }
 
     public function destroy(Request $request)
@@ -47,7 +47,7 @@ class AuthController
 
     public function password(Request $request)
     {
-        abort_unless($request->user()->active, 403);
+        abort_unless($request->user()->canSignIn(), 403);
         $data = $request->validate(['current_password' => ['required', 'current_password'], 'password' => ['required', 'confirmed', Password::min(12)->mixedCase()->numbers()]]);
         $request->user()->forceFill(['password' => Hash::make($data['password']), 'remember_token' => Str::random(60)])->save();
         $request->session()->regenerate();

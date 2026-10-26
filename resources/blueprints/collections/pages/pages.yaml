@@ -1,0 +1,117 @@
+{
+  "title": "Public pages",
+  "tabs": {
+    "main": {
+      "display": "Content",
+      "sections": [
+        {
+          "fields": [
+            {
+              "handle": "title",
+              "field": {
+                "type": "text",
+                "display": "Title",
+                "validate": [
+                  "required",
+                  "max:180"
+                ]
+              }
+            },
+            {
+              "handle": "summary",
+              "field": {
+                "type": "textarea",
+                "display": "Short summary",
+                "validate": [
+                  "required",
+                  "max:500"
+                ]
+              }
+            },
+            {
+              "handle": "body",
+              "field": {
+                "type": "textarea",
+                "display": "Body",
+                "validate": [
+                  "required",
+                  "max:30000"
+                ],
+                "instructions": "Plain text. Paragraph breaks are preserved. Do not enter student records or grades."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "publication": {
+      "display": "Publication",
+      "sections": [
+        {
+          "fields": [
+            {
+              "handle": "released_at",
+              "field": {
+                "type": "date",
+                "display": "Release date and time",
+                "time_enabled": true,
+                "format": "Y-m-d H:i:s",
+                "instructions": "Optional for drafts. If blank when publishing, release time is set to now. Future releases stay hidden until that time.",
+                "validate": [
+                  "nullable",
+                  "date"
+                ],
+                "time_seconds_enabled": true
+              }
+            },
+            {
+              "handle": "expires_at",
+              "field": {
+                "type": "date",
+                "display": "Expiry date",
+                "time_enabled": true,
+                "format": "Y-m-d H:i:s",
+                "validate": [
+                  "nullable",
+                  "date",
+                  "after:released_at"
+                ],
+                "time_seconds_enabled": true
+              }
+            },
+            {
+              "handle": "is_archived",
+              "field": {
+                "type": "toggle",
+                "display": "Archived",
+                "default": false,
+                "instructions": "Archived content is hidden from both public and student readers."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "sidebar": {
+      "sections": [
+        {
+          "fields": [
+            {
+              "handle": "slug",
+              "field": {
+                "type": "slug",
+                "display": "Slug",
+                "validate": [
+                  "required",
+                  "alpha_dash:ascii",
+                  "max:180"
+                ],
+                "instructions": "Use about, contact, privacy or accessibility for standalone pages. Use programs, faculty or news to configure the matching listing title, introduction and body. About title/summary also appear on the homepage; programs/news title/summary configure those homepage sections."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

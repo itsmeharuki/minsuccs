@@ -1,0 +1,33 @@
+// Writes resized WebP/AVIF derivatives of the supplied images. Originals stay untouched.
+import sharp from "sharp";
+import { mkdirSync } from "node:fs";
+
+const source = "public/assets/images";
+const out = `${source}/optimized`;
+mkdirSync(out, { recursive: true });
+
+for (const width of [768, 1280, 1920, 2560]) {
+    const photo = sharp(`${source}/campus-background.jpg`).resize({ width });
+    await photo.clone().webp({ quality: 72 }).toFile(`${out}/campus-${width}.webp`);
+    await photo.clone().avif({ quality: 50 }).toFile(`${out}/campus-${width}.avif`);
+}
+for (const [file, name] of [
+    ["ccslogo.png", "ccs-logo"],
+    ["school logo.webp", "school-seal"],
+]) {
+    for (const width of [128, 256, 512]) {
+        await sharp(`${source}/${file}`)
+            .resize({ width })
+            .webp({ quality: 90 })
+            .toFile(`${out}/${name}-${width}.webp`);
+    }
+}
+
+// Dean portrait: background-removed cutout kept in resources/images (not served directly).
+for (const width of [480, 800]) {
+    await sharp("resources/images/dean-cutout.png")
+        .trim()
+        .resize({ width })
+        .webp({ quality: 82, alphaQuality: 90 })
+        .toFile(`${out}/dean-${width}.webp`);
+}

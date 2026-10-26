@@ -17,14 +17,22 @@ class SiteController
 
     public function home(): Response
     {
-        return Inertia::render('public/Home', ['announcements' => $this->announcements->announcements(), 'news' => $this->news->news(), 'events' => $this->events->events(), 'programs' => $this->pages->listing('programs'), 'background' => $this->media->campusBackground()]);
+        return Inertia::render('public/Home', [
+            'announcements' => $this->announcements->announcements(),
+            'news' => $this->news->news(),
+            'events' => $this->events->events(),
+            'programs' => $this->pages->listing('programs'),
+            'about' => $this->pages->find('pages', 'about'),
+            'sectionPages' => collect(['programs', 'faculty', 'news'])->mapWithKeys(fn ($kind) => [$kind => $this->pages->find('pages', $kind)])->all(),
+            'background' => $this->media->campusBackground(),
+        ]);
     }
 
     public function listing(Request $request, PageReader $pages, string $kind): Response
     {
         $request->validate(['q' => ['nullable', 'string', 'max:120'], 'page' => ['nullable', 'integer', 'min:1']]);
 
-        return Inertia::render('public/Listing', ['kind' => $kind, 'records' => $pages->listing($kind, search: $request->string('q')->toString(), page: $request->integer('page', 1)), 'search' => $request->string('q')->toString()]);
+        return Inertia::render('public/Listing', ['kind' => $kind, 'records' => $pages->listing($kind, search: $request->string('q')->toString(), page: $request->integer('page', 1)), 'search' => $request->string('q')->toString(), 'introPage' => $pages->find('pages', $kind)]);
     }
 
     public function detail(PageReader $pages, string $kind, string $slug): Response

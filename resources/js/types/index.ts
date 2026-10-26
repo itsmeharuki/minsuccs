@@ -14,7 +14,11 @@ export type ContentList = {
     lastPage: number;
     total: number;
 };
-export type User = { name: string; email: string; role: "admin" | "student" };
+export type User = {
+    name: string;
+    email: string;
+    role: "admin" | "super_admin" | "student";
+};
 export type Shared = {
     auth: { user: User | null };
     flash: { success?: string };

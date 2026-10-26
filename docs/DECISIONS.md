@@ -50,3 +50,67 @@ Owner requested visible semi-transparent orange/yellow/green identity colors on 
 
 Shared branding prioritizes the larger supplied department logo and College of Computer Studies name; the university seal/name are secondary. The department logo is also used on the desktop homepage hero and as favicon. Login is one unified two-column panel inspired by the referenced MinSU enrollment site: large department logo and college name on the identity side, sign-in form on the other. Mobile stacks a compact department identity header above the form. No reference-site code or assets are copied. Functional controls and existing role/privacy behavior are unchanged. Statamic readiness is preserved.
 
+
+## ADR 011 — Minimal shadcn/ui redesign (2026-10-19)
+
+Owner requested a minimalistic, more modern, responsive and smoother design using shadcn/ui. This supersedes ADR 007's fixed campus photo behind every section: the photo now appears only in the homepage hero and the desktop sign-in panel, always under a light wash (ADR 009 still applies: no dark overlays). Other surfaces are white or the spec's soft `#F8FAF7`.
+
+- UI primitives are shadcn/ui (new-york style, Radix) in `resources/js/components/ui`, configured by `components.json` with the `@/` alias for `resources/js`. Forms keep native `<select>` (shadcn NativeSelect) so status/audience remain real comboboxes. Publication confirmation is an AlertDialog; mobile public and portal navigation are Sheets.
+- Tokens live in `resources/css/app.css` (`department-theme.css` removed). Spec green `#176B46` drives navigation, headings and focus; primary buttons use orange `#B4510B` (5.1:1 with white, WCAG AA) because spec orange `#E88B24` is 2.6:1; yellow is the accent. A flat green/yellow/orange band is the single signature element (header top, hero base, footer, sign-in, portal sidebar).
+- Type: self-hosted Bricolage Grotesque (headings) and Public Sans (body) via Fontsource; no external font requests.
+- Performance: `npm run images` writes resized WebP/AVIF derivatives to `public/assets/images/optimized` (hero 25–160 KB instead of the 2.9 MB JPEG; logos 8–22 KB instead of 403 KB). Supplied originals are untouched and the JPEG remains the `<img>` fallback. Inertia links prefetch on hover; vendor code splits into inertia/radix chunks.
+- Motion: one hero entrance plus user-triggered sheet/dialog transitions; all disabled under `prefers-reduced-motion`.
+
+Presentation only: no route, controller, auth, role, grade, database, content DTO or CMS changes. Statamic readiness is unchanged.
+
+## ADR 012 — Yellow-led theme (2026-10-19)
+
+Owner clarified that the college theme is yellowish. This supersedes ADR 009/011's orange primary actions: yellow `#F4C542` is now the primary color (main buttons, avatars, portal call-to-action, selected sidebar tint) with dark ink text (10:1 contrast); pale yellow `#FFFBEB` replaces `#F8FAF7` as the soft surface (listing headers, updates band, footer, portal background); the hero and sign-in photo washes are warm yellow instead of white. Green stays for headings, navigation text, focus rings, success and published states, and for buttons placed on yellow surfaces. Orange remains in the three-color band and accents. White text is never placed on yellow. Presentation only; Statamic readiness unchanged.
+
+## ADR 013 — Inter typeface (2026-10-19)
+
+Owner requested a professional sans-serif font. Inter (self-hosted via `@fontsource-variable/inter`) replaces ADR 011's Bricolage Grotesque headings and Public Sans body; one family is used for all text, with weight and size carrying hierarchy. `--font-display` aliases `--font-sans`. Presentation only.
+
+## ADR 014 — Campus stats banner and dean's message (2026-10-19)
+
+Owner supplied a reference for a campus-photo stats banner and a leader-message section. Homepage order is now: … About → dean's message → announcements & events → programs → News → stats banner → student portal banner → footer (dean moved after About at owner request).
+
+- Stats banner (`components/home/CampusStats.tsx`): campus photo under a deep-green overlay, with yellow figures and white labels. This is an owner-requested exception to ADR 009's light-wash rule, scoped to this banner. The figures are those supplied by the owner (Staff 302, Students 10,531, Years 3); "Colleges" was removed at the owner's request. They live in one constant and need verification before launch. Numbers count up once when the banner scrolls into view. Under reduced motion they appear immediately, and screen readers get the final value.
+- Dean's message (`components/home/DeanMessage.tsx`): portrait with a yellow nameplate, an opening quote mark and message paragraphs. The dean's name, photo and message are awaiting the owner, so a clearly labeled placeholder renders until the `dean` constant is filled. No name or message was invented.
+
+Presentation only; Statamic readiness unchanged.
+
+Update (2026-10-19): the owner supplied the dean's portrait and name, John Edgar S. Anthony. The photo's background was removed locally with an on-device model and no frame is drawn; the cutout sits directly on the page above the yellow nameplate. The original and the cutout are kept in `resources/images/` (not publicly served); `npm run images` writes `optimized/dean-{480,800}.webp` with transparency. The message is temporary lorem ipsum at the owner's request and must be replaced before launch.
+
+## ADR 015 - Admin migration to Statamic 6 (2026-10-26)
+
+Owner explicitly approved Statamic installation and migration of existing admin functionality. This supersedes the deferred-install restriction. Native Statamic 6.38 owns `/cp`; `/admin/*` GET links redirect there. Old React admin screens/write endpoints are removed. Public/student Laravel/Inertia 2 routes, frontend props, branding and supplied assets remain unchanged. Statamic frontend catch-all routing is disabled.
+
+Editorial collections own pages, programs, faculty, announcements, news, events and gallery. Native blueprints preserve plain text, release/expiry, audience and archive rules. Public controllers retain application interfaces/DTOs via StatamicContentReader. Date filters compare Carbon instants, including same-day schedule boundaries. MySQL remains authoritative for users and all academic/audit records. Existing overview, read-only student directory, audits and password settings are CP utilities. Grade entry/import and roster editing are not added.
+
+Existing login sends active admins to `/cp`; students retain their dashboard. Eloquent CMS wrappers derive super access only from active admin role, ignoring stored super flags or supplementary CMS roles. Impersonation is disabled. Exactly admin/student roles remain; no accounts or passwords are seeded. Shared password rules remain enforced.
+
+The importer preflights conflicts, preserves canonical UUID/slugs and visibility metadata, and uses source checksums for safe retries that retain later CMS edits. Non-canonical legacy slugs require an approved redirect before import. Legacy tables remain read-only migration/rollback input, never a second publishing source. Local source had zero editorial records at activation. Academic rows are never imported.
+
+Filesystem content writes record a database intent before saving and completion afterward. They are not a single cross-storage transaction; an unmatched intent requires reconciliation. Metadata excludes entry body/private academic data. A validated encrypted pre-change database/source backup is retained privately.
+
+Local Pro evaluation is enabled in ignored .env. No license purchase or deployment is included; production license/domain/hosting and institutional UAT remain outstanding. See STATAMIC_MIGRATION.md for operations and rollback.
+
+
+## ADR 016 - Student registration, email OTP and administrator levels (2026-10-26)
+
+Owner explicitly approved public student registration and the new super-admin level. This supersedes the previous exactly-two-role/no-public-registration requirements. Application roles are student, admin and super_admin. Existing full-access admins migrate to super_admin without changing credentials. Admin has content CRUD/publication plus student directory/approvals and own password settings. Super admin retains full native CP access, audit log and administrator creation. Stored Statamic super flags/groups never override the application role.
+
+Registration collects student ID, first/last/optional middle name, email, year and section, plus a confirmed strong password. Unverified drafts use encrypted payloads in a dedicated relational table; they do not create users/students or enter the admin queue. Codes are random six-digit values stored only as hashes, expire after ten minutes, allow five wrong attempts, and cannot be reused to create another account. Resends rotate the code, enforce a 60-second cooldown and five sends per email/hour. Separate IP limits protect start/verify/resend, and a honeypot rejects simple bot submissions. Old unverified drafts can be pruned after 24 hours.
+
+Successful OTP creates an email-verified but inactive pending student and clears the draft payload/code. It does not authenticate the student. Only an active admin/super admin can approve/reject an email-verified pending student in native CP Utilities. Decisions lock the row, require a rejection reason, refuse repeat reviews and write an audit in the same transaction. Student login/portal/grade reads require approved status and active account. Legacy trusted accounts remain approved; trusted operator provisioning remains available through the CLI.
+
+Student data, verification records, approval metadata and audit history remain MySQL-owned and never become CMS collections. OTPs are never returned by application HTTP responses. Production/local normal registration rejects log/array/fallback mail drivers instead of claiming a code was delivered. SMTP/provider setup is required for real delivery; automated checks use fake mail and a private test-only mailbox. No provider credentials were supplied at implementation, so live inbox acceptance remains outstanding.
+
+Native CP uses the shared login, including an auth-expiry redirect alias. Full role/registration operations are documented in REGISTRATION.md and README.md. No grading representation, ownership, public assets or frontend theme is changed.
+
+## ADR 017 - Compact registration and editable public introductions (2026-10-27)
+
+Owner requested smaller registration fields, balanced rows, input icons/placeholders and consistent Sign up terminology. Inputs match the sign-in height (44px). Names use three columns on larger screens; student ID/email, year/section and passwords use balanced pairs, with wider fields stacking on narrow screens. Registration allows only First year through Fourth year, enforced by the server as well as the dropdown. The OTP form remains a separate step shown after successful registration submission. Email verification, approval and role/privacy checks are unchanged.
+
+Homepage announcements/events/news use small monoline category icons and short empty states. About title/summary now come from the published Pages entry with slug about. Published Pages entries with slugs programs/faculty/news configure their public listing title/summary/body; programs/news also configure their homepage section title/summary. Matching collections still own individual entries. Public controllers continue using application reader contracts and DTOs; no raw CMS objects reach React. Draft/release/expiry/archive/audience filtering remains authoritative. No new collection, table or role is introduced.
