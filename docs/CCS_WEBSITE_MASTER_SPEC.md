@@ -5,6 +5,8 @@
 > Primary agent: Codex CLI  
 > Rule: This document is the project's source of truth unless the project owner explicitly approves a revision.
 
+> Approved update (2026-10-26): the owner authorized installing Statamic 6 and moving existing admin functions into its native `/cp` control panel. This supersedes deferred-installation instructions below. Public/student routes and academic ownership remain unchanged. See ADR 015 and [migration operations](STATAMIC_MIGRATION.md).
+
 ## 1. Mission and boundaries
 
 Build a responsive, accessible, secure department website for Mindoro State University College of Computer Studies, combining public department information with a protected student portal and an administrative content/academic management interface.

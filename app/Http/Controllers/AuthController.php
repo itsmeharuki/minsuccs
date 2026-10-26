@@ -32,7 +32,7 @@ class AuthController
         RateLimiter::clear($key);
         $request->session()->regenerate();
 
-        return redirect('/'.$request->user()->role.'/dashboard');
+        return $request->user()->role === 'admin' ? Inertia::location('/cp') : redirect('/student/dashboard');
     }
 
     public function destroy(Request $request)

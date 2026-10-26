@@ -11,6 +11,7 @@ Object.assign(process.env, {
     APP_URL: "http://127.0.0.1:8017",
     DB_CONNECTION: "sqlite",
     DB_DATABASE: resolve("storage/framework/testing/browser-testing.sqlite"),
+    CCS_CONTENT_PATH: resolve("storage/framework/testing/browser-cms"),
     SESSION_DRIVER: "file",
     CACHE_STORE: "array",
     QUEUE_CONNECTION: "sync",

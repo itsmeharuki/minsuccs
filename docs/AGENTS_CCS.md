@@ -7,9 +7,9 @@ Before **every** task, read `docs/CCS_WEBSITE_MASTER_SPEC.md` and `docs/DECISION
 - Exactly two authenticated application roles: `admin` and `student`. Public visitors are anonymous.
 - Academic records (students, enrollments, grades, approvals, audits) remain in Laravel Eloquent/MySQL and **must never be placed in Statamic CMS content**.
 - Public/editorial content must be accessed through application-owned interfaces and typed DTOs; no direct Eloquent/Statamic calls in React or public controllers.
-- **Future CMS target: Statamic 6**, installed into this same Laravel application in a later, explicitly approved phase. Do not install it now. Preserve compatibility with Statamic 6's current requirement to use **Inertia 2, not Inertia 3**.
+- **CMS: Statamic 6**, installed in this application under owner approval in ADR 015. Preserve native `/cp`; do not restore a parallel React admin console. Preserve compatibility with Statamic 6's current requirement to use **Inertia 2, not Inertia 3**.
 - Keep the editorial persistence adapter replaceable and avoid building a large custom CMS/page-builder or duplicating content ownership.
-- Reserve future CMS CP routing and review catch-all routes, account mapping, licenses, and deployment before integration.
+- Keep native `/cp` separate from public/student routes, with the frontend catch-all disabled. Review licensing and hosting before production.
 
 ## Delivery discipline
 - Inspect the repository before changes; follow existing conventions, keep controllers thin, and avoid speculative abstractions unrelated to the content boundary.

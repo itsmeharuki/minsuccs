@@ -49,7 +49,11 @@ export default function PublicLayout({
     const [open, setOpen] = useState(false);
     const { auth } = usePage<Shared>().props;
     const path = usePage().url.split("?")[0];
-    const portal = auth.user ? `/${auth.user.role}/dashboard` : "/login";
+    const portal = auth.user
+        ? auth.user.role === "admin"
+            ? "/cp"
+            : "/student/dashboard"
+        : "/login";
     const active = (href: string) =>
         href === "/" ? path === "/" : path.startsWith(href);
     return (
@@ -83,9 +87,13 @@ export default function PublicLayout({
                     </nav>
                     <div className="flex items-center gap-2">
                         <Button asChild className="hidden sm:inline-flex">
-                            <Link href={portal}>
-                                {auth.user ? "My dashboard" : "Student portal"}
-                            </Link>
+                            <a href={portal}>
+                                {auth.user
+                                    ? auth.user.role === "admin"
+                                        ? "Content management"
+                                        : "My dashboard"
+                                    : "Student portal"}
+                            </a>
                         </Button>
                         <Sheet open={open} onOpenChange={setOpen}>
                             <SheetTrigger asChild>
@@ -147,14 +155,14 @@ export default function PublicLayout({
                                         size="lg"
                                         className="w-full"
                                     >
-                                        <Link
+                                        <a
                                             href={portal}
                                             onClick={() => setOpen(false)}
                                         >
                                             {auth.user
                                                 ? "My dashboard"
                                                 : "Student portal"}
-                                        </Link>
+                                        </a>
                                     </Button>
                                 </div>
                             </SheetContent>

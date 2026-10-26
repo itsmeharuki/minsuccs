@@ -2,21 +2,15 @@ import { Head, Link, usePage } from "@inertiajs/react";
 import { useState } from "react";
 import {
     ArrowUpRight,
-    BookOpen,
     CalendarDays,
     CircleCheck,
-    FileText,
     GraduationCap,
-    Image,
     LayoutDashboard,
     LogOut,
     Megaphone,
     Menu,
-    Newspaper,
     Settings,
-    ShieldCheck,
     UserRound,
-    Users,
     type LucideIcon,
 } from "lucide-react";
 import { Brand } from "@/components/brand";
@@ -40,25 +34,12 @@ const studentNav: Item[] = [
     { key: "profile", icon: UserRound },
     { key: "settings", icon: Settings },
 ];
-const adminNav: Item[] = [
-    { key: "dashboard", icon: LayoutDashboard },
-    { key: "students", icon: Users },
-    { key: "announcements", icon: Megaphone },
-    { key: "news", icon: Newspaper },
-    { key: "events", icon: CalendarDays },
-    { key: "pages", icon: FileText },
-    { key: "programs", icon: BookOpen },
-    { key: "faculty", icon: Users },
-    { key: "gallery", icon: Image },
-    { key: "audit-logs", icon: ShieldCheck },
-    { key: "settings", icon: Settings },
-];
 function SidebarContent({
     role,
     section,
     onNavigate,
 }: {
-    role: "admin" | "student";
+    role: "student";
     section: string;
     onNavigate?: () => void;
 }) {
@@ -68,31 +49,29 @@ function SidebarContent({
                 <Brand compact />
             </div>
             <p className="px-5 pt-5 pb-2 text-xs font-medium text-muted-foreground">
-                {role === "admin" ? "Administration" : "Student portal"}
+                Student portal
             </p>
             <nav
                 aria-label="Portal navigation"
                 className="flex flex-1 flex-col gap-0.5 overflow-y-auto px-3"
             >
-                {(role === "admin" ? adminNav : studentNav).map(
-                    ({ key, icon: Icon }) => (
-                        <Link
-                            key={key}
-                            href={`/${role}/${key}`}
-                            prefetch
-                            onClick={onNavigate}
-                            aria-current={section === key ? "page" : undefined}
-                            className={cn(
-                                "flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground",
-                                section === key &&
-                                    "bg-secondary text-secondary-foreground shadow-[inset_3px_0_0_var(--ccs-yellow-strong)]",
-                            )}
-                        >
-                            <Icon className="size-[1.1rem]" aria-hidden />
-                            {labels[key]}
-                        </Link>
-                    ),
-                )}
+                {studentNav.map(({ key, icon: Icon }) => (
+                    <Link
+                        key={key}
+                        href={`/${role}/${key}`}
+                        prefetch
+                        onClick={onNavigate}
+                        aria-current={section === key ? "page" : undefined}
+                        className={cn(
+                            "flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground",
+                            section === key &&
+                                "bg-secondary text-secondary-foreground shadow-[inset_3px_0_0_var(--ccs-yellow-strong)]",
+                        )}
+                    >
+                        <Icon className="size-[1.1rem]" aria-hidden />
+                        {labels[key]}
+                    </Link>
+                ))}
             </nav>
             <div className="grid gap-0.5 border-t p-3">
                 <Link
@@ -125,7 +104,7 @@ export default function PortalLayout({
     title?: string;
 }) {
     const { auth, flash } = usePage<Shared>().props;
-    const role = auth.user?.role || "student";
+    const role = "student" as const;
     const [open, setOpen] = useState(false);
     const initials = auth.user?.name
         .split(" ")
@@ -151,8 +130,7 @@ export default function PortalLayout({
                         Portal navigation
                     </SheetTitle>
                     <SheetDescription className="sr-only">
-                        {role === "admin" ? "Admin console" : "Student portal"}{" "}
-                        sections
+                        Student portal sections
                     </SheetDescription>
                     <div className="ccs-band" />
                     <SidebarContent
@@ -178,9 +156,7 @@ export default function PortalLayout({
                                 <Menu className="size-5" />
                             </Button>
                             <span className="hidden text-muted-foreground sm:inline">
-                                {role === "admin"
-                                    ? "Admin console"
-                                    : "Student portal"}
+                                Student portal
                             </span>
                             <span
                                 className="hidden text-muted-foreground sm:inline"
@@ -198,9 +174,7 @@ export default function PortalLayout({
                                     {auth.user?.name}
                                 </span>
                                 <span className="text-xs text-muted-foreground">
-                                    {role === "admin"
-                                        ? "Administrator"
-                                        : "Student"}
+                                    Student
                                 </span>
                             </span>
                             <span

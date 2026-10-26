@@ -18,10 +18,13 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(append: [HandleInertiaRequests::class]);
         $middleware->alias(['role' => RequireRole::class]);
-        $middleware->redirectUsersTo(fn (Request $request) => '/'.$request->user()->role.'/dashboard');
+        $middleware->redirectUsersTo(fn (Request $request) => $request->user()->role === 'admin' ? '/cp' : '/student/dashboard');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->respond(function (Response $response) {
+            if (request()->is('cp', 'cp/*')) {
+                return $response;
+            }
             if (in_array($response->getStatusCode(), [403, 404], true) && ! request()->expectsJson()) {
                 $response = Inertia::render('Error', ['status' => $response->getStatusCode()])->toResponse(request())->setStatusCode($response->getStatusCode());
                 $response->headers->set('Cache-Control', 'private, no-store');

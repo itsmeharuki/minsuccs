@@ -81,3 +81,17 @@ Owner supplied a reference for a campus-photo stats banner and a leader-message 
 Presentation only; Statamic readiness unchanged.
 
 Update (2026-10-19): the owner supplied the dean's portrait and name, John Edgar S. Anthony. The photo's background was removed locally with an on-device model and no frame is drawn; the cutout sits directly on the page above the yellow nameplate. The original and the cutout are kept in `resources/images/` (not publicly served); `npm run images` writes `optimized/dean-{480,800}.webp` with transparency. The message is temporary lorem ipsum at the owner's request and must be replaced before launch.
+
+## ADR 015 - Admin migration to Statamic 6 (2026-10-26)
+
+Owner explicitly approved Statamic installation and migration of existing admin functionality. This supersedes the deferred-install restriction. Native Statamic 6.38 owns `/cp`; `/admin/*` GET links redirect there. Old React admin screens/write endpoints are removed. Public/student Laravel/Inertia 2 routes, frontend props, branding and supplied assets remain unchanged. Statamic frontend catch-all routing is disabled.
+
+Editorial collections own pages, programs, faculty, announcements, news, events and gallery. Native blueprints preserve plain text, release/expiry, audience and archive rules. Public controllers retain application interfaces/DTOs via StatamicContentReader. Date filters compare Carbon instants, including same-day schedule boundaries. MySQL remains authoritative for users and all academic/audit records. Existing overview, read-only student directory, audits and password settings are CP utilities. Grade entry/import and roster editing are not added.
+
+Existing login sends active admins to `/cp`; students retain their dashboard. Eloquent CMS wrappers derive super access only from active admin role, ignoring stored super flags or supplementary CMS roles. Impersonation is disabled. Exactly admin/student roles remain; no accounts or passwords are seeded. Shared password rules remain enforced.
+
+The importer preflights conflicts, preserves canonical UUID/slugs and visibility metadata, and uses source checksums for safe retries that retain later CMS edits. Non-canonical legacy slugs require an approved redirect before import. Legacy tables remain read-only migration/rollback input, never a second publishing source. Local source had zero editorial records at activation. Academic rows are never imported.
+
+Filesystem content writes record a database intent before saving and completion afterward. They are not a single cross-storage transaction; an unmatched intent requires reconciliation. Metadata excludes entry body/private academic data. A validated encrypted pre-change database/source backup is retained privately.
+
+Local Pro evaluation is enabled in ignored .env. No license purchase or deployment is included; production license/domain/hosting and institutional UAT remain outstanding. See STATAMIC_MIGRATION.md for operations and rollback.

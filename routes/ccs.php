@@ -1,7 +1,5 @@
 <?php
 
-use App\Http\Controllers\Admin\ConsoleController;
-use App\Http\Controllers\Admin\ContentController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Public\SiteController;
 use App\Http\Controllers\Student\PortalController;
@@ -28,16 +26,5 @@ Route::middleware(['auth', 'role:student'])->prefix('student')->group(function (
     Route::get('/{kind}', [PortalController::class, 'content'])->where('kind', 'announcements|events');
     Route::get('/{kind}/{slug}', [PortalController::class, 'detail'])->where('kind', 'announcements|events');
 });
-Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
-    Route::get('/dashboard', [ConsoleController::class, 'dashboard']);
-    Route::get('/students', [ConsoleController::class, 'students']);
-    Route::get('/audit-logs', [ConsoleController::class, 'audits']);
-    Route::get('/settings', [ConsoleController::class, 'settings']);
-    $editorial = 'pages|programs|faculty|announcements|news|events|gallery';
-    Route::get('/{kind}', [ContentController::class, 'index'])->where('kind', $editorial);
-    Route::get('/{kind}/create', [ContentController::class, 'create'])->where('kind', $editorial);
-    Route::post('/{kind}', [ContentController::class, 'store'])->where('kind', $editorial);
-    Route::get('/{kind}/{record}/edit', [ContentController::class, 'edit'])->where('kind', $editorial);
-    Route::put('/{kind}/{record}',[ContentController::class, 'update'])->where('kind',$editorial);
-});
-// /cp is reserved for the separately approved Statamic milestone; no catch-all route.
+// Legacy read links lead to the CMS. There are no legacy admin write endpoints.
+Route::get('/admin/{path?}', fn () => redirect('/cp'))->where('path', '.*')->middleware(['auth', 'role:admin']);

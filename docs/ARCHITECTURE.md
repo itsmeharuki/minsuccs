@@ -1,12 +1,13 @@
 # Architecture
 
-Laravel session/CSRF protection → explicit routes → role middleware → thin controllers → application services/readers → Eloquent/MySQL → typed Inertia props → React.
+Public/student: Laravel session/CSRF protection, explicit routes, role middleware, thin controllers, application reader contracts, typed DTOs and Inertia 2 / React.
 
-- Academics: `app/Domain/Academics`, relational students/terms/subjects/offerings/enrollments/grades/revisions. No academic CMS access.
-- Content: `app/Domain/Content/Contracts`, immutable `ContentData`, `app/Infrastructure/Content/Database`, provider bindings. Public/student controllers import contracts, never the persistence model. Admin editorial service uses the database adapter and transactional audits.
-- Auth: active-account checks, role middleware and write authorization, throttled login/password changes, session regeneration/logout invalidation. Role is not mass assignable.
-- UI: public institutional layout; separate admin/student portal shell, shared form/table/empty-state components, page imports split by Vite.
-- Asset: owner-supplied campus photo at `/assets/images/campus-background.jpg`. Original retained at root. No invented official logo.
-- Future CMS: replace content reader bindings, migrate UUID/slugs/assets with parity checks, retain routes and DTO props, reserve `/cp`. Statamic is not installed.
+Admin: shared Laravel login, active-admin gate, native Statamic 6 at `/cp`. No parallel React admin pages remain.
 
-See DECISIONS and IMPLEMENTATION_PLAN for the milestone boundary.
+- Academics and identity remain in Eloquent/MySQL: users, students, terms, subjects, offerings, enrollments, grades, revisions and audits. Student grade ownership derives from the authenticated user, with release state/date enforced.
+- Editorial content lives in `content/collections`, with blueprints in `resources/blueprints/collections`. StatamicContentReader preserves public URLs and DTOs. Legacy database entries are migration/rollback input only.
+- Native CP utilities provide the existing overview, read-only student directory, audit log and password settings. Academic records never become CMS entries or assets.
+- CMS permissions derive from the active admin role. Exactly admin/student roles remain. Login, CSRF, throttling and password rules are shared. Separate Inertia middleware/version handling forces full loads between React and native CP.
+- Public branding/assets remain unchanged. CP uses Statamic's interface. Frontend catch-all, impersonation and separate CMS authentication are disabled. Legacy admin GET redirects are gated; old write routes are absent.
+
+See ADR 015 and [operations](STATAMIC_MIGRATION.md). Production licensing, hosting and UAT remain outstanding.

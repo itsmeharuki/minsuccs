@@ -10,6 +10,6 @@ Root Laravel 13/Inertia 2/React TypeScript application; yellow/orange/green resp
 2. Academic administration: student roster management, approved subjects/offerings/enrollments, grade-scale configuration, validation, transactional draft entry, CSV/XLSX preview/commit with duplicate/conflict/idempotency protection, explicit scoped publish and reasoned revisions. Test all ownership and publication invariants. Requires institution-approved rules before real records.
 3. Media/gallery: approved asset metadata, safe file validation/storage, alt text, captions, publication and private media controls. Current gallery is editorial listing only; no album uploader.
 4. Auth recovery/email delivery and verification, institutional privacy copy, accessibility audit, hosting hardening, backup/restore and UAT.
-5. Separate explicit approval: Statamic 6 dependency/license/hosting review, content parity importer/dry-run/rollback and adapter switch. No academic migration into CMS.
+5. Statamic admin migration approved and integrated locally (ADR 015). Before production: confirm licensing/domain, persistent content storage, backup/restore and UAT. No academic migration into CMS.
 
 The complete master specification is a roadmap; this milestone does not claim full production acceptance or complete academic administration.

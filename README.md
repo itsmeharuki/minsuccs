@@ -1,70 +1,233 @@
 # MinSU CCS
 
-College of Computer Studies departmental website and student portal foundation. Laravel 13 · PHP 8.3+ · MySQL 8+ · Inertia 2 · React 19 · TypeScript · Tailwind 4 · shadcn/ui · Vite. Application files are directly in this repository root.
+Department website and student portal for the College of Computer Studies. Built with Laravel 13, Statamic 6, Inertia 2, React, TypeScript and MySQL. The website and CMS run in the same application.
 
-Read [the master specification](docs/CCS_WEBSITE_MASTER_SPEC.md), [decisions](docs/DECISIONS.md), and [implementation plan](docs/IMPLEMENTATION_PLAN.md) before extending the application.
+## Run the existing project
 
-## Run locally
-
-Dependencies and the local MySQL schema were installed during initial implementation. From this folder:
+Start MySQL, then open PowerShell:
 
 ```powershell
-php artisan serve
+Set-Location "C:\Users\escar\Music\minsuccs"
+php artisan serve --host=127.0.0.1 --port=8000
 ```
 
-Open http://127.0.0.1:8000. The existing production asset build serves without Vite. For ongoing frontend work, use `composer run dev` (Laravel + Vite).
+Keep the terminal open. Press `Ctrl+C` to stop the server.
 
-For a new checkout:
+| Open | Address |
+| --- | --- |
+| Public website | http://127.0.0.1:8000 |
+| Sign in | http://127.0.0.1:8000/login |
+| Admin CMS | http://127.0.0.1:8000/cp |
+| Student dashboard | http://127.0.0.1:8000/student/dashboard |
+
+Use the built assets for normal local use; Vite does not need to run. If dependencies or assets are missing, complete the installation below.
+
+## Installation on a new machine
+
+### 1. Requirements
+
+- PHP 8.3 or newer; this project has been tested with PHP 8.4.
+- Composer 2.
+- Node.js 20.19+ in the 20.x line, or 22.12+; npm.
+- MySQL 8 or newer, running locally or on an accessible database server.
+- PHP `pdo_mysql`; `pdo_sqlite` for the default automated tests. Composer checks the other required PHP extensions.
+
+Run all commands from the repository root. Application files belong directly here, without another project subfolder.
+
+### 2. Configure the environment
+
+```powershell
+Set-Location "C:\Users\escar\Music\minsuccs"
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
+```
+
+Create an empty database named `minsuccs` using MySQL Workbench or your MySQL client:
+
+```sql
+CREATE DATABASE minsuccs CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```
+
+Edit `.env` using your own MySQL account credentials:
+
+```dotenv
+APP_ENV=local
+APP_DEBUG=true
+APP_URL=http://127.0.0.1:8000
+
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=minsuccs
+DB_USERNAME=your_mysql_user
+DB_PASSWORD="your_mysql_password"
+
+CCS_CONTENT_DRIVER=statamic
+STATAMIC_PRO_ENABLED=true
+```
+
+`STATAMIC_PRO_ENABLED=true` enables local Pro evaluation for CMS operation. The example environment leaves this off by default. Production requires the appropriate Statamic license; see [CMS operations](docs/STATAMIC_MIGRATION.md).
+
+Keep an existing `.env` and application key when continuing an installed project. Do not commit credentials.
+
+### 3. Install dependencies and initialize the database
 
 ```powershell
 composer install
-Copy-Item .env.example .env
-# Set the approved MySQL database/user/password in .env; create an empty database.
+composer check-platform-reqs
 php artisan key:generate
 php artisan migrate
 npm ci
 npm run build
-php artisan serve
 ```
 
-Do not overwrite an existing `.env` or run destructive database reset commands. Use least-privilege database credentials for deployment. Local setup currently connects to the machine's existing MySQL service; `.env` is ignored.
+Generate the key only for a fresh `.env` with an empty `APP_KEY`. The Composer installation also publishes Statamic's prebuilt control-panel assets into `public/vendor/statamic`.
 
-## Accounts
-
-No default passwords or public registration. Provision an approved admin or student interactively:
+### 4. Create an admin account
 
 ```powershell
 php artisan ccs:create-account
 ```
 
-Then sign in at `/login`. Password input is hidden. Student number is required for student accounts. Only `admin` and `student` roles exist.
+Enter your name and email, select **admin** at the Role prompt, and enter your password. The default role choice is `student`, so select `admin` deliberately for CMS access.
 
-## Included
+Passwords require at least 12 characters, uppercase and lowercase letters, and a number. Password input is hidden. There are no default credentials or public registration.
 
-- Public homepage and informational/list/detail routes; owner-supplied campus image used in homepage, about visual and login.
-- Responsive separate admin/student portal layouts; session authentication, logout, password update, role gates.
-- Editorial creation/editing/archive, plain-text body, validation, audience, scheduled release/expiry, search/pagination, transactional audits.
-- Student dashboard/profile and read-only own released grades; student-only announcements.
-- Admin overview, read-only student directory and audit log.
-- Application-owned content reader contracts and immutable PageData/AnnouncementData/NewsData/EventData DTOs; replaceable database adapter. Statamic is deferred and **not installed**.
+To create an approved student account, run the same command, select `student`, and enter the institution-issued student number when prompted.
 
-The supplied image was copied byte-for-byte from `background.jpg` to `public/assets/images/campus-background.jpg`. The original remains in place. No official seal, program offerings, faculty records, contacts, or real grades were invented.
-
-## Images
-
-Resized hero/logo derivatives are committed under `public/assets/images/optimized`. Regenerate them after replacing a supplied image with `npm run images`. Originals stay untouched.
-
-## Verification
+### 5. Start the application
 
 ```powershell
-php artisan test
+php artisan serve --host=127.0.0.1 --port=8000
+```
+
+Open http://127.0.0.1:8000/login and sign in with your admin account. You will enter the CMS at `/cp/utilities/college-overview`.
+
+## Open and use the CMS
+
+Go to http://127.0.0.1:8000/cp. If you are signed out, the application sends you to `/login`. Sign in with an active **admin** account. Student accounts enter the student dashboard and cannot access the CMS. Use **User Menu → Log out** when finished.
+
+The CMS is part of this local project. You do not sign in at statamic.com to manage this application's content. Old `/admin/*` links redirect to `/cp`.
+
+### Choose a collection
+
+Open **Collections**, then select the content you want to manage:
+
+| Collection | Appears on |
+| --- | --- |
+| Pages | `/about`, `/contact`, `/privacy`, `/accessibility` |
+| Programs | `/programs` and `/programs/{slug}`; homepage program list |
+| Faculty | `/faculty` and `/faculty/{slug}` |
+| Announcements | `/announcements`; matching student announcements; homepage public updates |
+| News | `/news` and `/news/{slug}`; homepage news |
+| Events | `/events` and `/events/{slug}`; student events; upcoming homepage events |
+| Gallery | `/gallery` and `/gallery/{slug}`; currently text entries |
+
+For Pages, use the exact slug `about`, `contact`, `privacy` or `accessibility` to update the corresponding page. An arbitrary new Pages slug does not create a new public route. Page layouts and navigation remain in the frontend code.
+
+### Create, edit and publish
+
+1. Open a collection and choose **Create Entry**.
+2. Fill in **Title**, **Short summary** and **Body**. Summary and body use plain text; do not enter HTML.
+3. Check the **Slug**. Use a unique lowercase slug such as `orientation-schedule`. On mobile, open the **Sidebar** tab to find it. Changing a published slug changes its detail URL.
+4. For events, enter **Starts at**, optional **Ends at**, and **Venue**. End time must follow start time.
+5. Choose **Save Draft** to keep the entry hidden.
+6. To publish, open the entry, turn on **Published**, and choose **Save & Publish**.
+7. Open the matching public URL to check the result. Student-only announcements should be checked from a student account.
+
+To edit an existing entry, open it from its collection, make your changes and save. To unpublish it, turn off **Published** and choose **Save & Unpublish**. The entry remains in the CMS but disappears from the public/student readers.
+
+### Schedule, expire and archive
+
+Open the entry's **Publication** tab:
+
+| Field | Behavior |
+| --- | --- |
+| Release date and time | Set a future time, enable Published, and save to schedule release. Leaving it blank when publishing uses the current time. |
+| Expiry date | Optional; hides the entry at that time. Must follow the release time. |
+| Archived | Hides the entry from public and student readers while retaining it in the CMS. Turn it off and save to restore visibility if other publication conditions are met. |
+| Audience (announcements only) | Public, Students only, or Public and students. Student readers include all three; public readers exclude Students only. |
+
+Application timezone is **Asia/Manila**. Check the timezone displayed by the CMS date picker when entering times. Scheduled visibility is checked on each read; this workflow does not require a queue worker or cron job.
+
+To remove an entry permanently, use its **Delete** action and confirm. Use unpublish or archive when you want to retain it.
+
+### Admin tools
+
+Open **Utilities** in the CMS navigation:
+
+| Tool | Use |
+| --- | --- |
+| College overview | Content counts, student count and recently updated entries |
+| Student directory | Search student records by name or student number; read-only |
+| Audit log | Review administrative/editorial changes; read-only |
+| Account settings | Change your administrator password using your current password |
+
+Student accounts, enrollments, grades and audit records remain in MySQL. Never enter private student records or grades into collection fields or public assets.
+
+The current release includes a read-only own-grade student portal. Grade entry/import/correction, roster editing, gallery album uploads and password recovery/mail are not implemented. Other native Statamic menus do not automatically connect those features to the public site.
+
+## Frontend development
+
+For automatic reload while editing React/CSS:
+
+```powershell
+composer run dev
+```
+
+This starts Laravel and Vite together. Stop a separately running server on port 8000 first. Open the Laravel address, http://127.0.0.1:8000, to use the application.
+
+After frontend changes, run `npm run build` before using the application without Vite. To regenerate optimized images after changing supplied source assets, run `npm run images`, then rebuild. Preserve the supplied original campus photo and logos.
+
+## Troubleshooting
+
+| Problem | Check / command |
+| --- | --- |
+| Database connection error | Start MySQL; check database name, host, port and credentials in `.env`; run `php artisan config:clear` after environment changes. |
+| Missing application key | For a fresh installation with an empty APP_KEY, run `php artisan key:generate`. |
+| Missing tables | Run `php artisan migrate` against the configured application database. |
+| Missing frontend assets / Vite manifest | Run `npm ci`, then `npm run build`. |
+| CMS has missing CSS or JavaScript | Run `php artisan statamic:install --no-cache-clear` to republish its assets. |
+| Changes to `.env` do not apply | Run `php artisan config:clear`, then restart the local server. |
+| Saved content is not visible | Check Published, release time, expiry, Archived, Audience and slug. If content files were changed outside the CMS, run `php artisan statamic:stache:clear`. |
+| CMS access is denied | Use an active admin account. Create one with `php artisan ccs:create-account` if needed; a student account cannot open `/cp`. |
+| Session expired / 419 | Reload the login page and sign in again. Use the same host consistently (`127.0.0.1` in these instructions). |
+| Port 8000 is already in use | Stop the existing server or use `php artisan serve --host=127.0.0.1 --port=8001` and open port 8001 instead. |
+
+Keep an existing database and authored content. Normal installation uses `migrate`, not `migrate:fresh`.
+
+## Tests
+
+```powershell
+php vendor/phpunit/phpunit/phpunit
 npm run build
-npm run test:browser
+npx playwright install chromium
+npx playwright test --workers=1
 php vendor/bin/pint --test
 ```
 
-PHPUnit defaults to in-memory SQLite. Browser tests use only `storage/framework/testing/browser-testing.sqlite`, generate an ephemeral synthetic password, and start an isolated server on port 8017 with `--no-reload` so Laravel preserves test environment overrides. Browser tests do not populate the app database. Screenshots are saved in `docs/screenshots`. For MySQL regression tests, use a separate empty test database; never target `minsuccs` with database-refresh tests.
+PHP tests use isolated SQLite/CMS files. Browser tests start a separate server on port 8017, with synthetic accounts and isolated content under `storage/framework/testing`; they do not seed the application database.
 
-## Remaining milestones
+For the same backend suite on a temporary MySQL database:
 
-The complete master spec is not yet fully implemented. Grade entry/import/preview/commit/publish/correction; roster/catalog CRUD; media uploads/photo albums; password recovery/mail/verification; approved institutional content; production hardening/backup/restore/UAT remain in the [implementation plan](docs/IMPLEMENTATION_PLAN.md). Confirm grading, identity, hosting and institutional authority before real academic use. Statamic activation requires its own explicit approval.
+```powershell
+php tests/run-mysql.php
+```
+
+This requires local database creation privileges and uncached configuration. The runner removes only its own temporary database. See [test coverage and results](docs/MODULE_TEST_REPORT.md).
+
+## Content storage and deployment
+
+Editorial entries are files under `content/collections`; collection blueprints are under `resources/blueprints/collections`. Back up authored content together with MySQL and approved assets. Deployments must preserve CMS changes and allow the application to write content/cache files. Do not replace live content with an empty checkout.
+
+`ccs:import-statamic` is a one-time legacy editorial migration tool, not a daily startup command. See [migration, backup and rollback instructions](docs/STATAMIC_MIGRATION.md) if importing an existing editorial database.
+
+Before production, configure the approved domain, HTTPS, `APP_ENV=production`, `APP_DEBUG=false`, secure sessions, database access, persistent storage, backups and the appropriate Statamic license. Deployment and institutional acceptance remain separate steps.
+
+## Project documentation
+
+- [Master specification](docs/CCS_WEBSITE_MASTER_SPEC.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Decisions](docs/DECISIONS.md)
+- [Implementation plan](docs/IMPLEMENTATION_PLAN.md)
+- [CMS migration and operations](docs/STATAMIC_MIGRATION.md)
+- [Module test report](docs/MODULE_TEST_REPORT.md)
