@@ -58,6 +58,7 @@ type Props = {
         student_number: string;
         program: string | null;
         year_level: number | null;
+        section: string | null;
     } | null;
 };
 const intro: Record<string, string> = {
@@ -364,6 +365,7 @@ export default function Portal({
                             ["Student number", profile?.student_number],
                             ["Program", profile?.program],
                             ["Year level", profile?.year_level],
+                            ["Section", profile?.section],
                         ].map(([term, value]) => (
                             <div
                                 key={String(term)}

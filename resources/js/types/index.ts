@@ -17,7 +17,7 @@ export type ContentList = {
 export type User = {
     name: string;
     email: string;
-    role: "admin" | "student";
+    role: "admin" | "super_admin" | "student";
     avatar?: string | null;
 };
 export type Shared = {
@@ -58,13 +58,6 @@ export type FineRow = {
     issued_on: string;
     status: FineStatus;
     settled_on: string | null;
-    reference?: string | null;
-    student_number?: string;
-    name?: string;
-};
-export type FineSummary = {
-    unpaid_total: string;
-    unpaid_students: number;
-    paid_total: string;
+    reference: string | null;
 };
 export type StudentFineSummary = { unpaid_total: string; unpaid_count: number };

@@ -10,7 +10,7 @@ class SaveFineRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->role === 'admin' && $this->user()->active;
+        return (bool) $this->user()?->isAdministrator();
     }
 
     protected function prepareForValidation(): void

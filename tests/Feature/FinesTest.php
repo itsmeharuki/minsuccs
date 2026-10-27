@@ -8,17 +8,27 @@ use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
+use Tests\Concerns\IsolatesCmsFiles;
 use Tests\TestCase;
 
 class FinesTest extends TestCase
 {
-    use RefreshDatabase;
+    use IsolatesCmsFiles, RefreshDatabase;
+
+    private const PAGE = '/cp/utilities/student-fines';
 
     protected function setUp(): void
     {
         parent::setUp();
         $this->withoutVite();
+        $this->initializeCmsFiles();
         $this->travelTo(CarbonImmutable::parse('2026-10-27 10:00:00', 'Asia/Manila'));
+    }
+
+    protected function tearDown(): void
+    {
+        $this->removeCmsFiles();
+        parent::tearDown();
     }
 
     private function user(string $role = 'student', bool $active = true): User
@@ -26,9 +36,9 @@ class FinesTest extends TestCase
         return User::factory()->create(['role' => $role, 'active' => $active]);
     }
 
-    private function student(string $number): array
+    private function student(string $number, string $name = 'Synthetic Student'): array
     {
-        $user = $this->user();
+        $user = User::factory()->create(['role' => 'student', 'active' => true, 'name' => $name]);
 
         return [$user, Student::create(['user_id' => $user->id, 'student_number' => $number])];
     }
@@ -43,13 +53,12 @@ class FinesTest extends TestCase
         return [...['student_number' => 'SYN-001', 'violation' => 'Absent from college assembly', 'amount' => '75.50', 'issued_on' => '2026-10-21', 'status' => 'unpaid'], ...$overrides];
     }
 
-    public function test_admin_records_fine_with_audit_and_dashboard_totals(): void
+    public function test_admin_records_fine_in_cms_with_audit_and_overview_totals(): void
     {
-        [, $student] = $this->student('SYN-001');
+        [, $student] = $this->student('SYN-001', 'Juan Synthetic');
         $admin = $this->user('admin');
-        $this->actingAs($admin)->get('/admin/fines')->assertOk();
-        $this->get('/admin/fines/create')->assertOk()->assertInertia(fn (Assert $p) => $p->component('admin/FineEditor')->has('students', 1));
-        $this->post('/admin/fines', $this->payload(['violation' => '<b>Absent</b> from assembly']))->assertRedirect('/admin/fines');
+        $this->actingAs($admin)->get(self::PAGE)->assertOk()->assertSee('Student fines')->assertSee('No fines recorded yet.');
+        $this->post(self::PAGE, $this->payload(['violation' => '<b>Absent</b> from assembly']))->assertRedirect(self::PAGE);
         $fine = Fine::firstOrFail();
         $this->assertSame($student->id, $fine->student_id);
         $this->assertSame('Absent from assembly', $fine->violation);
@@ -57,41 +66,42 @@ class FinesTest extends TestCase
         $this->assertSame('manual', $fine->source);
         $this->assertNull($fine->settled_on);
         $this->assertDatabaseHas('audit_logs', ['action' => 'fine.created', 'subject_type' => 'fine', 'subject_id' => $fine->id, 'actor_id' => $admin->id]);
-        $this->get('/admin/dashboard')->assertInertia(fn (Assert $p) => $p->where('fines.unpaid_total', '75.50')->where('fines.unpaid_students', 1)->where('fines.paid_total', '0.00'));
-        $this->get('/admin/fines?q=SYN-001&status=unpaid')->assertInertia(fn (Assert $p) => $p->has('fines.data', 1)->where('summary.unpaid_total', '75.50'));
-        $this->get('/admin/fines?status=paid')->assertInertia(fn (Assert $p) => $p->has('fines.data', 0));
+        $this->get(self::PAGE)->assertSee('Juan Synthetic')->assertSee('75.50');
+        $this->get(self::PAGE.'?q=SYN-001&status=unpaid')->assertSee('Absent from assembly');
+        $this->get(self::PAGE.'?status=paid')->assertDontSee('Absent from assembly')->assertSee('No matching fines.');
+        $this->get('/cp/utilities/college-overview')->assertOk()->assertSee('Student fines')->assertSee('75.50');
     }
 
-    public function test_settling_a_fine_records_date_and_reopening_clears_it(): void
+    public function test_super_admin_settles_and_reopens_a_fine(): void
     {
         [, $student] = $this->student('SYN-001');
         $fine = $this->fine($student);
-        $this->actingAs($this->user('admin'))->get("/admin/fines/{$fine->id}/edit")->assertOk()->assertInertia(fn (Assert $p) => $p->where('fine.student_number', 'SYN-001')->where('fine.issued_on', '2026-10-20'));
-        $this->put("/admin/fines/{$fine->id}", $this->payload(['amount' => '50', 'issued_on' => '2026-10-20', 'status' => 'paid', 'reference' => 'OR-123']))->assertRedirect('/admin/fines');
+        $this->actingAs($this->user('super_admin'))->get(self::PAGE.'?edit='.$fine->id)->assertOk()->assertSee('Edit fine')->assertSee('SYN-001')->assertSee('Synthetic violation');
+        $this->put(self::PAGE.'/'.$fine->id, $this->payload(['amount' => '50', 'issued_on' => '2026-10-20', 'status' => 'paid', 'reference' => 'OR-123']))->assertRedirect(self::PAGE);
         $fine->refresh();
         $this->assertSame('paid', $fine->status);
         $this->assertSame('2026-10-27', $fine->settled_on->toDateString());
         $this->assertSame('OR-123', $fine->reference);
         $this->assertDatabaseHas('audit_logs', ['action' => 'fine.updated', 'subject_id' => $fine->id]);
-        $this->get('/admin/dashboard')->assertInertia(fn (Assert $p) => $p->where('fines.unpaid_total', '0.00')->where('fines.paid_total', '50.00'));
-        $this->put("/admin/fines/{$fine->id}", $this->payload(['amount' => '50', 'issued_on' => '2026-10-20', 'status' => 'unpaid', 'reference' => 'OR-123']))->assertRedirect();
+        $this->put(self::PAGE.'/'.$fine->id, $this->payload(['amount' => '50', 'issued_on' => '2026-10-20', 'status' => 'unpaid', 'reference' => 'OR-123']))->assertRedirect();
         $fine->refresh();
         $this->assertNull($fine->settled_on);
         $this->assertNull($fine->reference);
+        $this->put(self::PAGE.'/999999', $this->payload())->assertNotFound();
     }
 
     public function test_fine_validation_rejects_bad_input(): void
     {
         $this->student('SYN-001');
-        $this->actingAs($this->user('admin'));
-        $this->post('/admin/fines', $this->payload(['student_number' => 'UNKNOWN']))->assertSessionHasErrors('student_number');
-        $this->post('/admin/fines', $this->payload(['amount' => '0']))->assertSessionHasErrors('amount');
-        $this->post('/admin/fines', $this->payload(['amount' => '-5']))->assertSessionHasErrors('amount');
-        $this->post('/admin/fines', $this->payload(['amount' => '1.234']))->assertSessionHasErrors('amount');
-        $this->post('/admin/fines', $this->payload(['issued_on' => '2026-11-30']))->assertSessionHasErrors('issued_on');
-        $this->post('/admin/fines', $this->payload(['status' => 'deleted']))->assertSessionHasErrors('status');
-        $this->post('/admin/fines', $this->payload(['status' => 'paid', 'settled_on' => '2026-10-01']))->assertSessionHasErrors('settled_on');
-        $this->post('/admin/fines', $this->payload(['violation' => '']))->assertSessionHasErrors('violation');
+        $this->actingAs($this->user('admin'))->from(self::PAGE);
+        $this->post(self::PAGE, $this->payload(['student_number' => 'UNKNOWN']))->assertSessionHasErrors('student_number');
+        $this->post(self::PAGE, $this->payload(['amount' => '0']))->assertSessionHasErrors('amount');
+        $this->post(self::PAGE, $this->payload(['amount' => '-5']))->assertSessionHasErrors('amount');
+        $this->post(self::PAGE, $this->payload(['amount' => '1.234']))->assertSessionHasErrors('amount');
+        $this->post(self::PAGE, $this->payload(['issued_on' => '2026-11-30']))->assertSessionHasErrors('issued_on');
+        $this->post(self::PAGE, $this->payload(['status' => 'deleted']))->assertSessionHasErrors('status');
+        $this->post(self::PAGE, $this->payload(['status' => 'paid', 'settled_on' => '2026-10-01']))->assertSessionHasErrors('settled_on');
+        $this->post(self::PAGE, $this->payload(['violation' => '']))->assertSessionHasErrors('violation');
         $this->assertSame(0, Fine::count());
         $this->assertDatabaseMissing('audit_logs', ['action' => 'fine.created']);
     }
@@ -100,29 +110,28 @@ class FinesTest extends TestCase
     {
         [$owner, $mine] = $this->student('SYN-001');
         [, $theirs] = $this->student('SYN-002');
-        $this->fine($mine, ['violation' => 'My unpaid fine', 'amount' => '20.00']);
+        $this->fine($mine, ['violation' => 'My unpaid fine', 'amount' => '20.00', 'notes' => 'Private admin note']);
         $this->fine($mine, ['violation' => 'My paid fine', 'amount' => '30.00', 'status' => 'paid', 'settled_on' => '2026-10-22']);
         $this->fine($theirs, ['violation' => 'Another student fine', 'amount' => '999.00']);
         $this->actingAs($owner)->get('/student/fines')->assertOk()->assertInertia(fn (Assert $p) => $p->component('student/Portal')->has('fines.data', 2)->where('fines.data.0.violation', 'My unpaid fine')->where('fineSummary.unpaid_total', '20.00')->where('fineSummary.unpaid_count', 1)->missing('fines.data.0.notes'));
-        $this->get('/student/fines')->assertDontSee('Another student fine');
+        $this->get('/student/fines')->assertDontSee('Another student fine')->assertDontSee('Private admin note');
         $this->get('/student/dashboard')->assertInertia(fn (Assert $p) => $p->where('fineSummary.unpaid_total', '20.00')->where('fineSummary.unpaid_count', 1));
     }
 
-    public function test_fines_are_admin_only_and_cannot_be_deleted(): void
+    public function test_fines_management_is_administrator_only_and_cannot_be_deleted(): void
     {
         [$student, $record] = $this->student('SYN-001');
         $fine = $this->fine($record);
-        $this->get('/admin/fines')->assertRedirect('/login');
+        $this->get(self::PAGE)->assertRedirect('/login');
         $this->get('/student/fines')->assertRedirect('/login');
         $this->actingAs($student);
-        $this->get('/admin/fines')->assertForbidden();
-        $this->get("/admin/fines/{$fine->id}/edit")->assertForbidden();
-        $this->post('/admin/fines', $this->payload())->assertForbidden();
-        $this->put("/admin/fines/{$fine->id}", $this->payload(['status' => 'waived']))->assertForbidden();
+        $this->get(self::PAGE)->assertForbidden();
+        $this->post(self::PAGE, $this->payload())->assertForbidden();
+        $this->put(self::PAGE.'/'.$fine->id, $this->payload(['status' => 'waived']))->assertForbidden();
         $this->assertSame('unpaid', $fine->fresh()->status);
         $this->actingAs($this->user('admin'))->get('/student/fines')->assertForbidden();
-        $this->delete("/admin/fines/{$fine->id}")->assertStatus(405);
+        $this->delete(self::PAGE.'/'.$fine->id)->assertStatus(405);
         $this->assertNotNull($fine->fresh());
-        $this->actingAs($this->user('admin', false))->get('/admin/fines')->assertForbidden();
+        $this->actingAs($this->user('admin', false))->get(self::PAGE)->assertForbidden();
     }
 }

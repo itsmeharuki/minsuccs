@@ -1,4 +1,10 @@
 import { Head, Link } from "@inertiajs/react";
+import {
+    CalendarDays,
+    Megaphone,
+    Newspaper,
+    type LucideIcon,
+} from "lucide-react";
 import PublicLayout from "@/layouts/PublicLayout";
 import { CcsLogo } from "@/components/brand";
 import { Button } from "@/components/ui/button";
@@ -6,13 +12,15 @@ import { ContentCards, TextLink } from "@/components/shared";
 import CampusStats from "@/components/home/CampusStats";
 import DeanMessage from "@/components/home/DeanMessage";
 import { cn } from "@/lib/utils";
-import type { ContentList } from "@/types";
+import type { Content, ContentList } from "@/types";
 
 type Props = {
     announcements: ContentList;
     news: ContentList;
     events: ContentList;
     programs: ContentList;
+    about: Content | null;
+    sectionPages: Record<string, Content | null>;
 };
 const quick = [
     {
@@ -36,19 +44,37 @@ const srcSet = (ext: string) =>
 function SectionHeading({
     title,
     link,
+    icon: Icon,
 }: {
     title: string;
     link?: [string, string];
+    icon?: LucideIcon;
 }) {
     return (
         <div className="mb-6 flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
-            <h2 className="text-2xl font-semibold sm:text-3xl">{title}</h2>
+            <h2 className="flex items-center gap-3 text-2xl font-semibold sm:text-3xl">
+                {Icon && (
+                    <Icon
+                        aria-hidden="true"
+                        strokeWidth={1.5}
+                        className="size-5 shrink-0 text-ccs-green"
+                    />
+                )}
+                {title}
+            </h2>
             {link && <TextLink href={link[1]}>{link[0]}</TextLink>}
         </div>
     );
 }
 
-export default function Home({ announcements, news, events, programs }: Props) {
+export default function Home({
+    announcements,
+    news,
+    events,
+    programs,
+    about,
+    sectionPages,
+}: Props) {
     return (
         <PublicLayout>
             <Head title="College of Computer Studies" />
@@ -143,18 +169,19 @@ export default function Home({ announcements, news, events, programs }: Props) {
 
             <section className="container-page grid gap-6 py-16 md:grid-cols-[1fr_2fr] md:gap-12 sm:py-20">
                 <h2 className="text-2xl font-semibold sm:text-3xl">
-                    About CCS
+                    {about?.title || "About CCS"}
                 </h2>
                 <div className="max-w-2xl space-y-4 text-lg">
                     <p>
-                        The College of Computer Studies is part of Mindoro State
-                        University. This site provides college updates and
-                        access to the student portal.
+                        {about?.summary ||
+                            "The College of Computer Studies is part of Mindoro State University. This site provides college updates and access to the student portal."}
                     </p>
-                    <p className="text-base text-muted-foreground">
-                        College history, mission, and program details will be
-                        published after verification by CCS.
-                    </p>
+                    {!about && (
+                        <p className="text-base text-muted-foreground">
+                            College history, mission, and program details will
+                            be published after verification by CCS.
+                        </p>
+                    )}
                     <TextLink href="/about">Read about CCS</TextLink>
                 </div>
             </section>
@@ -169,16 +196,36 @@ export default function Home({ announcements, news, events, programs }: Props) {
                     />
                     <div className="grid gap-8 lg:grid-cols-[1.6fr_1fr]">
                         <div className="rounded-xl border bg-white p-5 sm:p-6">
-                            <h3 className="mb-4 text-lg font-semibold">
+                            <h3 className="mb-4 flex items-center gap-2.5 text-lg font-semibold">
+                                <Megaphone
+                                    aria-hidden="true"
+                                    strokeWidth={1.5}
+                                    className="size-4 text-ccs-green"
+                                />
                                 Latest announcements
                             </h3>
-                            <ContentCards records={announcements} compact />
+                            <ContentCards
+                                records={announcements}
+                                compact
+                                emptyTitle="No announcements yet"
+                                emptyText=""
+                            />
                         </div>
                         <div className="rounded-xl border bg-white p-5 sm:p-6">
-                            <h3 className="mb-4 text-lg font-semibold">
+                            <h3 className="mb-4 flex items-center gap-2.5 text-lg font-semibold">
+                                <CalendarDays
+                                    aria-hidden="true"
+                                    strokeWidth={1.5}
+                                    className="size-4 text-ccs-green"
+                                />
                                 Upcoming events
                             </h3>
-                            <ContentCards records={events} compact />
+                            <ContentCards
+                                records={events}
+                                compact
+                                emptyTitle="No upcoming events"
+                                emptyText=""
+                            />
                             <TextLink href="/events" className="mt-4">
                                 View all events
                             </TextLink>
@@ -189,9 +236,14 @@ export default function Home({ announcements, news, events, programs }: Props) {
 
             <section className="container-page py-16 sm:py-20">
                 <SectionHeading
-                    title="Academic programs"
+                    title={sectionPages.programs?.title || "Academic programs"}
                     link={["View programs", "/programs"]}
                 />
+                {sectionPages.programs && (
+                    <p className="mb-6 max-w-2xl text-muted-foreground">
+                        {sectionPages.programs.summary}
+                    </p>
+                )}
                 {programs.items.length ? (
                     <ContentCards records={programs} />
                 ) : (
@@ -207,8 +259,21 @@ export default function Home({ announcements, news, events, programs }: Props) {
             </section>
 
             <section className="container-page pb-16 sm:pb-20">
-                <SectionHeading title="News" link={["All news", "/news"]} />
-                <ContentCards records={news} />
+                <SectionHeading
+                    title={sectionPages.news?.title || "News & updates"}
+                    link={["All news", "/news"]}
+                    icon={Newspaper}
+                />
+                {sectionPages.news && (
+                    <p className="mb-6 max-w-2xl text-muted-foreground">
+                        {sectionPages.news.summary}
+                    </p>
+                )}
+                <ContentCards
+                    records={news}
+                    emptyTitle="No news yet"
+                    emptyText=""
+                />
             </section>
 
             <CampusStats />

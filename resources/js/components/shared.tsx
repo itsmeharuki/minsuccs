@@ -171,9 +171,11 @@ export function Empty({
             )}
         >
             <h3 className="font-display text-base font-semibold">{title}</h3>
-            <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">
-                {text}
-            </p>
+            {text && (
+                <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">
+                    {text}
+                </p>
+            )}
         </div>
     );
 }
@@ -194,16 +196,26 @@ export function ContentCards({
     records,
     prefix = "",
     compact = false,
+    emptyTitle,
+    emptyText,
 }: {
     records: ContentList;
     prefix?: string;
     compact?: boolean;
+    emptyTitle?: string;
+    emptyText?: string;
 }) {
     if (!records.items.length)
         return (
             <Empty
-                title={compact ? "No updates posted" : "Nothing published yet"}
-                text="Approved college updates will appear here once published."
+                title={
+                    emptyTitle ??
+                    (compact ? "No updates posted" : "Nothing published yet")
+                }
+                text={
+                    emptyText ??
+                    "Approved college updates will appear here once published."
+                }
             />
         );
     if (compact)

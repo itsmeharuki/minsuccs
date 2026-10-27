@@ -36,7 +36,7 @@ export default function Information({
     const item = info[slug];
     return (
         <PublicLayout>
-            <Head title={item.title} />
+            <Head title={record?.title || item.title} />
             {record ? (
                 <section className="container-page py-10 sm:py-14">
                     <Article record={record} />

@@ -11,7 +11,7 @@ final class SaveFine
 {
     public function execute(User $actor, array $data, ?Fine $fine = null): Fine
     {
-        abort_unless($actor->role === 'admin' && $actor->active, 403);
+        abort_unless($actor->isAdministrator(), 403);
 
         return DB::transaction(function () use ($actor, $data, $fine) {
             $creating = ! $fine;

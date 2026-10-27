@@ -51,6 +51,8 @@ return [
     */
 
     'channels' => [
+        // Isolated mailbox used by browser tests; registration rejects log delivery outside testing.
+        'browser_mail' => ['driver' => 'single', 'path' => storage_path('framework/testing/browser-mail.log'), 'level' => 'debug'],
 
         'stack' => [
             'driver' => 'stack',

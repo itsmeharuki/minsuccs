@@ -1,0 +1,10 @@
+{
+  "title": "Public pages",
+  "sites": [
+    "default"
+  ],
+  "revisions": false,
+  "default_status": "draft",
+  "sort_by": "released_at",
+  "sort_dir": "desc"
+}

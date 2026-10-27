@@ -174,8 +174,18 @@ export default function Login() {
                             </Button>
                         </form>
                         <p className="mt-8 border-t pt-6 text-sm text-muted-foreground">
-                            Need an account or help signing in? Contact your
-                            authorized college administrator.
+                            New student?{" "}
+                            <Link
+                                href="/register"
+                                className="font-medium text-ccs-green-deep underline"
+                            >
+                                Sign up
+                            </Link>
+                            .
+                            <span className="mt-2 block">
+                                For other account concerns, contact your college
+                                administrator.
+                            </span>
                         </p>
                     </div>
                     <p className="text-center text-xs text-muted-foreground lg:text-left">

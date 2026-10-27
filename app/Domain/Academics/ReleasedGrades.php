@@ -9,7 +9,7 @@ final class ReleasedGrades
 {
     public function forStudent(User $user): array
     {
-        abort_unless($user->role === 'student' && $user->active, 403);
+        abort_unless($user->role === 'student' && $user->canSignIn(), 403);
 
         return DB::table('grades')->join('enrollments', 'enrollments.id', '=', 'grades.enrollment_id')->join('students', 'students.id', '=', 'enrollments.student_id')
             ->join('subject_offerings', 'subject_offerings.id', '=', 'enrollments.subject_offering_id')->join('subjects', 'subjects.id', '=', 'subject_offerings.subject_id')->join('academic_terms', 'academic_terms.id', '=', 'subject_offerings.academic_term_id')

@@ -82,7 +82,48 @@ Presentation only; Statamic readiness unchanged.
 
 Update (2026-10-19): the owner supplied the dean's portrait and name, John Edgar S. Anthony. The photo's background was removed locally with an on-device model and no frame is drawn; the cutout sits directly on the page above the yellow nameplate. The original and the cutout are kept in `resources/images/` (not publicly served); `npm run images` writes `optimized/dean-{480,800}.webp` with transparency. The message is temporary lorem ipsum at the owner's request and must be replaced before launch.
 
-## ADR 015 — Student profile photo upload with client-side optimization (2026-10-20)
+## ADR 015 - Admin migration to Statamic 6 (2026-10-26)
+
+Owner explicitly approved Statamic installation and migration of existing admin functionality. This supersedes the deferred-install restriction. Native Statamic 6.38 owns `/cp`; `/admin/*` GET links redirect there. Old React admin screens/write endpoints are removed. Public/student Laravel/Inertia 2 routes, frontend props, branding and supplied assets remain unchanged. Statamic frontend catch-all routing is disabled.
+
+Editorial collections own pages, programs, faculty, announcements, news, events and gallery. Native blueprints preserve plain text, release/expiry, audience and archive rules. Public controllers retain application interfaces/DTOs via StatamicContentReader. Date filters compare Carbon instants, including same-day schedule boundaries. MySQL remains authoritative for users and all academic/audit records. Existing overview, read-only student directory, audits and password settings are CP utilities. Grade entry/import and roster editing are not added.
+
+Existing login sends active admins to `/cp`; students retain their dashboard. Eloquent CMS wrappers derive super access only from active admin role, ignoring stored super flags or supplementary CMS roles. Impersonation is disabled. Exactly admin/student roles remain; no accounts or passwords are seeded. Shared password rules remain enforced.
+
+The importer preflights conflicts, preserves canonical UUID/slugs and visibility metadata, and uses source checksums for safe retries that retain later CMS edits. Non-canonical legacy slugs require an approved redirect before import. Legacy tables remain read-only migration/rollback input, never a second publishing source. Local source had zero editorial records at activation. Academic rows are never imported.
+
+Filesystem content writes record a database intent before saving and completion afterward. They are not a single cross-storage transaction; an unmatched intent requires reconciliation. Metadata excludes entry body/private academic data. A validated encrypted pre-change database/source backup is retained privately.
+
+Local Pro evaluation is enabled in ignored .env. No license purchase or deployment is included; production license/domain/hosting and institutional UAT remain outstanding. See STATAMIC_MIGRATION.md for operations and rollback.
+
+
+## ADR 016 - Student registration, email OTP and administrator levels (2026-10-26)
+
+Owner explicitly approved public student registration and the new super-admin level. This supersedes the previous exactly-two-role/no-public-registration requirements. Application roles are student, admin and super_admin. Existing full-access admins migrate to super_admin without changing credentials. Admin has content CRUD/publication plus student directory/approvals and own password settings. Super admin retains full native CP access, audit log and administrator creation. Stored Statamic super flags/groups never override the application role.
+
+Registration collects student ID, first/last/optional middle name, email, year and section, plus a confirmed strong password. Unverified drafts use encrypted payloads in a dedicated relational table; they do not create users/students or enter the admin queue. Codes are random six-digit values stored only as hashes, expire after ten minutes, allow five wrong attempts, and cannot be reused to create another account. Resends rotate the code, enforce a 60-second cooldown and five sends per email/hour. Separate IP limits protect start/verify/resend, and a honeypot rejects simple bot submissions. Old unverified drafts can be pruned after 24 hours.
+
+Successful OTP creates an email-verified but inactive pending student and clears the draft payload/code. It does not authenticate the student. Only an active admin/super admin can approve/reject an email-verified pending student in native CP Utilities. Decisions lock the row, require a rejection reason, refuse repeat reviews and write an audit in the same transaction. Student login/portal/grade reads require approved status and active account. Legacy trusted accounts remain approved; trusted operator provisioning remains available through the CLI.
+
+Student data, verification records, approval metadata and audit history remain MySQL-owned and never become CMS collections. OTPs are never returned by application HTTP responses. Production/local normal registration rejects log/array/fallback mail drivers instead of claiming a code was delivered. SMTP/provider setup is required for real delivery; automated checks use fake mail and a private test-only mailbox. No provider credentials were supplied at implementation, so live inbox acceptance remains outstanding.
+
+Native CP uses the shared login, including an auth-expiry redirect alias. Full role/registration operations are documented in REGISTRATION.md and README.md. No grading representation, ownership, public assets or frontend theme is changed.
+
+## ADR 017 - Compact registration and editable public introductions (2026-10-27)
+
+Owner requested smaller registration fields, balanced rows, input icons/placeholders and consistent Sign up terminology. Inputs match the sign-in height (44px). Names use three columns on larger screens; student ID/email, year/section and passwords use balanced pairs, with wider fields stacking on narrow screens. Registration allows only First year through Fourth year, enforced by the server as well as the dropdown. The OTP form remains a separate step shown after successful registration submission. Email verification, approval and role/privacy checks are unchanged.
+
+Homepage announcements/events/news use small monoline category icons and short empty states. About title/summary now come from the published Pages entry with slug about. Published Pages entries with slugs programs/faculty/news configure their public listing title/summary/body; programs/news also configure their homepage section title/summary. Matching collections still own individual entries. Public controllers continue using application reader contracts and DTOs; no raw CMS objects reach React. Draft/release/expiry/archive/audience filtering remains authoritative. No new collection, table or role is introduced.
+
+## ADR 018 - Shared-hosting deployment baseline (2026-10-27)
+
+The owner requested a production deployment audit and blueprint for standard shared hosting. The dependency lock currently requires PHP 8.4.1+ even though the root constraint and initial specification allow 8.3; deployment must satisfy the lock on web, CLI and cron. No dependency downgrade, hosting purchase, license purchase or live deployment is authorized by this documentation task.
+
+MySQL/MariaDB PDO options now explicitly disable persistent connections and bound connection establishment with DB_CONNECT_TIMEOUT (default five seconds). The existing strict utf8mb4 configuration and SSL compatibility branch remain. No query timeout, connection pool or provider quota bypass is implied.
+
+The documented baseline uses a public-only document root, private environment/content/storage, file cache, encrypted database sessions, synchronous jobs, disabled production Stache watcher and sequential warming during maintenance. Existing production content and mutable CMS schemas must survive code uploads. Statamic response caching remains disabled; identity/approval/academic records stay relational with current role and grade-privacy enforcement. Templates require target-specific values and server verification. See SHARED_HOSTING_DEPLOYMENT.md for split-public_html fallback, permissions, bounded optional queue cron, acceptance and rollback.
+
+## ADR 019 — Student profile photo upload with client-side optimization (2026-10-20)
 
 Owner requested profile picture upload on `/student/profile` optimized to eliminate upload delays.
 
@@ -92,15 +133,13 @@ Owner requested profile picture upload on `/student/profile` optimized to elimin
 - Integration: `HandleInertiaRequests` shares `avatar` in `auth.user.avatar`. `PortalLayout` header reflects the uploaded avatar in the navbar profile circle.
 - Statamic readiness: Academic records and identity remain strictly in Laravel Eloquent/MySQL; Statamic readiness is fully preserved.
 
+## ADR 020 — Student fines, manual entry (2026-10-27)
 
-## ADR 016 — Student fines, manual entry (2026-10-27)
+Owner requested fines management for administrators, with spreadsheet import to follow later; for now entry is manual. Fines are student records, so they live in a relational `fines` table in MySQL (never a CMS collection), like grades.
 
-Owner requested fines management in the admin console, with spreadsheet import to follow later; for now entry is manual. Fines are student records, so they live in a relational `fines` table (never CMS content), like grades.
+- Schema: `fines` (student, violation, amount `decimal(10,2)`, issued date, status `unpaid|paid|waived`, settlement date, receipt/approval reference, admin-only notes, `source manual|import`, updated_by). `source` lets a later import be told apart from manual entry; only `manual` is written today.
+- Administrators (admin and super_admin, per ADR 016) manage fines in a native CP utility, "Student fines" (`/cp/utilities/student-fines`): totals (unpaid amount, students with unpaid fines, collected), search by name, student number or violation, status filter, record and edit forms. The College overview utility shows the same totals. Students are matched by institution-issued student number. Fines are never deleted; waiving cancels one. Every create/update writes a `fine.created`/`fine.updated` audit entry with amount and status change in the same transaction. Settlement date defaults to today and is cleared when a fine is reopened.
+- Students (`/student/fines` and a dashboard card) see only their own fines. Identity comes solely from the authenticated user (`StudentFines`); admin notes are never sent to students.
+- No upload control is shown until the import is built (no fake controls, ADR 002). The planned import should preview rows, report unknown student numbers and duplicates, and commit in one audited transaction.
 
-- Schema: `fines` (student, violation, amount `decimal(10,2)`, issued date, status `unpaid|paid|waived`, settlement date, receipt/approval reference, admin-only notes, `source manual|import`, updated_by). `source` exists so a later import can be told apart from manual entry; only `manual` is written today.
-- Admin (`/admin/fines`): totals (unpaid amount, students with unpaid fines, collected), search by name, student number or violation, status filter, record and edit forms. Students are matched by institution-issued student number. Fines are never deleted; waiving cancels one. Every create/update writes a `fine.created`/`fine.updated` audit entry with amount and status change. Settlement date defaults to today and is cleared when a fine is reopened.
-- Students (`/student/fines` and a dashboard card) see only their own fines. Identity comes solely from the authenticated user (`StudentFines`); notes are not exposed to students.
-- The admin dashboard shows the same fine totals.
-- No upload control is shown until the import is built (ADR 002: no fake controls). The planned import should preview rows, report unknown student numbers and duplicates, and commit in one audited transaction.
-
-Statamic readiness unchanged.
+No CMS ownership change; fines never enter Statamic content.

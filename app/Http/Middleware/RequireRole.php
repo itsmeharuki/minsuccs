@@ -11,7 +11,7 @@ class RequireRole
 {
     public function handle(Request $request, Closure $next, string $role): Response
     {
-        abort_unless($request->user()?->active && $request->user()?->role === $role, 403);
+        abort_unless($request->user()?->canSignIn() && ($role === 'admin' ? $request->user()->isAdministrator() : $request->user()->role === $role), 403);
         Inertia::encryptHistory();
         $response = $next($request);
         $response->headers->set('Cache-Control', 'private, no-store');
