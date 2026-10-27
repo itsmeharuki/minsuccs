@@ -121,6 +121,7 @@ test("student portal protects grades and supports sign out", async ({
     });
     for (const path of [
         "grades",
+        "fines",
         "announcements",
         "events",
         "profile",
@@ -142,6 +143,44 @@ test("student portal protects grades and supports sign out", async ({
     await expect(page).toHaveURL("/");
     await page.goto("/student/grades");
     await expect(page).toHaveURL("/login");
+});
+test("admin records a fine and only that student sees it", async ({
+    page,
+}, info) => {
+    await login(page, "admin");
+    await page.goto("/admin/fines");
+    await expect(page.locator("h1")).toHaveText("Fines");
+    await fits(page);
+    await page.getByRole("link", { name: "Record fine" }).click();
+    await expect(page).toHaveURL("/admin/fines/create");
+    await fits(page);
+    const violation = `Synthetic browser fine ${info.project.name}`;
+    await page.getByLabel("Student number").fill("SYNTHETIC-BROWSER-ONLY");
+    await page.getByLabel("Violation").fill(violation);
+    await page.getByLabel("Amount (₱)").fill("25.50");
+    await page.getByRole("button", { name: "Save fine" }).click();
+    await expect(page).toHaveURL("/admin/fines");
+    await expect(page.getByText("Fine recorded.")).toBeVisible();
+    await expect(
+        page.getByText(violation, { exact: true }).filter({ visible: true }),
+    ).toBeVisible();
+    await fits(page);
+    await page.screenshot({
+        path: `docs/screenshots/admin-fines-${info.project.name}.png`,
+        fullPage: true,
+    });
+    await page.context().clearCookies();
+    await login(page, "student");
+    await expect(page.getByRole("heading", { name: "My fines" })).toBeVisible();
+    await page.goto("/student/fines");
+    await expect(
+        page.getByText(violation, { exact: true }).filter({ visible: true }),
+    ).toBeVisible();
+    await fits(page);
+    await page.screenshot({
+        path: `docs/screenshots/student-fines-${info.project.name}.png`,
+        fullPage: true,
+    });
 });
 test("admin can save draft and explicitly publish targeted content", async ({
     page,

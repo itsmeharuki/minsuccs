@@ -50,3 +50,21 @@ export type Editorial = {
     venue: string | null;
     updated_at: string;
 };
+export type FineStatus = "unpaid" | "paid" | "waived";
+export type FineRow = {
+    id: number;
+    violation: string;
+    amount: string;
+    issued_on: string;
+    status: FineStatus;
+    settled_on: string | null;
+    reference?: string | null;
+    student_number?: string;
+    name?: string;
+};
+export type FineSummary = {
+    unpaid_total: string;
+    unpaid_students: number;
+    paid_total: string;
+};
+export type StudentFineSummary = { unpaid_total: string; unpaid_count: number };

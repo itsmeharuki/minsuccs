@@ -26,8 +26,16 @@ export const labels: Record<string, string> = {
     profile: "My profile",
     settings: "Account settings",
     grades: "My grades",
+    fines: "Fines",
 };
 const zone = "Asia/Manila";
+const pesoFormat = new Intl.NumberFormat("en-PH", {
+    style: "currency",
+    currency: "PHP",
+});
+export function peso(value: string | number) {
+    return pesoFormat.format(Number(value));
+}
 export function date(value: string | null) {
     return value
         ? new Intl.DateTimeFormat("en-PH", {
@@ -132,6 +140,9 @@ const statusStyles: Record<string, string> = {
     archived: "border-border bg-white text-muted-foreground",
     active: "border-ccs-green/30 bg-ccs-green-soft text-ccs-green-deep",
     inactive: "border-border bg-muted text-muted-foreground",
+    unpaid: "border-ccs-orange/40 bg-[#fdf0e1] text-[#8a3d06]",
+    paid: "border-ccs-green/30 bg-ccs-green-soft text-ccs-green-deep",
+    waived: "border-border bg-white text-muted-foreground",
 };
 export function StatusBadge({ status }: { status: string }) {
     return (

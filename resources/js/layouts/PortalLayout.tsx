@@ -13,6 +13,7 @@ import {
     Megaphone,
     Menu,
     Newspaper,
+    ReceiptText,
     Settings,
     ShieldCheck,
     UserRound,
@@ -35,6 +36,7 @@ type Item = { key: string; icon: LucideIcon };
 const studentNav: Item[] = [
     { key: "dashboard", icon: LayoutDashboard },
     { key: "grades", icon: GraduationCap },
+    { key: "fines", icon: ReceiptText },
     { key: "announcements", icon: Megaphone },
     { key: "events", icon: CalendarDays },
     { key: "profile", icon: UserRound },
@@ -43,6 +45,7 @@ const studentNav: Item[] = [
 const adminNav: Item[] = [
     { key: "dashboard", icon: LayoutDashboard },
     { key: "students", icon: Users },
+    { key: "fines", icon: ReceiptText },
     { key: "announcements", icon: Megaphone },
     { key: "news", icon: Newspaper },
     { key: "events", icon: CalendarDays },

@@ -12,7 +12,7 @@ class ConsoleController
 {
     public function dashboard()
     {
-        return Inertia::render('admin/Console', ['section' => 'dashboard', 'stats' => ['students' => Student::count(), 'published' => EditorialRecord::visibleTo('public')->count(), 'drafts' => EditorialRecord::where('status', 'draft')->count()], 'recent' => EditorialRecord::orderByDesc('updated_at')->limit(6)->get(['id', 'kind', 'title', 'status', 'updated_at'])]);
+        return Inertia::render('admin/Console', ['section' => 'dashboard', 'stats' => ['students' => Student::count(), 'published' => EditorialRecord::visibleTo('public')->count(), 'drafts' => EditorialRecord::where('status', 'draft')->count()], 'fines' => FineController::summary(), 'recent' => EditorialRecord::orderByDesc('updated_at')->limit(6)->get(['id', 'kind', 'title', 'status', 'updated_at'])]);
     }
 
     public function students(Request $request)

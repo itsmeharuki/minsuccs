@@ -92,3 +92,15 @@ Owner requested profile picture upload on `/student/profile` optimized to elimin
 - Integration: `HandleInertiaRequests` shares `avatar` in `auth.user.avatar`. `PortalLayout` header reflects the uploaded avatar in the navbar profile circle.
 - Statamic readiness: Academic records and identity remain strictly in Laravel Eloquent/MySQL; Statamic readiness is fully preserved.
 
+
+## ADR 016 — Student fines, manual entry (2026-10-27)
+
+Owner requested fines management in the admin console, with spreadsheet import to follow later; for now entry is manual. Fines are student records, so they live in a relational `fines` table (never CMS content), like grades.
+
+- Schema: `fines` (student, violation, amount `decimal(10,2)`, issued date, status `unpaid|paid|waived`, settlement date, receipt/approval reference, admin-only notes, `source manual|import`, updated_by). `source` exists so a later import can be told apart from manual entry; only `manual` is written today.
+- Admin (`/admin/fines`): totals (unpaid amount, students with unpaid fines, collected), search by name, student number or violation, status filter, record and edit forms. Students are matched by institution-issued student number. Fines are never deleted; waiving cancels one. Every create/update writes a `fine.created`/`fine.updated` audit entry with amount and status change. Settlement date defaults to today and is cleared when a fine is reopened.
+- Students (`/student/fines` and a dashboard card) see only their own fines. Identity comes solely from the authenticated user (`StudentFines`); notes are not exposed to students.
+- The admin dashboard shows the same fine totals.
+- No upload control is shown until the import is built (ADR 002: no fake controls). The planned import should preview rows, report unknown student numbers and duplicates, and commit in one audited transaction.
+
+Statamic readiness unchanged.

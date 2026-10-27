@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\ConsoleController;
 use App\Http\Controllers\Admin\ContentController;
+use App\Http\Controllers\Admin\FineController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Public\SiteController;
 use App\Http\Controllers\Student\PortalController;
@@ -23,6 +24,7 @@ Route::put('/account/password', [AuthController::class, 'password'])->middleware
 Route::middleware(['auth', 'role:student'])->prefix('student')->group(function () {
     Route::get('/dashboard', [PortalController::class, 'dashboard']);
     Route::get('/grades', [PortalController::class, 'grades']);
+    Route::get('/fines', [PortalController::class, 'fines']);
     Route::get('/profile', [PortalController::class, 'profile']);
     Route::post('/profile/avatar', [PortalController::class, 'updateAvatar']);
     Route::delete('/profile/avatar', [PortalController::class, 'destroyAvatar']);
@@ -35,6 +37,11 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
     Route::get('/students', [ConsoleController::class, 'students']);
     Route::get('/audit-logs', [ConsoleController::class, 'audits']);
     Route::get('/settings', [ConsoleController::class, 'settings']);
+    Route::get('/fines', [FineController::class, 'index']);
+    Route::get('/fines/create', [FineController::class, 'create']);
+    Route::post('/fines', [FineController::class, 'store']);
+    Route::get('/fines/{fine}/edit', [FineController::class, 'edit']);
+    Route::put('/fines/{fine}', [FineController::class, 'update']);
     $editorial = 'pages|programs|faculty|announcements|news|events|gallery';
     Route::get('/{kind}', [ContentController::class, 'index'])->where('kind', $editorial);
     Route::get('/{kind}/create', [ContentController::class, 'create'])->where('kind', $editorial);

@@ -7,6 +7,7 @@ use App\Domain\Academics\Student;
 use App\Domain\Content\Contracts\AnnouncementReader;
 use App\Domain\Content\Contracts\EventReader;
 use App\Domain\Content\Contracts\PageReader;
+use App\Domain\Fines\StudentFines;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
@@ -15,9 +16,14 @@ class PortalController
 {
     public function __construct(private AnnouncementReader $announcements, private EventReader $events) {}
 
-    public function dashboard(Request $request)
+    public function dashboard(Request $request, StudentFines $fines)
     {
-        return Inertia::render('student/Portal', ['section' => 'dashboard', 'announcements' => $this->announcements->announcements('students'), 'events' => $this->events->events('students')]);
+        return Inertia::render('student/Portal', ['section' => 'dashboard', 'announcements' => $this->announcements->announcements('students'), 'events' => $this->events->events('students'), 'fineSummary' => $fines->summary($request->user())]);
+    }
+
+    public function fines(Request $request, StudentFines $fines)
+    {
+        return Inertia::render('student/Portal', ['section' => 'fines', 'fines' => $fines->forStudent($request->user()), 'fineSummary' => $fines->summary($request->user())]);
     }
 
     public function grades(Request $request, ReleasedGrades $grades)

@@ -11,7 +11,9 @@ import {
     PasswordForm,
     SearchBox,
     StatusBadge,
+    TextLink,
 } from "@/components/shared";
+import { FineTotals } from "@/components/fines";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
@@ -22,7 +24,7 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table";
-import type { Editorial, Pagination } from "@/types";
+import type { Editorial, FineSummary, Pagination } from "@/types";
 type Student = {
     id: number;
     name: string;
@@ -43,6 +45,7 @@ type Audit = {
 type Props = {
     section: string;
     stats?: { students: number; published: number; drafts: number };
+    fines?: FineSummary;
     recent?: Editorial[];
     students?: Pagination<Student>;
     audits?: Pagination<Audit>;
@@ -57,6 +60,7 @@ const intro: Record<string, string> = {
 export default function Console({
     section,
     stats,
+    fines,
     recent,
     students,
     audits,
@@ -106,6 +110,22 @@ export default function Console({
                             </div>
                         ))}
                     </dl>
+                    {fines && (
+                        <section aria-labelledby="fines-heading">
+                            <div className="mb-3 flex items-end justify-between gap-4">
+                                <h2
+                                    id="fines-heading"
+                                    className="text-lg font-semibold"
+                                >
+                                    Fines
+                                </h2>
+                                <TextLink href="/admin/fines">
+                                    Manage fines
+                                </TextLink>
+                            </div>
+                            <FineTotals summary={fines} />
+                        </section>
+                    )}
                     <Panel
                         title="Recently updated content"
                         flush={!!recent?.length}
