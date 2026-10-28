@@ -61,3 +61,58 @@ This verifies implemented behavior, not every vendor feature or a production dep
 The updated SQLite suite passes 55 tests / 940 assertions, including CMS-controlled homepage About text, Programs/Faculty/News introductions, hidden/scheduled intro-page isolation and first-to-fourth-year validation. TypeScript/Vite build, Pint, Prettier and diff checks pass. The earlier isolated MySQL result above remains the last MySQL run.
 
 Registration uses mixed 3/2-column rows, icons/placeholders, sign-in input height and consistent Sign up wording. All six targeted CMS/signup browser cases passed at 1440px, 390px and 320px after the final layout change; the 41 public/student browser checks passed in the broader run. Browser checks compare control heights, assert row alignment and all four year labels, and complete the OTP/admin-approval flow. The CMS browser harness handles the native local Pro trial notice when it appears between page loads; production licensing requirements are unchanged.
+
+## Laravel super administration and Statamic Core (ADR 021, 2026-10-28)
+
+- SQLite: **71 tests / 1,152 assertions passed**.
+- Isolated MySQL: **71 tests / 1,152 assertions passed**; the random test database was removed by its guarded runner. The single-admin generated unique column also migrated successfully in the local application database, without creating or deleting accounts.
+- Browser: the complete run recorded 52 passes, one expected desktop navigation skip, and one desktop fine test that exceeded the previous five-second CMS-login expectation while navigation was still loading. The harness now allows 20 seconds for that transition. A follow-up of all six role-separation/fine cases passed at 1440, 390 and 320px with one worker; combined coverage is 53 distinct passing cases and one expected skip. Native CMS/editorial CRUD and OTP/approval passed in the full run. The final super-admin mobile navigation was checked in the follow-up. No auth restriction was relaxed to resolve the test timing.
+- Pro is explicitly disabled in PHP/browser verification. The previous Pro trial-dialog handler is removed; tests exercise Core directly. Statamic's original licensing/count middleware remains intact.
+- Build/type check, Pint, Prettier and whitespace checks passed. Server config/route/view cache compilation is checked using isolated temporary paths, which are cleared afterward.
+
+New regression coverage verifies separate login destinations, CMS count/find/query/current-user isolation, super-admin denial from CP reads/writes, CMS admin denial from Laravel staff tools, blocked native account creation, one-CMS-admin enforcement in service and database, audited Laravel provisioning, and idempotent/no-default staff seeds. Existing student grade/fine ownership and publication/approval regressions remain passing.
+
+The task does not seed real application accounts because no staff identities/passwords were supplied. Browser accounts are synthetic and isolated. Real SMTP delivery, institutional approval and production hosting acceptance remain outstanding. Current operations are documented in ADMINISTRATION.md; older two-level CMS references in this report are historical.
+
+## Local module schema repair (ADR 022, 2026-10-28)
+
+The reported super-admin dashboard 500 was reproduced from the missing local `minsuccs.fines` table. The application database still had the avatar and fines migrations pending even though fresh isolated test schemas were complete. Normal `migrate` applied both pending migrations; no refresh/fresh/reset or account/password change was performed. Every application migration is now recorded as applied. The avatar migration safely skipped its already-existing column.
+
+Added `ccs:check` for read-only detection of pending migrations, missing module tables and essential columns. Staff seeding, trusted CLI account creation and staff provisioning fail before account writes when setup is incomplete. Added regressions for missing fines, pending migration records, CLI/seeder protection and preservation of an existing password. Lifecycle coverage also found and fixed the registration migration's SQLite rollback index ordering; no application rollback was run.
+
+Final evidence:
+
+- **76 tests / 1,169 assertions passed on SQLite**.
+- **76 tests / 1,169 assertions passed on isolated MySQL**, including migration up/down lifecycle; its temporary database was removed.
+- **53 browser tests passed / one expected desktop mobile-menu skip**, in a complete single-worker run across 1440px, 390px and 320px. Includes CMS create/publish/unpublish, student registration OTP/approval using the private test mailbox, fine entry/student ownership, super-admin screens and role isolation.
+- **59 actual HTTP checks passed on 127.0.0.1:8000 against the application MySQL database**, using the existing seeded admin and super admin through the real login form. Covered public pages, all seven super-admin screens, approval/fine filters, five CMS utilities, all seven collection lists/create forms, native CMS configuration pages and expected forbidden/guest redirects. No content, fines, student records or staff were created by these live read checks; login only created normal sessions. No browser JavaScript errors or HTTP 5xx responses were observed.
+- Runtime schema preflight passes; one admin and one super_admin remain, and the fines table exists. Credentials are unchanged.
+- Production TypeScript/Vite build, Pint and whitespace checks pass. Browser screenshots were restored to their pre-run state to preserve the existing review artifacts.
+- The missing public storage link was created for avatar/media URLs and verified with a temporary PHP public-disk write → actual HTTP read → cleanup check. Only storage/app/public is linked; private storage remains private.
+
+The current application mail driver is `log`, so real OTP email delivery still requires approved SMTP settings. That fail-closed behavior is intentional; testing mailbox delivery is not inbox acceptance. Grade entry/import, roster editing and other previously deferred features are not claimed as implemented. Deployment/institutional acceptance remains separate.
+
+## Dedicated fines staff (ADR 023, 2026-10-28)
+
+The source audit found existing fines records and administration tools, but no dedicated fines role. Added a Laravel-only `fines` role and `/fines` workspace using the same services and database records as the CMS admin and Laravel super admin. Staff can record student fines, update amounts and reasons, and mark records unpaid, paid or waived. Students see only their own records; staff notes remain private. Changes retain actor audit entries. Fines staff cannot enter the CMS, super-admin tools, student grades, approvals or account provisioning.
+
+- **85 tests / 1,290 assertions passed on SQLite and isolated MySQL** after the final validation change. Coverage includes role boundaries, shared-record visibility, student ownership, payment transitions, audit entries, password changes, provisioning, idempotent seeding, and malformed/HTML-only input rejection without writes.
+- **Nine targeted browser cases passed** across 1440px, 390px and 320px: six existing role/fines cases passed in the initial run; all three new fines-staff cases passed after correcting the test's status-combobox locator. The initial three failures were locator failures. These checks exercise fine creation, paid status, shared visibility, restricted navigation and account settings. New `fines-staff-*.png` screenshots document the responsive workspace; existing screenshots were restored from their pre-run copies.
+- Production TypeScript/Vite build, Pint, Prettier and whitespace checks passed.
+- The additive role migration was applied to local application MySQL, and `ccs:check` passes. A local fines account was created through the configured staff seeder without changing existing admin/super-admin credentials. Passwords are not stored in repository documentation.
+- Real application login redirects fines staff to `/fines`. HTTP checks returned 200 for fines/account settings and 403 for CMS, super-admin dashboard, approvals and student grades. The native CMS user count remains one. These live checks created no student debt records; browser/backend writes used isolated fixtures.
+
+The earlier full browser suite remains the latest broad editorial/OTP run; this follow-up covers the changed fines and role paths. Actual SMTP delivery and production hosting remain outside this local verification.
+
+## Docker SQLite portability (ADR 024, 2026-10-28)
+
+- Actual image build and Compose startup passed using the existing Docker Engine inside Kali WSL 2. The image runs PHP 8.4.27/Apache, installs Composer-locked Laravel/Statamic packages, publishes native CP assets, and builds the frontend with Node 22 and `npm ci`. Composer platform requirements pass.
+- All ten existing migrations applied to a fresh Docker SQLite volume. `ccs:check`, the HTTP health check and `docker/verify.php` pass: exactly three initial staff accounts, one CMS identity, no student/fine/grade/registration samples, SQLite foreign keys and WAL enabled.
+- **85 backend tests / 1,290 assertions pass inside Docker** using `docker/test.sh`, which explicitly selects in-memory SQLite, test infrastructure drivers, reduced test hashing cost and empty bootstrap credentials. The initial Linux run exposed Inertia's default `js/Pages` casing; configuration now points its testing resolver at the actual `js/pages` directory. The first run also exposed inherited staff seed variables; the wrapper removes them. No application tables were refreshed by these tests.
+- **31 actual HTTP/browser checks pass** against Docker port 8080: public pages, all three staff logins, CMS/Laravel screens, forbidden role crossings, private-file denial and no browser runtime errors. These checks create normal sessions but no content or academic records.
+- Stopped-volume export/restore passed into a separately named temporary Docker project. SHA-256 comparisons matched the SQLite file, application key and bootstrap credential file before startup. The restored app became healthy and passed fresh-account verification. Only that temporary project's volumes were removed afterward.
+- Recreating the original app retained the original Docker accounts/passwords/key/database and passed the same fresh-schema verification. The existing native MySQL installation was not copied, migrated or reset. CMS content remains in the checkout's reviewed bind mounts; uploads and private state remain in named volumes.
+- A targeted missing-key check mounted the existing SQLite volume read-only with empty temporary storage. Startup refused to generate a replacement key and stopped before database access, preserving the requirement to restore matching state together.
+- PHP formatting, Compose configuration and whitespace checks pass. Windows Desktop and native Kali installation instructions are source-checked documentation; no Docker Desktop installation or separate physical Kali machine acceptance is claimed. Native Engine in WSL requires an open Linux session while developing.
+
+Docker is the local collaboration environment. Production shared-hosting/MySQL acceptance, live SMTP and institutional acceptance remain separate.

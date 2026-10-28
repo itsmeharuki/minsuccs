@@ -1,13 +1,13 @@
 # Student registration and administrator access
 
-Owner-approved extension of the Statamic integration (ADR 016). The application has three roles: `student`, `admin`, `super_admin`. The CMS has two administrator account levels.
+Owner-approved extensions (ADR 016/021/023). Roles are `student`, `admin`, `super_admin`, `fines`. Only the single admin enters Statamic Core; super_admin uses Laravel `/super-admin`, and fines staff use `/fines`. Fines staff cannot approve registrations or read grades.
 
 ## Registration workflow
 
 1. A student opens `/register` and supplies student ID, first/last/optional middle name, email, year, section and a confirmed password. Year choices are First year, Second year, Third year and Fourth year; the server rejects values outside 1–4.
 2. The student selects **Sign up**. The OTP form appears only after the registration request succeeds and an email code is sent. The draft is stored encrypted; no user/student is created and nothing appears in the approval queue yet.
 3. The student enters the six-digit code at `/register/verify`. Verification creates an email-verified, inactive, pending student. It does not log them in.
-4. An active admin or super admin opens **CMS → Utilities → Student approvals**, checks the details and approves or rejects the request. Rejection requires a reason.
+4. An active admin opens **CMS → Utilities → Student approvals**, or a super admin opens **Laravel → Student approvals**, checks details and approves/rejects. Both use the same locked, audited service. Rejection requires a reason.
 5. Approval activates the student account. Pending/rejected students cannot sign in or read student/grade pages. The registration status page can be refreshed from the original browser session.
 
 Review decisions and verified registrations are audited. Reviews lock the account and refuse stale/repeated decisions. Unique email and student ID constraints are rechecked during verification. The registration request cannot set roles, approval status or active flags.
@@ -19,13 +19,13 @@ Statamic's separate frontend identity endpoints (`/!/auth/*`) are disabled, incl
 | Action | Student | Admin | Super admin |
 | --- | --- | --- | --- |
 | Own approved student portal/grades | Yes | No impersonation | No impersonation |
-| Editorial collections and publication | No | Yes | Yes |
+| Editorial collections and publication | No | Yes, one CMS account | No CMS access |
 | Student directory and verified approvals | No | Yes | Yes |
 | Own password settings | Yes | Yes | Yes |
-| Administrator creation, users/permissions, system configuration | No | No | Yes |
+| Laravel staff provisioning | No | No | Yes; only one CMS admin allowed |
 | Full audit log | No | No | Yes |
 
-Existing full-access admin accounts are migrated to `super_admin` without changing passwords. Existing trusted students retain approved status. Public registration always requires OTP plus review. Trusted operator account creation remains available with `php artisan ccs:create-account`; select `super_admin` for the first full-access administrator. Subsequent staff can be created through **Utilities → Administrator accounts** by a super admin. Roles derive from the application database, not Statamic groups or its stored super toggle.
+The previous role migration remains historical; it does not give super_admin CMS access after ADR 021. Existing trusted students retain approved status. Public registration always requires OTP plus review. Bootstrap staff using the environment-configured StaffAccountSeeder; trusted CLI provisioning is also supported. Subsequent staff provisioning is in **Laravel → Staff accounts**, with a database-enforced single CMS admin slot. Application roles never derive from CMS groups or stored super flags. See ADMINISTRATION.md.
 
 ## Email setup
 

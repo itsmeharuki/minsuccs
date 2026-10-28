@@ -2,14 +2,16 @@
 
 Public/student: Laravel session/CSRF protection, explicit routes, role middleware, thin controllers, application reader contracts, typed DTOs and Inertia 2 / React.
 
-Admin: shared Laravel login, active-admin gate, native Statamic 6 at `/cp`. No parallel React admin pages remain.
+Administration (ADR 021): shared login; the single active admin uses native Statamic Core at `/cp`, while super_admin uses Laravel Blade at `/super-admin`. There is no second editorial editor. The two staff roles cannot enter each other's administration area.
 
-- Academics and identity remain in Eloquent/MySQL: users, students, terms, subjects, offerings, enrollments, grades, revisions and audits. Student grade ownership derives from the authenticated user, with release state/date enforced.
+ADR 023 adds Laravel-only `fines` staff at `/fines` with fines CRUD/status updates (no deletion) and own-password settings. It reuses the shared administration Blade shell and fine domain services, with no CMS, grade, directory, approval, audit-log or account-provisioning access. Fine entries remain one relational source visible to admin/super admin and the owning student. The CMS user quota is unaffected.
+
+- Academics and identity remain relational through Eloquent: MySQL for native hosting, SQLite for Docker development (ADR 024). Users, students, terms, subjects, offerings, enrollments, grades, revisions and audits never become CMS content. Student grade ownership derives from the authenticated user, with release state/date enforced.
 - Editorial content lives in `content/collections`, with blueprints in `resources/blueprints/collections`. StatamicContentReader preserves public URLs and DTOs. Legacy database entries are migration/rollback input only.
-- Native CP utilities provide the existing overview, read-only student directory, audit log and password settings. Academic records never become CMS entries or assets.
-- CMS permissions derive from the active admin/super_admin application roles. The three roles are student, admin and super_admin (ADR 016). Regular admins have editorial and student-review access; super admins retain system/account/audit access. Login, CSRF, throttling and password rules are shared. Separate Inertia middleware/version handling forces full loads between React and native CP.
+- CP utilities provide overview, directory, approvals, fines and own password. Laravel provides super-admin directory/approvals/fines plus audits and staff accounts. Shared application query/write services enforce the same validation and audits. Academic records never become CMS entries or assets.
+- Only admin is a CMS identity; a scoped repository excludes students/super_admin without altering Statamic's licensing checks. A generated database slot enforces one CMS account. Core native super permissions do not confer application super_admin access. Native CMS user/role/group management is blocked. Login, CSRF and password rules remain shared. Full loads separate React/native CP/Blade; CP shared props are cleared on application responses.
 - Public branding/assets remain unchanged. CP uses Statamic's interface. Frontend catch-all, impersonation and native frontend identity actions are disabled; the shared application login enforces active/approved status. Legacy admin GET redirects are gated; old write routes are absent.
 
-See ADR 015 and [operations](STATAMIC_MIGRATION.md). Production licensing, hosting and UAT remain outstanding.
+See ADR 021 and [administration/removal boundaries](ADMINISTRATION.md). Core is the current single-CMS-user edition; live hosting and institutional UAT remain outstanding.
 
 Student registration uses encrypted relational drafts and hashed email OTPs. Verification creates inactive pending students; CMS approval activates them. See [registration operations](REGISTRATION.md).

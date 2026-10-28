@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Inertia\Inertia;
 use Inertia\Middleware;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -19,7 +20,13 @@ class HandleInertiaRequests extends Middleware
 
     public function handle(Request $request, \Closure $next): Response
     {
-        return $request->is('cp', 'cp/*') ? $next($request) : parent::handle($request, $next);
+        if ($request->is('cp', 'cp/*')) {
+            return $next($request);
+        }
+        // Native CP props must not survive a transition to an application page.
+        Inertia::flushShared();
+
+        return parent::handle($request, $next);
     }
 
     public function share(Request $request): array
@@ -31,6 +38,7 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $user ? [
                     ...$user->only('name', 'email', 'role'),
+                    'homePath' => $user->homePath(),
                     'avatar' => $user->avatar ? Storage::disk('public')->url($user->avatar) : null,
                 ] : null,
             ],

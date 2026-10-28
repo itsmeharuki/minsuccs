@@ -5,6 +5,12 @@
 > Primary agent: Codex CLI  
 > Rule: This document is the project's source of truth unless the project owner explicitly approves a revision.
 
+> Approved update (2026-10-28, ADR 024): portable Docker development uses SQLite for relational application records and includes the existing Laravel/Statamic dependencies. Fresh Docker databases seed only admin, super_admin and fines staff. Existing MySQL installations and the production shared-hosting target remain separate; academic data never becomes CMS content.
+
+> Approved update (2026-10-28, ADR 023): the owner authorized a fourth application role, `fines`, to record and update student fines/school charges in Laravel `/fines`. It has no CMS, grade, student-approval, audit-log or staff-provisioning access. Its records use the shared relational fines module and are visible to admin/super_admin and the owning student. This supersedes older exactly-two/three-role restrictions; the one-CMS-admin quota is unchanged.
+
+> Approved update (2026-10-28, ADR 021): only one application `admin` is a Statamic Core CMS identity. `super_admin` uses the CMS-independent Laravel `/super-admin` area and is denied `/cp`. Students remain Laravel-only identities. Shared academic services preserve approvals, fines and grade privacy. This supersedes older references to super-admin CMS access. Statamic remains installed; its later removal requires a separate editorial migration.
+
 > Approved update (2026-10-26): the owner authorized installing Statamic 6 and moving existing admin functions into its native `/cp` control panel. This supersedes deferred-installation instructions below. Public/student routes and academic ownership remain unchanged. See ADR 015 and [migration operations](STATAMIC_MIGRATION.md).
 
 > Approved update (2026-10-26, ADR 016): the owner authorized public student registration with email OTP followed by admin approval, and two CMS account levels (`admin` and `super_admin`). There are now three application roles including `student`. Existing full-access admins become super admins. These requirements supersede the earlier two-role and no-registration restrictions below. Academic privacy/ownership remains unchanged.

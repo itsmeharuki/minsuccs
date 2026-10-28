@@ -42,6 +42,7 @@ return new class extends Migration
         Schema::table('students', fn (Blueprint $table) => $table->dropColumn('section'));
         DB::table('users')->where('role', 'super_admin')->update(['role' => 'admin']);
         Schema::table('users', function (Blueprint $table) {
+            $table->dropIndex(['approval_status']);
             $table->dropConstrainedForeignId('reviewed_by');
             $table->dropColumn(['first_name', 'last_name', 'middle_name', 'approval_status', 'reviewed_at', 'rejection_reason']);
             $table->enum('role', ['student', 'admin'])->default('student')->change();

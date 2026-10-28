@@ -1,5 +1,7 @@
 # Statamic admin migration
 
+Current access update (ADR 021): Statamic Core now has one role=admin CMS identity. Super admins use Laravel `/super-admin` and are denied `/cp`; students remain Laravel-only identities. Native CMS user creation is blocked. Earlier Pro/two-level CMS notes below describe migration history and are superseded by [current administration operations](ADMINISTRATION.md).
+
 Approved 2026-10-26. Native Statamic 6.38 runs inside this repository at `/cp`. Public pages and the student portal retain their existing routes and appearance.
 
 ## Function mapping

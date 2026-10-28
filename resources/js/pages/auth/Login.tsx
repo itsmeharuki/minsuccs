@@ -46,7 +46,7 @@ export default function Login() {
                             College of Computer Studies
                         </h2>
                         <p className="mt-3 text-lg text-foreground/80">
-                            Student and administrator portal
+                            Student and staff portal
                         </p>
                         <div className="mt-8 flex items-center gap-3 border-t border-ccs-green/20 pt-6">
                             <SchoolSeal className="size-10" size={40} />

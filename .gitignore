@@ -3,6 +3,9 @@
 .env
 .env.backup
 .env.production
+.env.docker
+/database/runtime/
+/docker-backups/
 .phpactor.json
 .phpunit.result.cache
 /.fleet

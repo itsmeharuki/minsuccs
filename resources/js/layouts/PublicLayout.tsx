@@ -49,11 +49,7 @@ export default function PublicLayout({
     const [open, setOpen] = useState(false);
     const { auth } = usePage<Shared>().props;
     const path = usePage().url.split("?")[0];
-    const portal = auth.user
-        ? auth.user.role !== "student"
-            ? "/cp"
-            : "/student/dashboard"
-        : "/login";
+    const portal = auth.user?.homePath ?? "/login";
     const active = (href: string) =>
         href === "/" ? path === "/" : path.startsWith(href);
     return (

@@ -1,4 +1,4 @@
-@include('cms._styles')
+@include('administration._styles')
 <section class="ccs-cms" v-pre>
     <h1>College overview</h1><p>Manage college content using the collections in the CMS navigation.</p>
     <div class="ccs-cms-grid">
@@ -17,7 +17,6 @@
         <a href="{{ cp_route('collections.entries.index', 'events') }}">Events</a>
         <a href="{{ cp_route('utilities.student-fines') }}">Student fines</a>
         <a href="{{ cp_route('utilities.student-directory') }}">Student directory</a><a href="{{ cp_route('utilities.student-approvals') }}">Student approvals ({{ $pending }})</a>
-        @if(auth()->user()->isSuperAdministrator())<a href="{{ cp_route('utilities.academic-audit-log') }}">Audit log</a><a href="{{ cp_route('utilities.administrator-accounts') }}">Administrator accounts</a>@endif
         <a href="{{ cp_route('utilities.account-security') }}">Account settings</a>
     </nav>
     <h2>Recently updated content</h2>

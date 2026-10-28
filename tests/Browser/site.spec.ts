@@ -1,16 +1,127 @@
 import { test, expect, type Page } from "@playwright/test";
 import { mkdirSync, readFileSync } from "node:fs";
-async function handleTrialNotice(page: Page) {
-    await page.addLocatorHandler(
-        page.getByRole("dialog", { name: "Licensing Alert", exact: true }),
-        async (dialog) => {
-            await dialog
-                .getByRole("button", { name: "Snooze", exact: true })
-                .click();
-        },
+test("Laravel super admin stays separate from the single CMS admin", async ({
+    page,
+}, info) => {
+    await login(page, "super_admin");
+    await expect(
+        page.getByRole("heading", { name: "Overview", exact: true }),
+    ).toBeVisible();
+    await expect
+        .poll(() =>
+            page
+                .locator(".administration-brand img")
+                .evaluate(
+                    (element: HTMLImageElement) =>
+                        element.complete && element.naturalWidth > 0,
+                ),
+        )
+        .toBeTruthy();
+    await fits(page);
+    await page.screenshot({
+        path: `docs/screenshots/super-admin-${info.project.name}.png`,
+        fullPage: true,
+    });
+    const cp = await page.request.get("/cp");
+    expect(cp.status()).toBe(403);
+    for (const section of [
+        "students",
+        "approvals",
+        "fines",
+        "audit-log",
+        "accounts",
+        "settings",
+    ]) {
+        await page.goto(`/super-admin/${section}`);
+        await expect(page.locator("main h1")).toBeVisible();
+        await fits(page);
+    }
+    await page.goto("/super-admin/accounts");
+    await expect(
+        page
+            .getByRole("combobox", { name: "Access", exact: true })
+            .locator("option"),
+    ).toHaveText(["Super admin — Laravel", "Fines staff — Laravel"]);
+    await page.getByRole("button", { name: "Sign out", exact: true }).click();
+    await login(page, "admin");
+    expect((await page.request.get("/super-admin/dashboard")).status()).toBe(
+        403,
     );
-}
-test.beforeEach(async ({ page }) => handleTrialNotice(page));
+});
+
+test("fines staff records shared student fines without administrator access", async ({
+    page,
+}, info) => {
+    test.setTimeout(120000);
+    await login(page, "fines");
+    const violation = `Synthetic fines staff ${info.project.name}`;
+    const note = `Internal fines note ${info.project.name}`;
+    const staffNav = page.getByRole("navigation", {
+        name: "Fines staff navigation",
+        exact: true,
+    });
+    await expect(staffNav.getByRole("link")).toHaveCount(2);
+    await page
+        .getByLabel("Student number", { exact: true })
+        .fill("SYNTHETIC-BROWSER-ONLY");
+    await page.getByLabel("Violation", { exact: true }).fill(violation);
+    await page.getByLabel("Amount (₱)", { exact: true }).fill("35.75");
+    await page.getByLabel("Staff notes", { exact: false }).fill(note);
+    await page
+        .getByRole("button", { name: "Record fine", exact: true })
+        .click();
+    await expect(page.getByRole("status")).toContainText("Fine recorded.");
+    await fits(page);
+    const row = page.getByRole("row").filter({ hasText: violation });
+    await row.getByRole("link", { name: /Edit fine/ }).click();
+    await page
+        .getByRole("combobox", { name: "Status", exact: true })
+        .selectOption("paid");
+    await page
+        .getByLabel("Receipt or approval reference", { exact: false })
+        .fill(`SYN-${info.project.name}`);
+    await page.getByRole("button", { name: "Save fine", exact: true }).click();
+    await expect(
+        page.getByRole("row").filter({ hasText: violation }),
+    ).toContainText("Paid");
+    await page.screenshot({
+        path: `docs/screenshots/fines-staff-${info.project.name}.png`,
+        fullPage: true,
+    });
+    for (const path of [
+        "/cp",
+        "/super-admin/dashboard",
+        "/super-admin/accounts",
+        "/student/grades",
+    ]) {
+        expect((await page.request.get(path)).status()).toBe(403);
+    }
+    await page.goto("/fines/settings");
+    await expect(
+        page.getByRole("heading", { name: "Account settings", exact: true }),
+    ).toBeVisible();
+    await fits(page);
+    await page.getByRole("button", { name: "Sign out", exact: true }).click();
+    await login(page, "admin");
+    await page.goto("/cp/utilities/student-fines");
+    await expect(
+        page.getByRole("row").filter({ hasText: violation }),
+    ).toContainText("35.75");
+    await page.context().clearCookies();
+    await login(page, "super_admin");
+    await page.goto("/super-admin/fines");
+    await expect(
+        page.getByRole("row").filter({ hasText: violation }),
+    ).toContainText("Paid");
+    await page.context().clearCookies();
+    await login(page, "student");
+    await page.goto("/student/fines");
+    await expect(
+        page.getByText(violation, { exact: true }).filter({ visible: true }),
+    ).toBeVisible();
+    await expect(page.locator("body")).not.toContainText(note);
+});
+
 const routes = [
     "/",
     "/about",
@@ -42,7 +153,12 @@ async function login(page: Page, role: string) {
     await expect(page).toHaveURL(
         role === "student"
             ? "/student/dashboard"
-            : /\/cp\/utilities\/college-overview$/,
+            : role === "super_admin"
+              ? "/super-admin/dashboard"
+              : role === "fines"
+                ? "/fines"
+                : /\/cp\/utilities\/college-overview$/,
+        { timeout: 20000 },
     );
 }
 for (const path of routes)
@@ -167,7 +283,7 @@ test("admin records a fine and only that student sees it", async ({
 }, info) => {
     test.setTimeout(90000);
     // A regular (non-super) administrator manages fines in the CMS.
-    await login(page, "reviewer");
+    await login(page, "admin");
     await page.goto("/cp/utilities/student-fines");
     const cms = page.locator(".ccs-cms");
     await expect(
@@ -217,11 +333,7 @@ test("native CMS renders admin tools and collections", async ({
         path: `docs/screenshots/cms-${info.project.name}.png`,
         fullPage: true,
     });
-    for (const path of [
-        "student-directory",
-        "academic-audit-log",
-        "account-security",
-    ]) {
+    for (const path of ["student-directory", "account-security"]) {
         await page.goto(`/cp/utilities/${path}`);
         await expect(page.locator(".ccs-cms")).toBeVisible();
         await fits(page);
@@ -317,11 +429,14 @@ test("native CMS renders admin tools and collections", async ({
     expect((await page.request.get(`/announcements/${slug}`)).status()).toBe(
         404,
     );
-    await page.goto("/cp/utilities/academic-audit-log");
-    await expect(page.locator(".ccs-cms")).toContainText("content.saved");
     await page.getByRole("button", { name: "User Menu", exact: true }).click();
     await page.getByRole("menuitem", { name: /Log out|Sign out/i }).click();
     await expect(page).toHaveURL("/login");
+    await login(page, "super_admin");
+    await page.goto("/super-admin/audit-log");
+    await expect(page.locator(".ccs-cms")).toContainText("content.saved");
+    await page.getByRole("button", { name: "Sign out", exact: true }).click();
+    await expect(page).toHaveURL("/");
     await page.goto("/cp/utilities/college-overview");
     await expect(page).toHaveURL("/login");
     expect(errors).toEqual([]);
@@ -455,8 +570,8 @@ test("student registration requires email OTP and administrator approval", async
     });
     try {
         const reviewer = await reviewerContext.newPage();
-        await handleTrialNotice(reviewer);
-        await login(reviewer, "reviewer");
+
+        await login(reviewer, "admin");
         await reviewer.goto("/cp/utilities/student-approvals");
         await expect(reviewer.locator(".ccs-cms")).toContainText(studentId);
         await fits(reviewer);
@@ -470,7 +585,7 @@ test("student registration requires email OTP and administrator approval", async
             "/cp/utilities/administrator-accounts",
             { headers: { Accept: "application/json" } },
         );
-        expect(blocked.status()).toBe(403);
+        expect([403, 404]).toContain(blocked.status());
     } finally {
         await reviewerContext.close();
     }

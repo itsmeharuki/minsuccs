@@ -17,7 +17,8 @@ export type ContentList = {
 export type User = {
     name: string;
     email: string;
-    role: "admin" | "super_admin" | "student";
+    role: "admin" | "super_admin" | "student" | "fines";
+    homePath: string;
     avatar?: string | null;
 };
 export type Shared = {

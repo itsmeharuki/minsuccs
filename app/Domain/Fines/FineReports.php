@@ -10,7 +10,7 @@ final class FineReports
 {
     private function authorize(): void
     {
-        abort_unless(auth()->user()?->isAdministrator(), 403);
+        abort_unless(auth()->user()?->canManageFines(), 403);
     }
 
     public function summary(): array

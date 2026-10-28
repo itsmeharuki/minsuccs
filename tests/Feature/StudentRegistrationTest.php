@@ -214,7 +214,7 @@ class StudentRegistrationTest extends TestCase
     {
         $student = $this->verified();
         $this->actingAs(User::factory()->create(['role' => 'super_admin', 'active' => true]));
-        $url = '/cp/utilities/student-approvals/'.$student->id.'/review';
+        $url = '/super-admin/approvals/'.$student->id.'/review';
         $this->post($url, ['decision' => 'rejected'])->assertSessionHasErrors('reason');
         $this->post($url, ['decision' => 'rejected', 'reason' => 'Please verify student ID with the college.'])->assertRedirect();
         $student->refresh();
@@ -245,12 +245,12 @@ class StudentRegistrationTest extends TestCase
     {
         $admin = User::factory()->create(['role' => 'admin', 'active' => true, 'super' => true]);
         $this->actingAs($admin);
-        $this->assertFalse($admin->toStatamicUser()->isSuper());
-        foreach (['/cp/users', '/cp/roles', '/cp/user-groups', '/cp/fields/blueprints', '/cp/utilities/academic-audit-log', '/cp/utilities/administrator-accounts'] as $path) {
+        $this->assertFalse($admin->isSuperAdministrator());
+        foreach (['/cp/users', '/cp/roles', '/cp/user-groups', '/super-admin/audit-log', '/super-admin/accounts'] as $path) {
             $response = $this->getJson($path);
             $this->assertSame(403, $response->status(), $path.' redirected to '.$response->headers->get('Location'));
         }
-        $this->postJson('/cp/utilities/administrator-accounts', ['name' => 'Escalation', 'email' => 'escalation@example.test', 'role' => 'super_admin', 'password' => 'SecurePass123456', 'password_confirmation' => 'SecurePass123456'])->assertForbidden();
+        $this->postJson('/super-admin/accounts', ['name' => 'Escalation', 'email' => 'escalation@example.test', 'role' => 'super_admin', 'password' => 'SecurePass123456', 'password_confirmation' => 'SecurePass123456'])->assertForbidden();
         $this->get('/cp/collections/announcements/entries')->assertOk();
         $this->postJson('/cp/collections/announcements/entries/default', ['_blueprint' => 'announcements', 'title' => 'Admin update', 'slug' => 'admin-update', 'summary' => 'Summary', 'body' => 'Body', 'published' => false, 'audience' => 'public', 'is_archived' => false])->assertSuccessful();
         $this->assertDatabaseCount('users', 1);
@@ -260,7 +260,7 @@ class StudentRegistrationTest extends TestCase
     {
         $this->actingAs(User::factory()->create(['role' => 'super_admin', 'active' => true]));
         foreach (['admin', 'super_admin'] as $role) {
-            $this->post('/cp/utilities/administrator-accounts', ['name' => 'Approved staff', 'email' => $role.'@example.test', 'role' => $role, 'password' => 'SecurePass123456', 'password_confirmation' => 'SecurePass123456'])->assertRedirect();
+            $this->post('/super-admin/accounts', ['name' => 'Approved staff', 'email' => $role.'@example.test', 'role' => $role, 'password' => 'SecurePass123456', 'password_confirmation' => 'SecurePass123456'])->assertRedirect();
         }
         $this->assertDatabaseHas('users', ['email' => 'admin@example.test', 'role' => 'admin', 'active' => true]);
         $this->assertDatabaseHas('users', ['email' => 'super_admin@example.test', 'role' => 'super_admin', 'active' => true]);

@@ -4,6 +4,10 @@
 
 This guide targets this repository: Laravel 13.38, Statamic 6.38, Inertia 2 and React/Vite. It is a deployment blueprint, not evidence that a production server has passed acceptance. Hosting credentials, domain, SMTP delivery, resource limits and a production Statamic license must be verified on the target account. No configuration can guarantee zero production errors.
 
+ADR 021 update: this application now uses **Statamic Core with one admin**, Pro disabled. Laravel-only super_admin users use `/super-admin` and never enter the CMS; students also stay outside the CMS identity repository. No paid Pro license is required for this single-CMS-user setup. Older Pro/licensing references below apply only to an explicitly approved future upgrade. Follow [administration setup](ADMINISTRATION.md), apply the single-admin-slot migration and preserve existing accounts. Add `/super-admin` to every private-route/cache exclusion.
+
+ADR 023 adds a Laravel-only `fines` role/workspace. Apply all pending migrations before staff seeding. Also exclude `/fines` and its subpaths from any intermediary HTML cache; these responses are private/no-store. Fines staff are not additional CMS identities.
+
 | Area | Current finding | Deployment action |
 | --- | --- | --- |
 | PHP | Root Composer constraint says ^8.3; locked Symfony production dependencies require >=8.4.1 | Use 64-bit PHP 8.4.1+ for web, SSH and cron; run the platform check below. Do not bypass it |
@@ -84,8 +88,7 @@ CCS_CONTENT_DRIVER=statamic
 STATAMIC_STACHE_WATCHER=false
 STATAMIC_STACHE_PARALLEL_WARMING=false
 STATAMIC_STATIC_CACHING_STRATEGY=null
-STATAMIC_PRO_ENABLED=true
-STATAMIC_LICENSE_KEY=REPLACE_WITH_VALID_DOMAIN_LICENSE
+STATAMIC_PRO_ENABLED=false
 ```
 
 The Stache is a disposable index of editorial files. MySQL remains authoritative for users, approvals, grades and audits. This project does not need an editorial Eloquent-driver migration. Keep the custom reader/DTO bindings, visibility indexes and application-derived CMS permissions.
@@ -100,7 +103,7 @@ The Stache is a disposable index of editorial files. MySQL remains authoritative
 
 File cache and encrypted database sessions are the baseline. `QUEUE_CONNECTION=sync` requires no daemon and fits the current synchronous OTP flow. Database queues require a consumer; merely setting the environment variable does not execute queued jobs. If jobs later create transactional side effects, dispatch after commit or implement appropriate after-commit configuration.
 
-Production use of this multi-account CMS needs the appropriate Pro license for the final domain; local evaluation is not production acceptance. [Statamic licensing](https://statamic.dev/getting-started/licensing).
+The current CMS has one admin; other application roles are Laravel-only. Keep Pro off for this Core setup. Multiple CMS users would require an approved Pro upgrade and license. [Statamic licensing](https://statamic.dev/getting-started/licensing).
 
 ## 4. Document root, HTTPS and routing
 
@@ -260,6 +263,7 @@ composer check-platform-reqs --no-dev
 
 php artisan migrate --force
 php artisan migrate:status
+php artisan ccs:check
 
 php artisan config:cache
 php artisan route:cache
@@ -275,7 +279,7 @@ Do not run composer setup, migrate:fresh, migrate:refresh, db:wipe, a demo seede
 
 `config:cache` must run on the server after final .env setup. Application code must read config(), not env() outside configuration files. Route cache must return success; if serialization fails, stop, retain uncached routes only as a deliberate temporary fallback, and fix the reported route. Do not assume all package/addon versions can be cached. Avoid a blanket optimize:clear on a busy application: it can flush the default cache/rate limits. After OPcache deployments, use the host-supported PHP restart/reset mechanism if stale code persists; never add a public opcache-reset script.
 
-Run `storage:link` only if an approved public disk actually needs it. It exposes storage/app/public only, never storage/app/private, logs, registration payloads or database exports. Check the effective public_path first in a split public_html layout.
+Student avatar uploads use the approved public disk, so run `php artisan storage:link` during initial setup and verify an uploaded image URL. It exposes storage/app/public only, never storage/app/private, logs, registration payloads or database exports. Check the effective public_path first in a split public_html layout. The existing link must point to the correct persistent public media directory after deployments.
 
 ### D. Scheduler and optional queue
 
@@ -299,7 +303,7 @@ Confirm pcntl/timeouts are supported before relying on worker timeout enforcemen
 
 1. Check HTTPS, no redirect loop, secure/HttpOnly/SameSite cookie, correct APP_URL, and no requests to localhost/Vite dev server. Check /up, then an actual DB-backed login and CMS operation; /up alone does not prove MySQL/SMTP/content health.
 2. Verify /, /about, /programs, /faculty, /news, /login, /register and native /cp assets. Check public/build/manifest.json exists privately on disk and referenced JS/CSS return 200.
-3. With approved synthetic accounts/content, verify admin and super_admin limits; students cannot access /cp; anonymous/pending/rejected students cannot read private routes. Test two distinct students for own-record isolation. Do not create invented official grades.
+3. With approved synthetic accounts/content, verify that only admin enters /cp, only super_admin enters /super-admin, and each is blocked from the other staff area. Students cannot access either; anonymous/pending/rejected students cannot read private routes. Test two distinct students for own-record isolation. Do not create invented official grades.
 4. Create a private test draft, publish it and verify visibility, future release, expiry, archive and student-only announcement boundaries. Reopen after a Stache refresh and confirm changes persist. Clean up approved smoke-test content with its audit history preserved.
 5. Deliver an OTP to a real test inbox, verify expiry/resend, then confirm the account remains pending until admin approval. Log/array/failover mail drivers intentionally block normal registration. Check SPF/DKIM/DMARC and provider limits. SMTP acceptance is not proof of inbox delivery.
 6. Probe /.env, /.git/config, /content/collections/pages.yaml, /storage/logs/laravel.log and /composer.json: each must be 403/404 without file contents. Confirm authorized grade responses carry private/no-store and intermediaries do not cache them.

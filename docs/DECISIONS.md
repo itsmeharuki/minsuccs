@@ -143,3 +143,47 @@ Owner requested fines management for administrators, with spreadsheet import to 
 - No upload control is shown until the import is built (no fake controls, ADR 002). The planned import should preview rows, report unknown student numbers and duplicates, and commit in one audited transaction.
 
 No CMS ownership change; fines never enter Statamic content.
+
+## ADR 021 — Single CMS admin and Laravel super administration (2026-10-28)
+
+The owner requested Statamic's free single-user CMS setup, with only `admin` entering `/cp` and `super_admin` moved to Laravel. This supersedes ADR 015/016 references to super-admin CP access and the earlier prohibition on a separate administrative surface for this role. No role is removed or added. Application super administrators cannot access CMS read/write routes, and CMS administrators cannot access `/super-admin`.
+
+Statamic Core is used with Pro disabled. A scoped Eloquent CMS account model and repository include only role=admin; students and Laravel super admins are not CMS identities and cannot be resolved by CMS ID, email or current-user conversion. Core's single CMS identity receives native super permissions, which do not grant the application super_admin role. Native CMS account/role/group creation routes are blocked. Statamic's original CountUsers middleware and license checks remain unchanged. A unique generated database slot enforces one admin account, including inactive accounts; a migration refuses existing duplicates without deleting users.
+
+Login directs admin to /cp, super_admin to /super-admin/dashboard and approved students to their portal. Laravel Blade pages provide super-admin overview, read-only student directory, approvals, fines, audit log, staff provisioning and own-password settings. Shared AdministrationQueries, ReviewStudentRegistration, SaveFine and ProvisionStaffAccount services contain the relational rules; CMS and Laravel presenters reuse those services and shared Blade partials. Only the Statamic provider owns native editorial overview queries. Student grade ownership and existing visibility filters are unchanged.
+
+An explicit environment-configured StaffAccountSeeder can bootstrap the CMS admin and Laravel super admin. There are no hardcoded credentials; unconfigured seeding creates nothing, repeat seeding does not change passwords or reactivate accounts, and quota checks apply to all staff provisioning. CLI provisioning remains available to trusted operators under the same quota. No real account identities or credentials were supplied for this task, so none are invented or seeded into the application database.
+
+Public content continues through application contracts/DTOs and the replaceable reader binding. Statamic is not uninstalled and a second editorial editor is not built. Existing database fallback reads the legacy snapshot only; later removal must migrate current CMS content and replace write operations before package/provider removal. See ADMINISTRATION.md for operation and removal boundaries.
+
+## ADR 022 — Database preflight before account provisioning (2026-10-28)
+
+The owner reported a dashboard SQLSTATE 42S02 because the local application database lacked the fines table. Isolated fresh-database tests had passed, but only the latest single-admin migration had been applied to the application database, leaving older avatar/fines migrations pending. All reviewed pending migrations are now applied without resetting accounts or data.
+
+`php artisan ccs:check` performs a read-only pending-migration and required module schema check. It returns nonzero and names missing tables/columns or migrations, directing the operator to normal `migrate`; it never performs automatic migration or returns fabricated empty fine totals. Staff provisioning, StaffAccountSeeder and trusted CLI account creation refuse incomplete schema before creating accounts. Installation/deployment docs require this check after all migrations and before seeding/opening the app.
+
+Verification distinguishes real local HTTP/schema checks from isolated SQLite/MySQL regression and browser fixtures. Existing roles, CMS isolation, academic ownership and user passwords remain unchanged by the repair.
+
+Schema lifecycle tests also exposed a SQLite rollback error in the registration migration: its approval_status index must be dropped before its column. The down migration now explicitly removes that index. No rollback is performed on the application database.
+
+The local public storage link was also missing. Initial setup now documents storage:link for approved student avatars, and the local link exposes only storage/app/public. A temporary file round-trip verifies PHP disk writes and HTTP reads without modifying student profiles or private storage.
+
+## ADR 023 — Dedicated Laravel fines staff (2026-10-28)
+
+The owner explicitly requested a separate account/role for listing student fines or school debts, visible to admin and super_admin. Inspection found no existing finance/fee/fines staff role. Add the canonical application role `fines`; it is not an administrator or a CMS identity. The existing one-CMS-admin constraint and repository filtering remain unchanged. Role expansion is an additive migration; rollback refuses to remove a role while fines accounts still exist instead of deleting or promoting them.
+
+Active fines staff sign in at the shared /login and land on Laravel /fines. They can search/list/create/edit manual fines, mark paid/waived or reopen unpaid, and change their own password. Deletion remains disabled. Student selection exposes only names and student numbers required for fines work. Fines staff cannot enter /cp, /super-admin or /student, read grades or the full student directory/audit log, approve registrations, or create/promote accounts. Stored CMS super flags do not override these boundaries.
+
+All three staff roles use the existing SaveFine, SaveFineRequest and FineReports rules through explicit canManageFines authorization, preserving amount/date/student validation and transactional actor audits. There is one relational record source, not copied balances. Admin and super_admin see the same entries through their current interfaces; students see only their own entries and never staff notes. No new fine approval, online payment or spreadsheet-import workflow is introduced.
+
+Laravel staff pages share the application-owned administration Blade shell and partials. Super admins can provision fines staff through Staff accounts; trusted CLI and optional environment seeding also support the role. A requested local fines account is seeded with a generated password and a local .test identifier; existing admin/super-admin identities and credentials are preserved. Credentials are delivered in the task handoff, never committed to source or docs. Student registration still hardcodes student and cannot request a staff role.
+
+## ADR 024 — Portable Docker development with SQLite (2026-10-28)
+
+Owner requested portable dependencies, migrations and SQLite for Windows/WSL and Kali collaboration, with only CMS admin, fines staff and super admin seeded. This permits SQLite as the Docker development database while preserving MySQL native/shared-hosting support and the relational/editorial boundary.
+
+The root Dockerfile builds PHP 8.4/Apache with required extensions, Composer-locked Laravel/Statamic and Node 22/npm-locked frontend assets. Compose exposes only loopback port 8080. No local vendor/node_modules, .env, database dump, SQLite file or uploads are included in image builds. Application code updates use an image rebuild. CMS content and mutable schemas remain source bind mounts; SQLite and application storage use separate persistent Linux volumes. SQLite WAL/foreign keys/busy timeout support bounded local concurrent requests, not a multi-host database.
+
+First startup creates an installation-specific application key and three strong staff passwords in private volume storage, applies every migration, runs ccs:check, and calls the existing idempotent staff seeder. No student/grade/fine/demo editorial data is seeded and no host database is converted or reset. Native credentials remain unchanged. Staff seeds retain application role boundaries and the one-CMS-admin quota. Pro remains off and native CMS assets are installed from the existing licensed package distribution.
+
+Teammates share Git source and lock files, not credentials or concurrent SQLite volumes. Each clone bootstraps independently. Moving existing state requires a stopped, paired SQLite/storage backup plus CMS source files and the original app key. CLI commands run as www-data. PHPUnit commands explicitly override the Docker DB_DATABASE and infrastructure drivers to avoid touching application data. README and DOCKER.md cover installation, operation, team updates, backup/restore and limitations.
