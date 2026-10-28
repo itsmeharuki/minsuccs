@@ -2,48 +2,326 @@
 
 Department website and student portal for the College of Computer Studies. Laravel 13, Statamic 6 Core, Inertia 2, React and TypeScript run in one application. Docker development uses SQLite; the existing native/shared-hosting setup supports MySQL.
 
-## Docker setup — recommended for team development
+## Docker installation using Windows and WSL 2
 
-Install Docker first using the [Windows/WSL and Kali installation guide](docs/DOCKER.md). It includes official installation links, Linux permissions, collaboration, backups and troubleshooting. PHP, Composer, Node, Laravel and Statamic dependencies are installed inside the image from the committed lock files.
+This section covers installation through the first login. Docker installs PHP, Composer, Node, Laravel, Statamic and frontend dependencies from this project's lock files. SQLite runs inside a persistent Docker volume; you do not need to install MySQL for this setup.
 
-- **Windows:** install/update WSL 2, install current [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/), then enable your Ubuntu/Kali distribution under WSL Integration. Use Linux containers.
-- **Kali:** use Docker Engine and its Compose plugin. The [Kali installation commands](docs/DOCKER.md#kali-linux-native-docker-engine) use Docker's Debian stable repository. Kali inside WSL can use either Desktop integration or native Engine; choose one.
+**Already using Docker in Kali WSL?** Run the checks in Step 3. If Docker and Compose work, continue at Step 4. Keep your existing engine and volumes.
 
-From this repository root, make your private Docker environment once:
+### 1. Prepare Windows
+
+- Use a Windows version supported by [Docker Desktop's current requirements](https://docs.docker.com/desktop/setup/install/windows-install/).
+- Enable virtualization in BIOS/UEFI. In Task Manager → Performance → CPU, check **Virtualization: Enabled**.
+- Have at least 8 GB of RAM, available disk space for images, and internet access for the first build.
+- Commands marked **PowerShell** run in Windows. Commands marked **WSL terminal** run inside Ubuntu or Kali.
+
+### 2. Install or update WSL 2
+
+Open **Start → PowerShell → Run as administrator**. Check what is installed:
 
 ```powershell
-# Windows PowerShell
-Copy-Item .env.docker.example .env.docker
+wsl --version
+wsl --list --verbose
 ```
 
-```bash
-# WSL / Kali / Linux
-cp .env.docker.example .env.docker
-# Set DOCKER_UID / DOCKER_GID to id -u / id -g in that file.
+If WSL or a Linux distribution is missing, list available distributions:
+
+```powershell
+wsl --list --online
 ```
 
-Then run the same commands on either platform:
+Choose **one** distribution. For Kali:
+
+```powershell
+wsl --install -d kali-linux
+```
+
+Or use Ubuntu instead:
+
+```powershell
+wsl --install -d Ubuntu
+```
+
+Restart Windows if requested. Open the installed distribution from Start and create its Linux username/password. Linux password input does not display characters; type it and press Enter. This password is for `sudo`, separate from the project's staff accounts.
+
+Back in **PowerShell**, update WSL and check the distribution's version:
+
+```powershell
+wsl --update
+wsl --set-default-version 2
+wsl --list --verbose
+```
+
+The distribution must show **VERSION 2**. If an existing Kali installation shows VERSION 1, convert it:
+
+```powershell
+wsl --set-version kali-linux 2
+```
+
+For Ubuntu, replace `kali-linux` with `Ubuntu`. Setting the default version alone does not convert an existing distribution. These commands follow [Microsoft's WSL installation guide](https://learn.microsoft.com/en-us/windows/wsl/install).
+
+### 3. Set up one Docker engine
+
+Choose the route that matches your machine:
+
+| Route | Use when | Where Docker runs |
+| --- | --- | --- |
+| A. Docker Desktop + WSL integration | New Windows setup with Desktop | Desktop manages the engine; WSL uses its CLI integration |
+| B. Docker Engine inside Kali WSL | Keeping the existing native Kali setup or using WSL without Desktop | Docker service runs inside Kali |
+
+Complete **A or B**, then run the verification below. Avoid installing both engines in the same WSL distribution. They use separate Docker state; switching engines does not automatically move existing project volumes.
+
+#### Route A — Docker Desktop with WSL integration
+
+1. Download the current stable [Docker Desktop for Windows installer](https://docs.docker.com/desktop/setup/install/windows-install/), matching your CPU architecture.
+2. Run the installer and select the **WSL 2** backend when prompted.
+3. Start **Docker Desktop** and wait for the engine to become ready.
+4. Open **Settings → General** and enable **Use the WSL 2 based engine**, if shown.
+5. Open **Settings → Resources → WSL Integration** and enable your `kali-linux` or `Ubuntu` distribution. Apply the changes.
+6. Use **Linux containers**. If WSL Integration is missing, check whether Desktop is in Windows-container mode.
+7. Close and reopen your WSL terminal after enabling integration.
+
+Do not run the Route B package-install commands with this route. See [Docker's WSL integration instructions](https://docs.docker.com/desktop/features/wsl/).
+
+#### Route B — Docker Engine directly inside Kali WSL
+
+These package commands are for **Kali**, including Kali inside WSL. Ubuntu users can use Route A; native Engine on Ubuntu requires [Docker's Ubuntu repository instructions](https://docs.docker.com/engine/install/ubuntu/).
+
+Open Kali from **PowerShell**:
+
+```powershell
+wsl -d kali-linux
+```
+
+In the **Kali terminal**, check for an existing installation:
 
 ```bash
+docker version
+docker compose version
+ps -p 1 -o comm=
+```
+
+If both Docker Client and Server appear and Compose works, skip installation. If only the Client appears, try starting the existing service with `sudo systemctl start docker` before installing anything.
+
+If PID 1 is not `systemd`, install its packages and edit the WSL configuration in **Kali**:
+
+```bash
+sudo apt update
+sudo apt install -y systemd systemd-sysv nano
+sudo nano /etc/wsl.conf
+```
+
+Add or update this section, preserving existing settings and avoiding duplicate `[boot]` sections:
+
+```ini
+[boot]
+systemd=true
+```
+
+Save with **Ctrl+O**, Enter, then **Ctrl+X**. In **PowerShell**, stop WSL and reopen Kali; this also stops other running WSL applications:
+
+```powershell
+wsl --shutdown
+wsl -d kali-linux
+```
+
+Check `ps -p 1 -o comm=` again. This setup follows [Microsoft's WSL systemd guide](https://learn.microsoft.com/en-us/windows/wsl/systemd).
+
+For a fresh Kali Docker installation, run in the **Kali terminal**:
+
+```bash
+sudo apt update
+sudo apt install -y ca-certificates curl git
+sudo install -m 0755 -d /etc/apt/keyrings
+sudo curl -fsSL https://download.docker.com/linux/debian/gpg -o /etc/apt/keyrings/docker.asc
+sudo chmod a+r /etc/apt/keyrings/docker.asc
+printf 'deb [arch=%s signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/debian trixie stable\n' "$(dpkg --print-architecture)" | sudo tee /etc/apt/sources.list.d/docker.list
+sudo apt update
+sudo apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+sudo systemctl enable --now docker
+sudo usermod -aG docker "$USER"
+```
+
+This uses the Debian stable repository specified in [Kali's Docker guidance](https://www.kali.org/docs/containers/installing-docker-on-kali/). Do not substitute `kali-rolling` for `trixie`. For an existing conflicting Docker/containerd installation, follow [Docker's conflict-resolution instructions](https://docs.docker.com/engine/install/debian/#uninstall-old-versions) before replacing packages.
+
+Docker-group membership grants administrator-level access to the host. After adding your user, type `exit`, then reopen Kali with `wsl -d kali-linux` from PowerShell to refresh group membership.
+
+#### Verify Docker before continuing
+
+In your **WSL terminal**:
+
+```bash
+docker version
+docker compose version
+docker run --rm hello-world
+```
+
+Expected results:
+
+- `docker version` shows both **Client** and **Server**.
+- `docker compose version` prints an installed Compose version.
+- `hello-world` prints its success message.
+
+If these fail, use the troubleshooting table below before building the project.
+
+### 4. Open the project in WSL
+
+For this existing Windows checkout, run in **WSL**:
+
+```bash
+cd /mnt/c/Users/escar/Music/minsuccs
+ls Dockerfile compose.yaml .env.docker.example
+```
+
+The three filenames should appear. Stay in this directory for all following project commands.
+
+For a teammate's new machine, clone into Linux home storage. Replace `YOUR_REPOSITORY_URL` with the team's repository URL:
+
+```bash
+sudo apt update
+sudo apt install -y git
+mkdir -p ~/projects
+cd ~/projects
+git clone "YOUR_REPOSITORY_URL" minsuccs
+cd minsuccs
+```
+
+Use one checkout consistently. A clone in `~/projects/minsuccs` and the checkout under `/mnt/c/Users/...` are different folders; CMS source edits belong to the checkout you started Docker from. Migration of existing Docker data is covered in the [backup/restore guide](docs/DOCKER.md#move-an-existing-docker-installation-to-another-pc).
+
+### 5. Configure the private Docker environment
+
+In **WSL**, create `.env.docker` only if it does not already exist:
+
+```bash
+sudo apt update
+sudo apt install -y nano
+if [ ! -f .env.docker ]; then cp .env.docker.example .env.docker; fi
+id -u
+id -g
+nano .env.docker
+```
+
+Set the UID/GID to the two numbers printed above. A typical configuration is:
+
+```dotenv
+DOCKER_PORT=8080
+DOCKER_APP_URL=http://127.0.0.1:8080
+DOCKER_UID=1000
+DOCKER_GID=1000
+```
+
+Save and exit Nano. Matching the Linux user's UID/GID lets the CMS write its content/blueprint bind mounts. Preserve the remaining example settings. Staff passwords can stay blank: first startup generates strong private passwords automatically.
+
+Keep the existing `.env` for your native installation. Docker uses `.env.docker` and its own SQLite/storage volumes. Include `--env-file .env.docker` on the Compose commands below so the selected port and build UID/GID are applied.
+
+### 6. Build and start the project
+
+In **WSL**, check the configuration and start:
+
+```bash
+docker compose --env-file .env.docker config --quiet
 docker compose --env-file .env.docker up -d --build
 docker compose --env-file .env.docker ps
+docker compose --env-file .env.docker logs --tail=80 app
+```
+
+The first build downloads images/packages and compiles PHP extensions; allow it to finish. Later builds reuse cached layers. `config --quiet` returns without output when valid. The `app` container should eventually show **healthy** in `ps`. Look for **Docker initialization complete** in the logs.
+
+The build installs locked dependencies. Startup applies every migration, checks the schema, seeds the three staff roles and warms Statamic's Stache. You do not need to run `composer install`, `npm install` or `php artisan serve` on Windows.
+
+With **Route B**, keep a Kali terminal open while developing. For a terminal that stays attached to the application logs, run:
+
+```bash
+docker compose --env-file .env.docker up
+```
+
+Use another WSL terminal for the next steps. Ctrl+C in the attached terminal stops the app. With Route A, keep Docker Desktop running.
+
+### 7. Get credentials and open the application
+
+In a second **WSL terminal**, open the same project folder, then run:
+
+```bash
 docker compose --env-file .env.docker exec --user www-data app php docker/credentials.php
 docker compose --env-file .env.docker exec --user www-data app php artisan ccs:check
 ```
 
-Open **http://127.0.0.1:8080/login**. Fresh Docker startup applies all migrations and seeds only these accounts, with generated private passwords:
+The first command prints initial staff passwords. The schema check should report **Database schema ready**. In your **Windows browser**, open:
 
-| Account | Email | Page |
+| Open | Address |
+| --- | --- |
+| Website | http://127.0.0.1:8080 |
+| Shared sign in | http://127.0.0.1:8080/login |
+| Admin CMS | http://127.0.0.1:8080/cp |
+| Fines workspace | http://127.0.0.1:8080/fines |
+| Super admin | http://127.0.0.1:8080/super-admin/dashboard |
+
+Fresh Docker databases seed only these staff identities:
+
+| Account | Initial email | Destination |
 | --- | --- | --- |
 | CMS admin | `admin@minsuccs.test` | `/cp` |
 | Fines staff | `fines@minsuccs.test` | `/fines` |
 | Super admin | `superadmin@minsuccs.test` | `/super-admin/dashboard` |
 
-Use the credentials command above to see initial passwords. They are separate from existing MySQL credentials. No students, fines or grades are seeded. SQLite, uploads and the app key survive container recreation in named volumes. CMS content/blueprint edits appear in the checkout. The original `.env` and MySQL database remain separate.
+Passwords are generated per installation and differ from the native MySQL accounts. The credentials command shows bootstrap passwords; changing a password in account settings does not update that file. Only admin enters Statamic Core; fines and super admin use their Laravel areas.
 
-For collaboration, clone the repo, use your own `.env.docker` and database, work on a feature branch and share reviewed code/lock files through a pull request. After pulling changes or editing PHP/React, run `docker compose --env-file .env.docker up -d --build`. This setup serves built assets; it does not run Vite hot reload. Do not commit database files, environment secrets or backup archives. Full commands: [team workflow and moving PCs](docs/DOCKER.md#daily-development-and-collaboration).
+No students, fines or grades are seeded. SQLite, uploads and the app key survive container recreation in named volumes. CMS content/blueprint edits appear in the checkout. Student signup needs approved SMTP configuration; the default log mailer intentionally blocks OTP registration.
 
-Stop with `docker compose --env-file .env.docker down`; this preserves data. **Do not add `-v`** unless intentionally deleting the Docker database, key and uploads.
+### 8. Start again, update or stop
+
+After restarting Windows, open your WSL distribution and project directory. Start **Docker Desktop** for Route A, or run `sudo systemctl start docker` in Kali for Route B. Then:
+
+```bash
+docker compose --env-file .env.docker up -d
+docker compose --env-file .env.docker ps
+```
+
+Rebuild after pulling changes or editing PHP/React:
+
+```bash
+git pull --ff-only
+docker compose --env-file .env.docker up -d --build
+docker compose --env-file .env.docker exec --user www-data app php artisan ccs:check
+```
+
+Review or commit your work before pulling. This setup serves built frontend assets; rebuilding applies source changes. For tests inside Docker:
+
+```bash
+docker compose --env-file .env.docker exec --user www-data app sh docker/test.sh
+```
+
+The wrapper uses an isolated test database. Always use `--user www-data` for application CLI commands to keep cache/log files writable by the web process.
+
+Stop and remove containers while preserving the database/uploads:
+
+```bash
+docker compose --env-file .env.docker down
+```
+
+**Do not add `-v`** during normal updates: it deletes the database and application storage, including the key and uploads. Teammates share reviewed source and both lock files through Git; each has private `.env.docker` and database state. See [collaboration and backups](docs/DOCKER.md).
+
+### 9. WSL/Docker troubleshooting
+
+| Problem | What to do |
+| --- | --- |
+| WSL installation error / virtualization unavailable | Enable BIOS/UEFI virtualization, update WSL and restart Windows. Check [Microsoft's WSL troubleshooting](https://learn.microsoft.com/en-us/windows/wsl/troubleshooting). |
+| Distribution shows VERSION 1 | Convert it in PowerShell with `wsl --set-version kali-linux 2`, using the exact distribution name from `wsl --list --verbose`. |
+| `docker: command not found` | Route A: enable that distribution's Desktop integration and reopen WSL. Route B: complete the Kali package installation. |
+| Docker Client appears but no Server | Route A: start Desktop. Route B: run `sudo systemctl start docker`, then `docker version`. |
+| `System has not been booted with systemd` | Follow Route B's `/etc/wsl.conf` instructions, restart WSL and check PID 1. |
+| Docker socket permission denied | Route B: add the Linux user to the docker group and reopen the WSL session. Check `id -nG` includes `docker`. |
+| `docker compose` is unavailable | Route A: update Desktop. Route B: install `docker-compose-plugin` from the configured Docker repository. |
+| `no configuration file provided` | Change to the project root; `ls compose.yaml` must find the file. |
+| Missing `.env.docker` | Complete Step 5 from the project root. Keep an existing environment file. |
+| Port 8080 is occupied | Set `DOCKER_PORT=8081` and `DOCKER_APP_URL=http://127.0.0.1:8081`, then run `up -d` again and browse port 8081. |
+| Container exited or unhealthy | Read `docker compose --env-file .env.docker logs --tail=120 app`. Fix the reported error before retrying; do not reset the database. |
+| CMS content is not writable | Match `DOCKER_UID/GID` to the checkout owner's Linux IDs and rebuild. Check source ownership; do not use chmod 777. |
+| Website stops after closing Kali | With native Engine, keep an active WSL session while developing; use the attached `docker compose ... up` command in Step 6. |
+| Browser cannot open port 8080 | Confirm the app is healthy and test `curl -I http://127.0.0.1:8080` inside WSL. If WSL responds but Windows does not, check WSL networking/firewall policies; do not use the container's private IP. |
+| Missing key when restoring a database | Restore matching SQLite and storage backups together; keep the original app key. See [restore instructions](docs/DOCKER.md#move-an-existing-docker-installation-to-another-pc). |
+
+Installation references checked on 2026-10-28: [Microsoft WSL](https://learn.microsoft.com/en-us/windows/wsl/install), [Docker Desktop + WSL](https://docs.docker.com/desktop/features/wsl/), and [Kali Docker](https://www.kali.org/docs/containers/installing-docker-on-kali/).
 
 ## Run the existing native MySQL project
 
