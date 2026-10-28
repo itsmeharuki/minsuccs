@@ -75,7 +75,7 @@ class FinesTest extends TestCase
         $this->get(self::PAGE)->assertSee('Juan Synthetic')->assertSee('75.50');
         $this->get(self::PAGE.'?q=SYN-001&status=unpaid')->assertSee('Absent from assembly');
         $this->get(self::PAGE.'?status=paid')->assertDontSee('Absent from assembly')->assertSee('No matching fines.');
-        $this->get('/cp/utilities/college-overview')->assertOk()->assertSee('Student fines')->assertSee('75.50');
+        $this->get('/cp/utilities/college-overview')->assertOk()->assertSee('Student fines');
     }
 
     public function test_super_admin_settles_and_reopens_a_fine(): void

@@ -23,6 +23,7 @@ use Statamic\Events\EntrySaving;
 use Statamic\Facades\CP\Nav;
 use Statamic\Facades\Entry;
 use Statamic\Facades\Utility;
+use Statamic\Statamic;
 
 class StatamicServiceProvider extends ServiceProvider
 {
@@ -36,11 +37,25 @@ class StatamicServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        Nav::extend(fn ($nav) => $nav->remove('Users'));
+        Statamic::externalStyle('/assets/css/cms-utilities.css');
+        Statamic::externalStyle('/assets/css/cms-workspace.css?v='.filemtime(public_path('assets/css/cms-workspace.css')));
+        Nav::extend(function ($nav) {
+            foreach (['Top Level', 'Content', 'Fields', 'Tools', 'Settings', 'Users'] as $section) {
+                $nav->remove($section);
+            }
+            $nav->topLevel('Overview')->route('utilities.college-overview')->icon('dashboard');
+            foreach (config('ccs_cms.collections') as $handle => $details) {
+                $nav->create($details['label'])->section('Website content')->route('collections.show', $handle)->icon('collections');
+            }
+            foreach (config('ccs_cms.student_tools') as $handle => $details) {
+                $nav->create($details['label'])->section('Student records')->route('utilities.'.$handle)->icon('users');
+            }
+            $nav->create('Account settings')->section('Account')->route('utilities.account-security')->icon('preferences');
+        });
         $this->app->booted(fn () => $this->app['router']->prependMiddlewareToGroup('statamic.cp.authenticated', RequireCmsAdministrator::class));
         Utility::extend(function () {
             $links = fn () => ['administrationRoute' => fn ($name, $parameters = []) => cp_route($name, $parameters)];
-            Utility::register('college_overview')->title('College overview')->description('College content and student directory.')->view('cms.overview', fn ($request) => [...app(AdministrationQueries::class)->overview($request), 'entries' => Entry::query()->count(), 'drafts' => Entry::query()->where('published', false)->count(), 'recent' => Entry::query()->orderBy('last_modified', 'desc')->limit(6)->get()]);
+            Utility::register('college_overview')->title('College overview')->description('Website content and student tools.')->view('cms.overview', fn () => [...app(AdministrationQueries::class)->studentCounts(), 'drafts' => Entry::query()->whereIn('collection', array_keys(config('ccs_cms.collections')))->where('published', false)->count(), 'recent' => Entry::query()->whereIn('collection', array_keys(config('ccs_cms.collections')))->orderBy('last_modified', 'desc')->limit(4)->get(), 'websiteCollections' => config('ccs_cms.collections'), 'studentTools' => config('ccs_cms.student_tools')]);
             Utility::register('student_directory')->title('Student directory')->description('Read-only institutional student records.')->view('administration.students', fn ($request) => [...app(AdministrationQueries::class)->students($request), ...$links()]);
             Utility::register('account_security')->title('Account settings')->description('Update your administrator password.')->view('administration.account', fn () => $links())->routes(fn ($router) => $router->put('password', [AuthController::class, 'password'])->middleware('throttle:5,1')->name('password'));
             Utility::register('student_approvals')->title('Student approvals')->description('Review email-verified student registrations.')->view('administration.approvals', fn ($request) => [...app(AdministrationQueries::class)->approvals($request), ...$links()])->routes(fn ($router) => $router->post('{id}/review', [CmsStudentApprovalController::class, 'update'])->whereNumber('id')->middleware('throttle:30,1')->name('review'));

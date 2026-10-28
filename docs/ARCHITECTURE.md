@@ -14,4 +14,6 @@ ADR 023 adds Laravel-only `fines` staff at `/fines` with fines CRUD/status updat
 
 See ADR 021 and [administration/removal boundaries](ADMINISTRATION.md). Core is the current single-CMS-user edition; live hosting and institutional UAT remain outstanding.
 
+ADR 025 limits the normal CMS workspace to implemented editorial/student tools. The sidebar and overview share `config/ccs_cms.php`; native collection page links use `collections.show`, while entry-list JSON endpoints remain internal. Unused configuration pages return to Overview and their mutations are denied by the application CMS gate. Native entry CRUD, metadata, licensing and single-user Core checks remain intact.
+
 Student registration uses encrypted relational drafts and hashed email OTPs. Verification creates inactive pending students; CMS approval activates them. See [registration operations](REGISTRATION.md).

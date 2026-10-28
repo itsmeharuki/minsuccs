@@ -605,6 +605,101 @@ test("native CMS renders admin tools and collections", async ({
     expect(errors).toEqual([]);
 });
 
+test("CMS dashboard links open real editors and unused configuration returns safely", async ({
+    page,
+}, info) => {
+    test.setTimeout(150000);
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    page.on("response", (response) => {
+        if (response.status() >= 500)
+            errors.push(`${response.status()} ${response.url()}`);
+    });
+    await login(page, "admin");
+    for (const [handle, label] of [
+        ["pages", "About & pages"],
+        ["programs", "Programs"],
+        ["faculty", "Faculty"],
+        ["announcements", "Announcements"],
+        ["news", "News"],
+        ["events", "Events"],
+        ["gallery", "Gallery"],
+    ]) {
+        await page.goto("/cp/utilities/college-overview");
+        const content = page.getByRole("navigation", {
+            name: "Website content",
+            exact: true,
+        });
+        await content
+            .getByRole("link", {
+                name: new RegExp(
+                    `^${label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`,
+                ),
+            })
+            .click();
+        await expect(page).toHaveURL(new RegExp(`/cp/collections/${handle}$`));
+        await expect(page.locator("body")).toContainText("Create Entry");
+        await fits(page);
+    }
+    for (const [slug, label] of [
+        ["student-approvals", "Student approvals"],
+        ["student-directory", "Student directory"],
+        ["student-fines", "Student fines"],
+    ]) {
+        await page.goto("/cp/utilities/college-overview");
+        await page
+            .getByRole("navigation", { name: "Student tools", exact: true })
+            .getByRole("link", { name: new RegExp(`^${label}`) })
+            .click();
+        await expect(page).toHaveURL(new RegExp(`/cp/utilities/${slug}$`));
+        await expect(
+            page.getByRole("heading", { name: label, exact: true }),
+        ).toBeVisible();
+    }
+    await page.goto("/cp/utilities/college-overview");
+    if (info.project.name === "desktop") {
+        await expect(
+            page.getByRole("link", { name: "Blueprints", exact: true }),
+        ).toHaveCount(0);
+        await expect(
+            page.getByRole("link", { name: "Fieldsets", exact: true }),
+        ).toHaveCount(0);
+        await expect(
+            page.getByRole("link", { name: "Utilities", exact: true }),
+        ).toHaveCount(0);
+        await page
+            .locator('a[href$="/cp/collections/news"]')
+            .filter({ visible: true })
+            .first()
+            .click();
+        await expect(page).toHaveURL(/\/cp\/collections\/news$/);
+        await page
+            .getByRole("link", { name: "Overview", exact: true })
+            .last()
+            .click();
+        await expect(
+            page.getByRole("heading", {
+                name: "College overview",
+                exact: true,
+            }),
+        ).toBeVisible();
+    }
+    await page.goto("/cp/preferences/nav/default/edit");
+    await expect(page).toHaveURL(/\/cp\/utilities\/college-overview$/);
+    await expect(
+        page.getByRole("heading", { name: "College overview", exact: true }),
+    ).toBeVisible();
+    await page.goto("/cp/utilities/college-overview");
+    await page.screenshot({
+        path: `docs/screenshots/cms-${info.project.name}.png`,
+        fullPage: true,
+    });
+    await page.locator(".cms-home-website").click();
+    await expect(page).toHaveURL("/");
+    await expect(page.locator("h1")).toBeVisible();
+    expect(errors).toEqual([]);
+});
+
 test("student registration requires email OTP and administrator approval", async ({
     page,
     browser,

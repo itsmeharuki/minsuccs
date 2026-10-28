@@ -140,3 +140,15 @@ Fines staff now see records/totals on the main page. Create/edit and account-pas
 - Actual Docker browser checks at 1440px, 390px and 320px confirmed initially hidden fine/password forms, both modal open/close flows, the dark green backdrop, no page overflow and no runtime errors. These read checks changed no student records or passwords.
 
 The changes add no role, CMS identity, migration, package or financial data source. Student privacy and native Statamic ownership remain unchanged.
+
+## Focused CMS workspace and navigation (ADR 025, 2026-10-28)
+
+The overview's Announcements/Events links pointed at `collections.entries.index`, a JSON listing API. They now use native `collections.show` pages, together with all seven collection shortcuts in the curated sidebar. The overview shows three relevant counts and direct content/student actions; fine totals and development notes were removed. Unused developer/structural sections are outside the normal workspace, and old links return to Overview with an explanation. Matching mutations are denied. Native entry CRUD, metadata, personal preferences and licensing remain available; no Statamic vendor or license-count code was patched.
+
+- **88 backend tests / 1,396 assertions passed on SQLite**, including three new navigation/feature-boundary regressions. Tests verify all twelve sidebar destinations, native collection page responses, unused GET/Inertia redirects, denied configuration writes, preserved licensing, draft/recent-entry visibility and existing role/grade/fine ownership.
+- **Six CMS browser tests passed** at 1440px, 390px and 320px in one run. Each viewport covers all seven native entry editors, draft/save/publish/unpublish/public visibility/logout, actual overview-link clicks, supported student tools, unused configuration recovery and return to the public React website. No browser runtime or HTTP 5xx errors occurred in those flows.
+- An initial actual Docker audit clicked 32 existing links. Standard pages rendered, but the overview collection shortcuts returned raw entry JSON rather than page headings. A separate developer blueprint route referenced a missing `show` method in the installed CMS; it is now routed outside the supported workspace without altering vendor code.
+- **26 actual Docker navigation clicks passed after rebuilding**, including sidebar and overview collection shortcuts, student tools and account settings. All seven collection destinations rendered their proper page headings; no runtime/5xx errors were recorded. These read checks created no content, students or fines.
+- Docker became healthy after its normal Composer platform and TypeScript/Vite production build checks. Pint, Prettier and whitespace checks passed. CMS screenshots were updated; unrelated screenshots were restored from their pre-run copies.
+
+README, registration/administration operations and architecture decisions now match the simplified navigation. Existing native MySQL data, three staff roles, the single CMS identity, content ownership and institution/provider acceptance boundaries are unchanged.

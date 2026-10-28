@@ -7,7 +7,7 @@ Owner-approved extensions (ADR 016/021/023). Roles are `student`, `admin`, `supe
 1. A student opens `/register` and supplies student ID, first/last/optional middle name, email, year, section and a confirmed password. Year choices are First year, Second year, Third year and Fourth year; the server rejects values outside 1–4.
 2. The student selects **Sign up**. The OTP form appears only after the registration request succeeds and an email code is sent. The draft is stored encrypted; no user/student is created and nothing appears in the approval queue yet.
 3. The student enters the six-digit code at `/register/verify`. Verification creates an email-verified, inactive, pending student. It does not log them in.
-4. An active admin opens **CMS → Utilities → Student approvals**, or a super admin opens **Laravel → Student approvals**, checks details and approves/rejects. Both use the same locked, audited service. Rejection requires a reason.
+4. An active admin opens **CMS → Student records → Student approvals**, or a super admin opens **Laravel → Student approvals**, checks details and approves/rejects. Both use the same locked, audited service. Rejection requires a reason.
 5. Approval activates the student account. Pending/rejected students cannot sign in or read student/grade pages. The registration status page can be refreshed from the original browser session.
 
 Review decisions and verified registrations are audited. Reviews lock the account and refuse stale/repeated decisions. Unique email and student ID constraints are rechecked during verification. The registration request cannot set roles, approval status or active flags.

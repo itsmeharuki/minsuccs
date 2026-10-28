@@ -474,11 +474,11 @@ The CMS is part of this project, not statamic.com. Old `/admin/*` links redirect
 
 ### Choose a collection
 
-Open **Collections**, then select the content you want to manage:
+Use **Website content** in the sidebar or overview, then choose the section you want to manage:
 
 | Collection | Appears on |
 | --- | --- |
-| Pages | `/about`, `/contact`, `/privacy`, `/accessibility` |
+| About & pages | `/about`, `/contact`, `/privacy`, `/accessibility` |
 | Programs | `/programs` and `/programs/{slug}`; homepage program list |
 | Faculty | `/faculty` and `/faculty/{slug}` |
 | Announcements | `/announcements`; matching student announcements; homepage public updates |
@@ -490,7 +490,7 @@ For Pages, use the exact slug `about`, `contact`, `privacy` or `accessibility` t
 
 ### Configure About CCS, Programs, Faculty and News
 
-Use **Collections → Public pages** for section introductions, then publish the entry:
+Use **Website content → About & pages** for section introductions, then publish the entry:
 
 | Page slug | Editable content |
 | --- | --- |
@@ -530,15 +530,14 @@ To remove an entry permanently, use its **Delete** action and confirm. Use unpub
 
 ### Admin tools
 
-Open **Utilities** in the CMS navigation:
+Use **Student records** and **Account** in the CMS sidebar. **Overview** returns to the dashboard:
 
 | Tool | Use |
 | --- | --- |
-| College overview | Content counts, student count and recently updated entries |
+| Overview | Pending registrations, student/draft counts and links to website sections |
 | Student directory | Search student records by name or student number; read-only |
 | Student approvals | Review email-verified pending registrations; approve or reject with a reason |
-| Staff accounts (Laravel) | Super admin only: create fines/super-admin staff and the one CMS admin |
-| Audit log | Super admin only: review administrative/editorial changes; read-only |
+| Student fines | Record fines and update paid, unpaid or waived status |
 | Account settings | Change your administrator password using your current password |
 
 Student accounts, enrollments, grades and audit records remain in the relational database (SQLite in Docker, MySQL in native hosting). Never enter private student records or grades into collection fields or public assets.
@@ -547,7 +546,7 @@ The current release includes a read-only own-grade student portal. Grade entry/i
 
 ## Student registration and approval
 
-Students open `/register`, enter their ID, name, email, year/section and password, then select **Sign up**. The OTP form opens after the request succeeds. Year choices are First year through Fourth year. Email verification does **not** sign them in. The verified registration waits in **CMS → Utilities → Student approvals**. An admin or super admin checks the details and approves or rejects it. Only approved, active students can sign in. A rejection requires a reason; pending/rejected registrations remain blocked even if an active flag is changed elsewhere.
+Students open `/register`, enter their ID, name, email, year/section and password, then select **Sign up**. The OTP form opens after the request succeeds. Year choices are First year through Fourth year. Email verification does **not** sign them in. The verified registration waits in **CMS → Student records → Student approvals**. An admin or super admin checks the details and approves or rejects it. Only approved, active students can sign in. A rejection requires a reason; pending/rejected registrations remain blocked even if an active flag is changed elsewhere.
 
 The single CMS **admin** manages editorial content, student approvals and fines. **super_admin** uses Laravel for the directory, approvals, fines, audit log, staff accounts and own settings. **fines** staff use `/fines` for student fine entry and updates, with no CMS, grades or approval access. Their entries are shared with admin/super admin and the owning student. Staff creation is under **Laravel → Staff accounts**, with one CMS account enforced. See [role separation and future CMS removal](docs/ADMINISTRATION.md).
 

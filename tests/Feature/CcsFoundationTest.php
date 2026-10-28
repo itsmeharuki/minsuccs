@@ -333,9 +333,12 @@ class CcsFoundationTest extends TestCase
     public function test_cms_read_surfaces_render_and_utilities_are_private_and_read_only(): void
     {
         $this->actingAs($this->user('admin'));
-        foreach (['/cp/collections', '/cp/assets', '/cp/globals', '/cp/navigation', '/cp/taxonomies', '/cp/fields/blueprints', '/cp/fields/fieldsets', '/cp/forms', '/cp/preferences/edit', '/cp/utilities'] as $path) {
+        foreach (['/cp/collections', '/cp/preferences/edit', '/cp/utilities/licensing'] as $path) {
             $response = $this->get($path);
             $this->assertSame(200, $response->status(), $path.' -> '.$response->headers->get('Location'));
+        }
+        foreach (['/cp/assets', '/cp/globals', '/cp/navigation', '/cp/taxonomies', '/cp/fields/blueprints', '/cp/fields/fieldsets', '/cp/forms', '/cp/utilities'] as $path) {
+            $this->get($path)->assertRedirect('/cp/utilities/college-overview');
         }
         foreach (['college-overview', 'student-directory', 'account-security'] as $tool) {
             $response = $this->get('/cp/utilities/'.$tool)->assertOk()->assertHeader('X-Robots-Tag', 'noindex, nofollow');

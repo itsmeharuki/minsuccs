@@ -17,9 +17,14 @@ final class AdministrationQueries
 
     public function overview(Request $request): array
     {
+        return $this->studentCounts() + ['fines' => app(FineReports::class)->summary()];
+    }
+
+    public function studentCounts(): array
+    {
         $this->authorize();
 
-        return ['students' => Student::count(), 'pending' => User::where('role', 'student')->where('approval_status', 'pending')->whereNotNull('email_verified_at')->count(), 'fines' => app(FineReports::class)->summary()];
+        return ['students' => Student::count(), 'pending' => User::where('role', 'student')->where('approval_status', 'pending')->whereNotNull('email_verified_at')->count()];
     }
 
     public function students(Request $request): array

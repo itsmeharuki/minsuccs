@@ -25,6 +25,16 @@ Role-specific styling and small form enhancements are in `public/assets/css/fine
 
 Historical migrations may have promoted earlier full-access admins to super_admin. Those accounts now use the Laravel destination. No existing account is automatically demoted or deleted. If more than one role=admin exists when deploying this change, the new migration stops with an explanatory error; reconcile the approved CMS identity before continuing.
 
+## CMS navigation and configuration
+
+The CMS sidebar contains **Overview**, seven **Website content** sections, three **Student records** tools and **Account settings**. `config/ccs_cms.php` supplies labels and descriptions for both navigation and overview links. Content links use native `collections.show` pages; `/collections/{handle}/entries` is the JSON listing endpoint and must not be used as a page link.
+
+Overview shows pending reviews, student count and content drafts, followed by content/student links. Recently edited entries appear only when available. Financial totals remain on Student fines; development/hosting notes stay in documentation.
+
+Unused schema, navigation, taxonomy, asset-container, globals, form-builder, updater, add-on, site and advanced navigation-preference screens are outside this workspace. Old GET links return to Overview; matching writes are denied. Native field metadata and updater-count requests remain available for the CP runtime. Native collection/entry editors, personal preferences and licensing access remain intact. Schema/configuration changes use reviewed project files; this does not enable Statamic Pro, alter native licensing middleware, create extra CMS identities or replace its editorial editor.
+
+For Docker, rebuild after pulling these changes. The same Laravel administration services still own approvals, students, fines and passwords. Existing super-admin/fines role restrictions remain enforced.
+
 ## Staff seeding
 
 Configure real approved identities and distinct strong passwords in private `.env`:
@@ -73,7 +83,7 @@ The super-admin menu is **Staff accounts**. Choose **Fines staff — Laravel** t
 2. Enter an existing student number, violation/reason, amount and issue date, then select **Record fine**. Unknown student numbers are rejected; the module does not invent a student or create a second balance store.
 3. Use search/status filters to find records. Select **Edit** to correct a record or mark it paid/waived; receipt/reference and settlement date follow the shared validation. Reopening unpaid clears settlement metadata.
 4. Every creation/update records the authenticated actor in the same transaction. There is no Delete action; waive a cancelled fine.
-5. Admin sees the entry at **CMS → Utilities → Student fines**; super admin sees it at **Laravel → Student fines**. Students see only their own charges in `/student/fines`. No additional publication step is required.
+5. Admin sees the entry at **CMS → Student records → Student fines**; super admin sees it at **Laravel → Student fines**. Students see only their own charges in `/student/fines`. No additional publication step is required.
 6. **Account settings** at `/fines/settings` changes only the operator's password.
 
 ## Shared operations
