@@ -258,13 +258,17 @@ The first command prints initial staff passwords. The schema check should report
 
 Fresh Docker databases seed only these staff identities:
 
-| Account | Initial email | Destination |
-| --- | --- | --- |
-| CMS admin | `admin@minsuccs.test` | `/cp` |
-| Fines staff | `fines@minsuccs.test` | `/fines` |
-| Super admin | `superadmin@minsuccs.test` | `/super-admin/dashboard` |
+#### Current Docker seeded credentials
 
-Passwords are generated per installation and differ from the native MySQL accounts. The credentials command shows bootstrap passwords; changing a password in account settings does not update that file. Only admin enters Statamic Core; fines and super admin use their Laravel areas.
+Verified on the existing local Docker installation on 2026-10-28. Sign in at http://127.0.0.1:8080/login.
+
+| Account | Email | Password | Destination |
+| --- | --- | --- | --- |
+| CMS admin | `admin@minsuccs.test` | `Ccs9!925697fdf4474470710abd568c61e731` | `/cp` |
+| Fines staff | `fines@minsuccs.test` | `Ccs9!fb47e194dc44c2a3967ff4a33db04eb4` | `/fines` |
+| Super admin | `superadmin@minsuccs.test` | `Ccs9!44545f5537f5203ffe592e31d0bf4c39` | `/super-admin/dashboard` |
+
+These are local development credentials for the current Docker volumes, not fixed seeder defaults. A fresh installation on another PC generates its own passwords; run `docker/credentials.php` using the command above on that PC. Restoring the existing paired volumes preserves these credentials unless a password was changed. The credentials command shows bootstrap passwords; changing a password in account settings does not update that file. Only admin enters Statamic Core; fines and super admin use their Laravel areas.
 
 No students, fines or grades are seeded. SQLite, uploads and the app key survive container recreation in named volumes. CMS content/blueprint edits appear in the checkout. Student signup needs approved SMTP configuration; the default log mailer intentionally blocks OTP registration.
 
@@ -343,6 +347,18 @@ Keep the terminal open. Press `Ctrl+C` to stop the server.
 | Super admin — Laravel | http://127.0.0.1:8000/super-admin/dashboard |
 | Fines staff — Laravel | http://127.0.0.1:8000/fines |
 | Student dashboard | http://127.0.0.1:8000/student/dashboard |
+
+### Current native MySQL seeded credentials
+
+Verified on the existing local MySQL installation on 2026-10-28. Sign in at http://127.0.0.1:8000/login. These passwords differ from the Docker installation above.
+
+| Account | Email | Password | Destination |
+| --- | --- | --- | --- |
+| CMS admin | `admin@minsuccs.test` | `Cc9!e6979cbc37745fbde5ac` | `/cp` |
+| Fines staff | `fines@minsuccs.test` | `Fn9!4022f297665c5ccb59be` | `/fines` |
+| Super admin | `superadmin@minsuccs.test` | `Cc9!a8450b613de6fb9a9d7c` | `/super-admin/dashboard` |
+
+These are existing local development accounts, not credentials automatically created by a new native installation. New native installations use the explicit staff seeding instructions below. No account/password reset is needed to use the existing installation.
 
 Use the built assets for normal local use; Vite does not need to run. If dependencies or assets are missing, complete the installation below.
 
