@@ -16,8 +16,12 @@
     <link rel="icon" href="{{ asset('assets/images/ccslogo.png') }}">
     @include('administration._styles')
     <link rel="stylesheet" href="{{ asset('assets/css/super-admin.css') }}">
+    @if($finesArea)
+        <link rel="stylesheet" href="{{ asset('assets/css/fines-portal.css') }}?v={{ filemtime(public_path('assets/css/fines-portal.css')) }}">
+        <script src="{{ asset('assets/js/fines-portal.js') }}?v={{ filemtime(public_path('assets/js/fines-portal.js')) }}" defer></script>
+    @endif
 </head>
-<body>
+<body @class(['fines-area' => $finesArea])>
     <a class="skip-link" href="#main">Skip to content</a>
     <aside class="administration-sidebar">
         <a class="administration-brand" href="{{ route($homeRoute) }}">
@@ -36,7 +40,7 @@
         </div>
     </aside>
     <div class="administration-workspace">
-        <header class="administration-header"><span>{{ $sections[$section] }}</span><span>{{ auth()->user()->name }}<small>{{ $areaLabel }}</small></span></header>
+        <header class="administration-header"><span>@if($finesArea)<small class="workspace-college">CCS / Fines staff</small>@endif{{ $sections[$section] }}</span><span class="workspace-user">@if($finesArea)<span class="user-initial" aria-hidden="true">{{ mb_substr(auth()->user()->name, 0, 1) }}</span>@endif<span>{{ auth()->user()->name }}<small>{{ $areaLabel }}</small></span></span></header>
         <main id="main">
             @if($section === 'dashboard')
                 <section class="ccs-cms">
@@ -54,6 +58,10 @@
                     </div>
                     <div class="administration-actions"><a href="{{ route('super-admin.approvals') }}">Review student registrations</a><a href="{{ route('super-admin.accounts') }}">View administrator accounts</a></div>
                 </section>
+            @elseif($finesArea && $section === 'fines')
+                @include('administration.fines-workspace')
+            @elseif($finesArea && $section === 'settings')
+                @include('administration.fines-account')
             @else
                 @include('administration.'.$views[$section])
             @endif

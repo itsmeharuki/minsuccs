@@ -61,9 +61,27 @@ test("fines staff records shared student fines without administrator access", as
         exact: true,
     });
     await expect(staffNav.getByRole("link")).toHaveCount(2);
+    await expect(page.locator("#fine-dialog")).toBeHidden();
+    await expect(
+        page.getByLabel("Student number", { exact: true }),
+    ).toBeHidden();
+    await expect(page.locator("[data-settlement]")).toBeHidden();
+    await expect(page.locator('[name="settled_on"]')).toBeDisabled();
+    await page
+        .getByRole("link", { name: "Record a fine", exact: false })
+        .click();
+    await expect(
+        page.getByLabel("Student number", { exact: true }),
+    ).toBeFocused();
+    await expect(
+        page.getByRole("dialog", { name: "Record a fine", exact: true }),
+    ).toBeVisible();
     await page
         .getByLabel("Student number", { exact: true })
         .fill("SYNTHETIC-BROWSER-ONLY");
+    await expect(page.locator("[data-student-name]")).toHaveText(
+        "Synthetic Student",
+    );
     await page.getByLabel("Violation", { exact: true }).fill(violation);
     await page.getByLabel("Amount (₱)", { exact: true }).fill("35.75");
     await page.getByLabel("Staff notes", { exact: false }).fill(note);
@@ -77,6 +95,11 @@ test("fines staff records shared student fines without administrator access", as
     await page
         .getByRole("combobox", { name: "Status", exact: true })
         .selectOption("paid");
+    await expect(page.locator("[data-settlement]")).toBeVisible();
+    await expect(page.locator('[name="settled_on"]')).toBeEnabled();
+    await page.screenshot({
+        path: `docs/screenshots/fines-modal-${info.project.name}.png`,
+    });
     await page
         .getByLabel("Receipt or approval reference", { exact: false })
         .fill(`SYN-${info.project.name}`);
@@ -84,6 +107,16 @@ test("fines staff records shared student fines without administrator access", as
     await expect(
         page.getByRole("row").filter({ hasText: violation }),
     ).toContainText("Paid");
+    await page
+        .getByRole("navigation", { name: "Fine status", exact: true })
+        .getByRole("link", { name: "Paid", exact: true })
+        .click();
+    await page.getByRole("searchbox", { name: "Search fines" }).fill(violation);
+    await page.getByRole("button", { name: "Search", exact: true }).click();
+    await expect(page).toHaveURL(/status=paid/);
+    await expect(page.locator(".fines-table tbody tr")).toHaveCount(1);
+    await expect(page.locator(".fine-row-action a")).toBeVisible();
+    await fits(page);
     await page.screenshot({
         path: `docs/screenshots/fines-staff-${info.project.name}.png`,
         fullPage: true,
@@ -120,6 +153,136 @@ test("fines staff records shared student fines without administrator access", as
         page.getByText(violation, { exact: true }).filter({ visible: true }),
     ).toBeVisible();
     await expect(page.locator("body")).not.toContainText(note);
+});
+
+test("fines form keeps errors visible and works without enhancement", async ({
+    page,
+    browser,
+}) => {
+    await login(page, "fines");
+    await page
+        .getByRole("link", { name: "Record a fine", exact: false })
+        .click();
+    await page
+        .getByLabel("Student number", { exact: true })
+        .fill("UNKNOWN-SYNTHETIC-ID");
+    await page
+        .getByLabel("Violation", { exact: true })
+        .fill("Synthetic validation check");
+    await page.getByLabel("Amount (₱)", { exact: true }).fill("12.50");
+    await page
+        .getByRole("button", { name: "Record fine", exact: true })
+        .click();
+    await expect(page.getByRole("alert")).toContainText(
+        "No student has this student number",
+    );
+    await expect(
+        page.getByLabel("Student number", { exact: true }),
+    ).toHaveAttribute("aria-invalid", "true");
+    await expect(
+        page.getByLabel("Student number", { exact: true }),
+    ).toBeFocused();
+    await expect(page.getByLabel("Violation", { exact: true })).toHaveValue(
+        "Synthetic validation check",
+    );
+    await expect(
+        page.getByRole("button", { name: "Record fine", exact: true }),
+    ).toBeEnabled();
+    await fits(page);
+    const context = await browser.newContext({
+        storageState: await page.context().storageState(),
+        javaScriptEnabled: false,
+    });
+    const plainPage = await context.newPage();
+    await plainPage.goto("/fines?create=1");
+    await expect(
+        plainPage.getByRole("heading", { name: "Student fines", exact: true }),
+    ).toBeVisible();
+    await expect(
+        plainPage.getByLabel("Date paid or waived", { exact: true }),
+    ).toBeVisible();
+    await expect(
+        plainPage.getByRole("button", { name: "Record fine", exact: true }),
+    ).toBeEnabled();
+    await context.close();
+});
+
+test("fines modals trap focus, close cleanly and preserve filters", async ({
+    page,
+}) => {
+    await login(page, "fines");
+    await page.goto("/fines?status=unpaid&q=Synthetic");
+    const trigger = page.getByRole("link", {
+        name: "Record a fine",
+        exact: false,
+    });
+    const dialog = page.locator("#fine-dialog");
+    await expect(dialog).toBeHidden();
+    await trigger.click();
+    await expect(dialog).toBeVisible();
+    const backdrop = await dialog.evaluate(
+        (element) => getComputedStyle(element, "::backdrop").backgroundColor,
+    );
+    expect(backdrop).toBe("rgba(7, 43, 30, 0.78)");
+    expect(
+        await page.evaluate(() =>
+            document.documentElement.classList.contains("fine-modal-open"),
+        ),
+    ).toBeTruthy();
+    for (let i = 0; i < 12; i++) {
+        await page.keyboard.press("Tab");
+        expect(
+            await dialog.evaluate((element) =>
+                element.contains(document.activeElement),
+            ),
+        ).toBeTruthy();
+    }
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(trigger).toBeFocused();
+    await expect(page).toHaveURL(/status=unpaid/);
+    await expect(page).toHaveURL(/q=Synthetic/);
+    await expect(page).not.toHaveURL(/[?&]create=/);
+    await trigger.click();
+    await dialog.getByRole("link", { name: "Cancel", exact: true }).click();
+    await expect(dialog).toBeHidden();
+    await trigger.click();
+    await page.mouse.click(5, 5);
+    await expect(dialog).toBeHidden();
+    await page.goto("/fines/settings");
+    await expect(
+        page.getByLabel("Current password", { exact: true }),
+    ).toBeHidden();
+    await page
+        .getByRole("link", { name: "Change password", exact: true })
+        .click();
+    const passwordDialog = page.getByRole("dialog", {
+        name: "Change password",
+        exact: true,
+    });
+    await expect(passwordDialog).toBeVisible();
+    await expect(
+        page.getByLabel("Current password", { exact: true }),
+    ).toBeFocused();
+    await page
+        .getByLabel("Current password", { exact: true })
+        .fill("WrongPassword12345");
+    await page
+        .getByLabel("New password", { exact: true })
+        .fill("DifferentSecurePass123456");
+    await page
+        .getByLabel("Confirm new password", { exact: true })
+        .fill("DifferentSecurePass123456");
+    await passwordDialog
+        .getByRole("button", { name: "Update password", exact: true })
+        .click();
+    await expect(passwordDialog).toBeVisible();
+    await expect(passwordDialog.getByRole("alert")).toBeVisible();
+    await passwordDialog
+        .getByRole("link", { name: "Close password form" })
+        .click();
+    await expect(page.locator("#password-dialog")).toBeHidden();
+    await fits(page);
 });
 
 const routes = [

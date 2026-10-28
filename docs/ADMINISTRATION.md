@@ -15,6 +15,14 @@ Statamic Pro is disabled. The CMS repository's query/find/all/email/current-user
 
 Fines staff are also Laravel-only users, excluded from CMS lookup/count and denied `/cp`, `/super-admin`, `/student`, grade access, registration approvals, the full audit log and staff account creation. Their Laravel workspace exposes only student names/numbers needed to record fines. Admin/super-admin interfaces and owning students read those same fine rows; staff notes stay private from students.
 
+### Fines workspace
+
+`/fines` shows college-wide outstanding balance, students with unpaid fines and collected totals. Search and status filters narrow the record list, not these totals. The main page shows records only; mobile shows complete record cards with visible status and Edit actions. **Record a fine** opens a modal and focuses the student-number field. **Edit** opens the existing record in the same modal layout. Account settings show an account summary with **Change password** opening a separate password modal.
+
+The white modal uses a dark CCS-green backdrop, yellow accent and green actions. Keyboard focus stays inside while open; Escape, Cancel, Close or a backdrop click dismisses it and restores focus to the opener. Closing preserves the list's search/status/page context. Invalid submissions reopen the modal with retained fine fields and linked errors. The form confirms a matching student's name, pairs amount/date inputs, and reveals settlement details for Paid/Waived. Without JavaScript, the create/edit/password links render an open dialog with normal server forms and navigation-based Close/Cancel. Create/update actions, private notes and password changes retain their existing shared forms/services; no separate financial data source or CMS identity is introduced.
+
+Role-specific styling and small form enhancements are in `public/assets/css/fines-portal.css` and `public/assets/js/fines-portal.js`. They load only in the fines area. After updating a Docker checkout, rebuild with `docker compose --env-file .env.docker up -d --build` to serve the updated templates/assets.
+
 Historical migrations may have promoted earlier full-access admins to super_admin. Those accounts now use the Laravel destination. No existing account is automatically demoted or deleted. If more than one role=admin exists when deploying this change, the new migration stops with an explanatory error; reconcile the approved CMS identity before continuing.
 
 ## Staff seeding

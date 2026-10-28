@@ -116,3 +116,27 @@ The earlier full browser suite remains the latest broad editorial/OTP run; this 
 - PHP formatting, Compose configuration and whitespace checks pass. Windows Desktop and native Kali installation instructions are source-checked documentation; no Docker Desktop installation or separate physical Kali machine acceptance is claimed. Native Engine in WSL requires an open Linux session while developing.
 
 Docker is the local collaboration environment. Production shared-hosting/MySQL acceptance, live SMTP and institutional acceptance remain separate.
+
+## Fines staff UI follow-up (2026-10-28)
+
+The fines-only Laravel presenter now has a CCS yellow/orange banner, summary cards, records/form columns on desktop, mobile record cards, labelled status badges, search/reset controls, record pagination and compact entry/edit fields. The existing shared fine form now supplies explicit labels, field-level errors and retained input to all three staff presenters. Small role-specific JavaScript confirms student names, reveals settlement fields for paid/waived records, focuses the entry field/error field and disables the submit button while submitting. Forms retain server validation and work without enhancement. Academic services, records, authorization and one-CMS-admin behavior are unchanged.
+
+- **23 backend tests / 334 assertions passed** covering FinesRoleTest, FinesTest and AdministrationSeparationTest, including shared visibility, student ownership, validation, settlement transitions, audit entries and role isolation.
+- **12 distinct targeted browser cases passed across 1440px, 390px and 320px**, including the staff fine lifecycle/search/status filters, field state/student confirmation, invalid-ID field errors and retained values, JavaScript-disabled form rendering, CMS fine entry, student visibility and super-admin/CMS separation. The initial desktop entry-link focus check found the browser's default fragment focus overriding the input focus; the handler now explicitly scrolls/focuses the form. Eleven initial cases passed; the final three-viewport fines lifecycle rerun passed after the fix.
+- Updated `fines-staff-desktop.png`, `fines-staff-mobile.png` and `fines-staff-small-mobile.png` screenshots were visually reviewed. Other screenshot artifacts were restored from their pre-run copies.
+- JavaScript syntax, Prettier and whitespace checks passed. Docker rebuilt successfully, including its normal TypeScript/Vite production build and Composer platform checks, and the updated app became healthy on port 8080.
+- **31 actual Docker HTTP/browser smoke checks passed** after rebuild: public pages, all three real seeded staff logins, allowed/forbidden role routes and private-file denial, with no browser runtime errors. These checks created normal sessions and no student/fine records.
+
+No real student/fine records were created by the isolated backend/browser fixtures. This is a presentation/form-interaction change; Statamic's editorial ownership and academic privacy remain unchanged.
+
+## Fines modal forms (2026-10-28)
+
+Fines staff now see records/totals on the main page. Create/edit and account-password forms open in native dialogs with a dark CCS-green backdrop, white surface and yellow accent. Dialogs support explicit Tab/Shift+Tab wrapping, Escape, Cancel, Close, backdrop dismissal, restored opener focus, page scroll locking and preserved filter/search/page context. Fine/password errors reopen the appropriate dialog; entered fine data is retained. JavaScript-disabled links use server-rendered open dialogs and navigation-based dismissal. Admin/super-admin presenters retain their existing forms through shared fine/password partials; authorization and data ownership are unchanged.
+
+- **23 backend tests / 334 assertions passed** for fines, staff role separation and shared administration.
+- **12 distinct targeted browser cases passed** across desktop 1440px, mobile 390px and small mobile 320px: fine creation/edit/payment, CMS/student shared visibility, invalid fine fields, no-JavaScript form fallback, modal focus/dismissal/filter preservation and failed-password modal reopening. Nine cases passed initially; the final three modal-interaction cases passed after explicit focus wrapping and a close-event-aware URL expectation were added.
+- Updated the three main fines-workspace screenshots and added `fines-modal-{desktop,mobile,small-mobile}.png`; desktop and mobile modal presentation was visually reviewed. Other screenshot artifacts were restored from pre-run copies.
+- JavaScript syntax, Prettier and whitespace checks passed. Docker rebuilt and became healthy, including its normal Composer platform and TypeScript/Vite build checks.
+- Actual Docker browser checks at 1440px, 390px and 320px confirmed initially hidden fine/password forms, both modal open/close flows, the dark green backdrop, no page overflow and no runtime errors. These read checks changed no student records or passwords.
+
+The changes add no role, CMS identity, migration, package or financial data source. Student privacy and native Statamic ownership remain unchanged.

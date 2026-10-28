@@ -1,0 +1,1192 @@
+.fines-area {
+    --fine-ink: #20382e;
+    --fine-muted: #66736b;
+    --fine-line: #e2e8e1;
+    background: #f6f8f4;
+    color: var(--fine-ink);
+    line-height: 1.5;
+}
+.fines-area .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+.fines-area .administration-sidebar {
+    width: 238px;
+    padding: 28px 18px 18px;
+    border-top-color: #f4c542;
+}
+.fines-area .administration-brand {
+    gap: 8px;
+    font-size: 13px;
+}
+.fines-area .administration-brand img {
+    width: 58px;
+    height: 58px;
+}
+.fines-area .navigation-caption {
+    margin: 42px 12px 14px;
+    font-size: 10px;
+}
+.fines-area .administration-sidebar nav a {
+    padding: 12px 14px;
+    border-radius: 8px;
+}
+.fines-area .administration-sidebar nav a[aria-current] {
+    background: #fff5ce;
+    box-shadow: inset 3px 0 #e88b24;
+}
+.fines-area .sidebar-footer {
+    font-size: 12px;
+}
+.fines-area .administration-workspace {
+    margin-left: 238px;
+}
+.fines-area .administration-header {
+    min-height: 86px;
+    padding: 18px 32px;
+    border-top: 0;
+    font-weight: 600;
+}
+.fines-area .administration-header .workspace-college {
+    margin: 0 0 3px;
+    font-weight: 400;
+    font-size: 10px;
+    letter-spacing: 0.03em;
+}
+.fines-area .workspace-user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 500;
+    min-width: 0;
+}
+.fines-area .workspace-user > span:last-child {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.fines-area .user-initial {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    border-radius: 50%;
+    background: #edf4eb;
+    color: #176b46;
+    font-weight: 700;
+}
+.fines-area main {
+    max-width: 1640px;
+    padding: 28px 32px 42px;
+}
+.fines-area .administration-workspace > footer {
+    background: transparent;
+    border-color: var(--fine-line);
+}
+.fines-workspace h1,
+.fines-workspace h2,
+.fines-workspace h3,
+.fines-workspace p {
+    margin: 0;
+}
+.fines-intro {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    padding: 25px 28px;
+    border: 1px solid #f1df9b;
+    border-left: 4px solid #e88b24;
+    border-radius: 12px;
+    background: #fff8dc;
+}
+.fines-workspace .fines-eyebrow {
+    color: #73603b;
+    font-size: 10px;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    font-weight: 650;
+    margin-bottom: 6px;
+}
+.fines-intro h1 {
+    font-size: clamp(25px, 2.6vw, 32px);
+    line-height: 1.25;
+    font-weight: 650;
+    letter-spacing: -0.035em;
+    color: #214d38;
+}
+.fines-intro p:last-child {
+    color: #686346;
+    margin-top: 7px;
+    font-size: 13px;
+}
+.fines-primary-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    padding: 11px 17px;
+    min-height: 44px;
+    border-radius: 7px;
+    background: #176b46;
+    color: #fff;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 12px;
+    white-space: nowrap;
+}
+.fines-primary-link:hover {
+    background: #115237;
+}
+.fines-primary-link span {
+    font-size: 18px;
+    font-weight: 400;
+}
+.fines-feedback {
+    padding: 12px 16px;
+    border: 1px solid #bad8c0;
+    border-radius: 8px;
+    background: #edf7ee;
+    margin-top: 18px;
+    font-size: 13px;
+}
+.fines-feedback-error {
+    border-color: #ecc3b7;
+    background: #fff3ee;
+    color: #9a3925;
+}
+.fines-totals {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin: 22px 0;
+}
+.fine-total {
+    padding: 21px 23px;
+    background: #fff;
+    border: 1px solid var(--fine-line);
+    border-radius: 10px;
+    position: relative;
+    overflow: hidden;
+}
+.fine-total::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 3px;
+    background: #edb449;
+}
+.fine-total-unpaid::before {
+    background: #e88b24;
+}
+.fine-total-paid::before {
+    background: #237953;
+}
+.fine-total > span {
+    font-size: 12px;
+    color: #57675d;
+}
+.fine-total strong {
+    display: block;
+    margin: 8px 0 3px;
+    font-size: clamp(25px, 2.5vw, 34px);
+    letter-spacing: -0.045em;
+    line-height: 1.25;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+.fine-total-unpaid strong {
+    color: #985221;
+}
+.fine-total-paid strong {
+    color: #176b46;
+}
+.fine-total small {
+    color: var(--fine-muted);
+    font-size: 11px;
+}
+.fines-columns {
+    display: block;
+}
+.fines-panel {
+    min-width: 0;
+    background: #fff;
+    border: 1px solid var(--fine-line);
+    border-radius: 11px;
+    overflow: hidden;
+}
+.fines-panel-heading {
+    padding: 23px 23px 19px;
+}
+.fines-panel-heading h2 {
+    font-size: 17px;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.fines-panel-heading > p:last-child,
+.fines-panel-heading > div > p {
+    margin-top: 5px;
+    color: var(--fine-muted);
+    font-size: 12px;
+}
+.fines-count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 25px;
+    padding: 2px 7px;
+    border-radius: 5px;
+    background: #eef3ec;
+    color: #4a6552;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0;
+}
+.fines-toolbar {
+    padding: 0 23px 20px;
+}
+.fines-tabs {
+    display: flex;
+    gap: 3px;
+    padding: 4px;
+    margin-bottom: 17px;
+    background: #f4f6f2;
+    border-radius: 8px;
+    width: max-content;
+    max-width: 100%;
+}
+.fines-tabs a {
+    padding: 7px 14px;
+    text-decoration: none;
+    color: #657369;
+    font-size: 12px;
+    font-weight: 500;
+    border: 1px solid transparent;
+    border-radius: 5px;
+    min-height: 34px;
+    display: inline-flex;
+    align-items: center;
+}
+.fines-tabs a[aria-current] {
+    background: #fff;
+    border-color: #dfe6dc;
+    color: #176b46;
+    box-shadow: 0 1px 2px #20382e08;
+    font-weight: 650;
+}
+.fines-tabs a:hover {
+    color: #176b46;
+}
+.fines-search {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+}
+.fines-search > div {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+}
+.fines-search svg {
+    position: absolute;
+    left: 12px;
+    top: 13px;
+    color: #7a877d;
+    pointer-events: none;
+}
+.fines-search input {
+    width: 100%;
+    min-width: 0;
+    height: 44px;
+    border: 1px solid #d6dfd3;
+    border-radius: 7px;
+    padding: 10px 10px 10px 37px;
+    color: var(--fine-ink);
+    background: #fff;
+    font-size: 12px;
+}
+.fines-search input::placeholder {
+    color: #687565;
+}
+.fines-search button {
+    border: 1px solid #ccd8c8;
+    background: #fff;
+    color: #31563e;
+    border-radius: 7px;
+    padding: 8px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.fines-search button:hover {
+    background: #f4f7f1;
+}
+.fines-search-note {
+    margin-top: 10px !important;
+    color: var(--fine-muted);
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+.fines-search-note a {
+    display: inline-block;
+    margin-left: 10px;
+}
+.fines-table-wrap {
+    overflow-x: auto;
+}
+.fines-table {
+    border-collapse: collapse;
+    width: 100%;
+    table-layout: fixed;
+    font-size: 12px;
+    text-align: left;
+}
+.fines-table th {
+    background: #f8faf6;
+    border-block: 1px solid var(--fine-line);
+    color: #65725e;
+    font-size: 10px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    font-weight: 600;
+    padding: 11px 12px;
+}
+.fines-table th:first-child {
+    width: 45%;
+    padding-left: 23px;
+}
+.fines-table th:nth-child(2) {
+    width: 23%;
+}
+.fines-table th:nth-child(3) {
+    width: 21%;
+}
+.fines-table th:last-child {
+    width: 11%;
+}
+.fines-table td {
+    padding: 19px 12px;
+    border-bottom: 1px solid #edf0e9;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+}
+.fines-table td:first-child {
+    padding-left: 23px;
+}
+.fines-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+.fines-table tbody tr:hover {
+    background: #fdfdf8;
+}
+.fines-table .fine-row-editing {
+    background: #fffae8;
+}
+.fine-person strong {
+    font-weight: 600;
+    display: block;
+    font-size: 12px;
+}
+.fine-student-number {
+    display: block;
+    font-size: 10px;
+    color: #65725e;
+    margin-top: 2px;
+}
+.fine-reason {
+    display: block;
+    margin-top: 9px;
+    color: #566356;
+    line-height: 1.5;
+}
+.fine-issued {
+    display: block;
+    color: #65725e;
+    font-size: 10px;
+    margin-top: 4px;
+}
+.fine-money {
+    font-weight: 650;
+    color: #304e37;
+    font-variant-numeric: tabular-nums;
+}
+.fine-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 7px;
+    border-radius: 5px;
+    font-size: 10px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+.fine-badge::before {
+    content: "";
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: currentColor;
+}
+.fine-badge-unpaid {
+    background: #fff1dc;
+    color: #95531b;
+}
+.fine-badge-paid {
+    background: #eaf4e9;
+    color: #326a43;
+}
+.fine-badge-waived {
+    background: #f0f1ed;
+    color: #66705e;
+}
+.fine-settled-date {
+    display: block;
+    font-size: 9px;
+    color: #65725e;
+    margin-top: 5px;
+}
+.fine-row-action a {
+    display: inline-block;
+    min-height: 32px;
+    padding: 2px 0 8px;
+    color: #286746;
+    font-size: 11px;
+    text-underline-offset: 4px;
+}
+.fines-pagination {
+    padding: 16px 23px;
+    border-top: 1px solid var(--fine-line);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    font-size: 10px;
+    color: #65725e;
+}
+.fines-pagination > div {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+.fines-pagination a {
+    font-size: 11px;
+    font-weight: 500;
+}
+.fines-empty {
+    padding: 42px 25px 48px;
+    text-align: center;
+    border-top: 1px solid #edf0e9;
+}
+.fines-empty-mark {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    background: #fff6d6;
+    color: #bb842e;
+    border: 1px solid #f3e4b6;
+    border-radius: 11px;
+    margin: 0 auto 15px;
+    font-size: 22px;
+}
+.fines-empty h3 {
+    font-size: 14px;
+    font-weight: 600;
+}
+.fines-empty p {
+    font-size: 12px;
+    margin: 7px auto 15px;
+    max-width: 270px;
+    color: var(--fine-muted);
+}
+.fines-empty a {
+    font-size: 12px;
+    text-underline-offset: 4px;
+}
+.fines-entry {
+    border-top: 3px solid #edb548;
+}
+.fines-entry .fines-panel-heading {
+    padding-bottom: 5px;
+}
+.fines-entry .fines-eyebrow {
+    font-size: 9px;
+    color: #a0702b;
+}
+.fines-entry .fine-entry-form {
+    padding: 16px 23px 20px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 17px 12px;
+    max-width: none;
+}
+.fines-area .fine-field {
+    min-width: 0;
+}
+.fines-area .fine-field-wide {
+    grid-column: 1 / -1;
+}
+.fines-area .fine-field label {
+    display: block;
+    font-size: 11px;
+    color: #41563e;
+    font-weight: 600;
+    margin: 0 0 7px;
+    line-height: 1.5;
+}
+.fines-area .fine-field input,
+.fines-area .fine-field select,
+.fines-area .fine-field textarea {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    padding: 10px 11px;
+    border: 1px solid #d6dfd3;
+    border-radius: 6px;
+    color: var(--fine-ink);
+    background: #fff;
+    font-size: 12px;
+    height: 43px;
+}
+.fines-area .fine-field textarea {
+    resize: vertical;
+    height: 76px;
+    min-height: 76px;
+}
+.fines-area .fine-field input::placeholder,
+.fines-area .fine-field textarea::placeholder {
+    color: #687565;
+}
+.fines-area .fine-field input[aria-invalid],
+.fines-area .fine-field select[aria-invalid],
+.fines-area .fine-field textarea[aria-invalid] {
+    border-color: #b75a43;
+}
+.fines-area .fine-field small {
+    display: block;
+    font-size: 10px;
+    line-height: 1.5;
+    color: #65725e;
+    margin-top: 6px;
+}
+.fines-area .fine-field [data-matched] {
+    color: #176b46;
+    font-weight: 500;
+}
+.fines-area .fine-field-error {
+    display: block;
+    color: #a13d29;
+    font-size: 11px;
+    margin-top: 6px;
+}
+.fines-area .fine-settlement {
+    display: grid;
+    gap: 15px;
+    background: #f8faf5;
+    border: 1px solid #e5ebdf;
+    padding: 14px;
+    border-radius: 7px;
+}
+.fines-area [hidden] {
+    display: none !important;
+}
+.fines-area .fine-form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    padding-top: 2px;
+}
+.fines-area .fine-form-actions button {
+    width: 100%;
+    min-height: 44px;
+    padding: 11px 16px;
+    border: 0;
+    border-radius: 6px;
+    background: #176b46;
+    color: #fff;
+    font-weight: 600;
+    font-size: 12px;
+    cursor: pointer;
+}
+.fines-area .fine-form-actions button:hover {
+    background: #115237;
+}
+.fines-area .fine-form-actions button:disabled {
+    opacity: 0.7;
+    cursor: wait;
+}
+.fines-area .fine-form-actions a {
+    font-size: 11px;
+    margin: 0 auto;
+    text-underline-offset: 4px;
+}
+.fines-workspace .fines-entry-note {
+    padding: 14px 23px 18px;
+    border-top: 1px solid #edf0e9;
+    font-size: 10px;
+    color: #65725e;
+    line-height: 1.7;
+    background: #fcfdf9;
+}
+.fines-area #fine-form {
+    scroll-margin-top: 24px;
+}
+.fines-area main > .ccs-cms {
+    max-width: 720px;
+    padding: 28px;
+    margin: 0;
+    border-top: 3px solid #edb548;
+}
+.fines-area main > .ccs-cms h1 {
+    font-size: 25px;
+    letter-spacing: -0.025em;
+}
+.fines-area main > .ccs-cms > p {
+    color: var(--fine-muted);
+    font-size: 13px;
+}
+.fines-area main > .ccs-cms input {
+    border-color: #d6dfd3;
+    border-radius: 6px;
+}
+@media (min-width: 1700px) {
+    .fines-columns {
+        grid-template-columns: minmax(0, 1.8fr) minmax(360px, 1fr);
+    }
+}
+@media (max-width: 1180px) and (min-width: 901px) {
+    .fines-area .administration-sidebar {
+        width: 205px;
+        padding-inline: 12px;
+    }
+    .fines-area .administration-brand {
+        font-size: 11px;
+    }
+    .fines-area .administration-brand img {
+        width: 45px;
+        height: 45px;
+    }
+    .fines-area .administration-workspace {
+        margin-left: 205px;
+    }
+    .fines-area main {
+        padding-inline: 20px;
+    }
+    .fines-columns {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .fines-entry .fine-entry-form {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .fines-entry .fine-entry-form .fine-field-wide:not(.fine-form-actions) {
+        grid-column: auto;
+    }
+    .fines-entry .fine-entry-form .fine-settlement {
+        grid-column: 1 / -1;
+        grid-template-columns: 1fr 1fr;
+    }
+}
+@media (max-width: 900px) {
+    .fines-area .administration-sidebar {
+        width: auto;
+        padding: 15px 22px 12px;
+        border-top-width: 4px;
+    }
+    .fines-area .administration-brand {
+        font-size: 13px;
+    }
+    .fines-area .administration-brand img {
+        width: 52px;
+        height: 52px;
+    }
+    .fines-area .navigation-caption {
+        margin: 17px 0 9px;
+        font-size: 9px;
+    }
+    .fines-area .administration-sidebar nav {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+    }
+    .fines-area .administration-sidebar nav a {
+        padding: 10px 12px;
+    }
+    .fines-area .sidebar-footer {
+        margin-top: 10px;
+        padding-top: 8px;
+    }
+    .fines-area .sidebar-footer a,
+    .fines-area .sidebar-footer button {
+        padding: 7px 10px;
+        font-size: 11px;
+        min-height: 34px;
+    }
+    .fines-area .administration-workspace {
+        margin-left: 0;
+    }
+    .fines-area .administration-header {
+        padding: 14px 22px;
+        min-height: 72px;
+    }
+    .fines-area main {
+        padding: 22px 20px 30px;
+    }
+    .fines-columns {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .fines-intro {
+        padding: 21px;
+    }
+    .fines-intro h1 {
+        font-size: 27px;
+    }
+    .fines-totals {
+        gap: 10px;
+    }
+    .fine-total {
+        padding: 18px 16px;
+    }
+    .fine-total > span {
+        font-size: 11px;
+    }
+    .fine-total strong {
+        font-size: 26px;
+    }
+    .fines-entry .fine-entry-form {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+@media (max-width: 560px) {
+    .fines-area .administration-sidebar {
+        padding-inline: 18px;
+    }
+    .fines-area .administration-header {
+        padding-inline: 18px;
+        gap: 14px;
+        font-size: 12px;
+    }
+    .fines-area .workspace-user {
+        max-width: 53%;
+        font-size: 11px;
+        gap: 7px;
+    }
+    .fines-area .user-initial {
+        width: 28px;
+        height: 28px;
+        flex-basis: 28px;
+    }
+    .fines-area .administration-header small {
+        font-size: 9px;
+    }
+    .fines-area main {
+        padding: 16px 14px 26px;
+    }
+    .fines-intro {
+        display: block;
+        padding: 21px 19px;
+    }
+    .fines-intro p:last-child {
+        font-size: 12px;
+        max-width: 260px;
+    }
+    .fines-primary-link {
+        margin-top: 17px;
+        min-height: 40px;
+    }
+    .fines-totals {
+        grid-template-columns: 1fr 1fr;
+        margin: 16px 0;
+        gap: 10px;
+    }
+    .fine-total {
+        padding: 16px;
+    }
+    .fine-total-unpaid {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: center;
+        column-gap: 10px;
+    }
+    .fine-total-unpaid > span {
+        grid-column: 1;
+    }
+    .fine-total-unpaid strong {
+        grid-column: 2;
+        grid-row: 1 / 3;
+        font-size: clamp(24px, 7vw, 32px);
+        max-width: 175px;
+        text-align: right;
+    }
+    .fine-total-unpaid small {
+        grid-column: 1;
+    }
+    .fine-total > span {
+        line-height: 1.5;
+        display: block;
+    }
+    .fine-total strong {
+        font-size: 25px;
+    }
+    .fine-total small {
+        font-size: 9px;
+    }
+    .fines-columns {
+        gap: 18px;
+    }
+    .fines-panel-heading {
+        padding: 20px 18px 16px;
+    }
+    .fines-toolbar {
+        padding: 0 18px 18px;
+    }
+    .fines-tabs {
+        width: 100%;
+        justify-content: space-between;
+    }
+    .fines-tabs a {
+        padding: 7px 10px;
+        min-height: 36px;
+        font-size: 11px;
+    }
+    .fines-search {
+        gap: 6px;
+    }
+    .fines-search input {
+        font-size: 11px;
+        padding-left: 32px;
+    }
+    .fines-search svg {
+        left: 10px;
+        width: 15px;
+    }
+    .fines-search button {
+        padding-inline: 10px;
+        font-size: 11px;
+    }
+    .fines-table-wrap {
+        overflow: visible;
+    }
+    .fines-table {
+        display: block;
+    }
+    .fines-table thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+    .fines-table tbody {
+        display: block;
+    }
+    .fines-table tbody tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 13px 10px;
+        padding: 19px 18px;
+        border-top: 1px solid var(--fine-line);
+    }
+    .fines-table tbody tr td {
+        display: block;
+        padding: 0;
+        border: 0;
+    }
+    .fines-table tbody tr td:first-child {
+        padding: 0;
+    }
+    .fine-person {
+        grid-column: 1 / -1;
+    }
+    .fine-person strong {
+        font-size: 13px;
+    }
+    .fine-person .fine-reason {
+        margin-top: 7px;
+    }
+    .fine-money {
+        grid-column: 1;
+        align-self: center;
+        font-size: 17px;
+    }
+    .fine-money::before {
+        content: attr(data-label);
+        display: block;
+        color: #7b8574;
+        font-size: 9px;
+        font-weight: 400;
+        margin-bottom: 2px;
+    }
+    .fine-state {
+        grid-column: 2;
+        grid-row: 2;
+        align-self: center;
+        text-align: right;
+    }
+    .fine-row-action {
+        grid-column: 1 / -1;
+        border-top: 1px solid #f0f2eb !important;
+        padding-top: 7px !important;
+    }
+    .fine-row-action a {
+        display: block;
+        padding: 5px 0;
+        min-height: 32px;
+    }
+    .fine-badge {
+        font-size: 11px;
+        padding: 4px 8px;
+    }
+    .fines-pagination {
+        padding: 14px 18px;
+        font-size: 9px;
+        gap: 6px;
+        flex-wrap: wrap;
+    }
+    .fines-empty {
+        padding: 32px 20px;
+    }
+    .fines-entry .fine-entry-form {
+        padding: 16px 18px 20px;
+        gap: 16px 10px;
+    }
+    .fines-area .fine-field input,
+    .fines-area .fine-field select,
+    .fines-area .fine-field textarea {
+        font-size: 16px;
+        padding-inline: 9px;
+    }
+    .fines-area .fine-field label {
+        font-size: 11px;
+    }
+    .fines-area .fine-field input[type="date"] {
+        font-size: 13px;
+    }
+    .fines-workspace .fines-entry-note {
+        padding-inline: 18px;
+    }
+    .fines-area main > .ccs-cms {
+        padding: 22px 18px;
+    }
+    .fines-area .administration-workspace > footer {
+        padding-inline: 18px;
+        font-size: 10px;
+    }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .fines-area a,
+    .fines-area button {
+        transition:
+            background-color 0.15s,
+            color 0.15s;
+    }
+}
+
+/* Native dialogs keep the workspace focused on records. */
+html.fine-modal-open {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+}
+.fines-area .staff-modal {
+    position: fixed;
+    inset: 50% auto auto 50%;
+    transform: translate(-50%, -50%);
+    width: min(620px, calc(100% - 40px));
+    max-width: none;
+    max-height: calc(100dvh - 48px);
+    margin: 0;
+    padding: 0;
+    border: 1px solid #d8e3d5;
+    border-top: 4px solid #f4c542;
+    border-radius: 13px;
+    background: #fff;
+    color: var(--fine-ink);
+    box-shadow: 0 28px 85px #062b2359;
+    overflow: auto;
+    overscroll-behavior: contain;
+}
+.fines-area .staff-modal::backdrop {
+    background: rgb(7 43 30 / 78%);
+    backdrop-filter: blur(3px);
+}
+.fines-area .staff-modal-heading {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 23px 26px 20px;
+    background: #fff;
+    border-bottom: 1px solid var(--fine-line);
+}
+.fines-area .staff-modal-heading h2 {
+    font-size: 21px;
+    letter-spacing: -0.025em;
+    margin: 0;
+}
+.fines-area .staff-modal-heading p:last-child {
+    font-size: 12px;
+    color: var(--fine-muted);
+    margin-top: 5px;
+}
+.fines-area .staff-modal-close {
+    flex: 0 0 34px;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border: 1px solid #dce5d9;
+    border-radius: 7px;
+    background: #f7faf5;
+    color: #43634d;
+    font-size: 24px;
+    line-height: 1;
+    text-decoration: none;
+}
+.fines-area .staff-modal-close:hover {
+    background: #eaf2e7;
+}
+.fines-area .staff-modal .fine-entry-form {
+    padding: 23px 26px 24px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 16px;
+}
+.fines-area .staff-modal .fine-entry-form .fine-field-wide {
+    grid-column: 1 / -1;
+}
+.fines-area .staff-modal .fine-entry-form .fine-settlement {
+    grid-template-columns: 1fr 1fr;
+}
+.fines-area .staff-modal .fine-field label {
+    font-size: 12px;
+}
+.fines-area .staff-modal .fine-field input,
+.fines-area .staff-modal .fine-field select,
+.fines-area .staff-modal .fine-field textarea {
+    font-size: 13px;
+}
+.fines-area .staff-modal .fine-form-actions {
+    border-top: 1px solid var(--fine-line);
+    padding-top: 18px;
+    justify-content: flex-end;
+}
+.fines-area .staff-modal .fine-form-actions button {
+    width: auto;
+    padding-inline: 24px;
+    order: 2;
+}
+.fines-area .staff-modal .fine-form-actions a {
+    margin: 0;
+    padding: 10px 17px;
+    border: 1px solid #d6dfd3;
+    border-radius: 6px;
+    font-size: 12px;
+    text-decoration: none;
+}
+.fines-area .staff-modal .fines-feedback {
+    margin: 18px 26px 0;
+}
+.fines-area .staff-password-modal {
+    width: min(500px, calc(100% - 40px));
+}
+.fines-area .staff-password-modal .ccs-cms {
+    padding: 5px 26px 24px;
+    border: 0;
+    border-radius: 0;
+}
+.fines-area .staff-password-modal .ccs-cms label {
+    font-size: 12px;
+}
+.fines-area .staff-password-modal .ccs-cms input {
+    min-height: 44px;
+}
+.fines-area .password-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+    padding-top: 8px;
+}
+.fines-area .password-form-actions button {
+    order: 2;
+    font-size: 12px;
+}
+.fines-area .password-form-actions a {
+    font-size: 12px;
+}
+.fines-area .fines-account-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 22px;
+    padding: 26px;
+    margin-top: 24px;
+}
+.fines-account-card h2 {
+    font-size: 18px;
+    overflow-wrap: anywhere;
+}
+.fines-account-card p {
+    margin: 6px 0 12px;
+    font-size: 13px;
+    color: var(--fine-muted);
+    overflow-wrap: anywhere;
+}
+@media (max-width: 560px) {
+    .fines-area .staff-modal,
+    .fines-area .staff-password-modal {
+        width: calc(100% - 24px);
+        max-height: calc(100dvh - 24px);
+        border-radius: 10px;
+    }
+    .fines-area .staff-modal-heading {
+        padding: 19px 18px 17px;
+        gap: 10px;
+    }
+    .fines-area .staff-modal-heading h2 {
+        font-size: 20px;
+    }
+    .fines-area .staff-modal .fine-entry-form {
+        padding: 20px 18px;
+        gap: 17px 10px;
+    }
+    .fines-area .staff-modal .fine-entry-form .fine-settlement {
+        grid-template-columns: 1fr;
+    }
+    .fines-area .staff-modal .fine-field input,
+    .fines-area .staff-modal .fine-field select,
+    .fines-area .staff-modal .fine-field textarea {
+        font-size: 16px;
+    }
+    .fines-area .staff-modal .fine-field input[type="date"] {
+        font-size: 13px;
+    }
+    .fines-area .staff-modal .fines-feedback {
+        margin-inline: 18px;
+    }
+    .fines-area .staff-password-modal .ccs-cms {
+        padding-inline: 18px;
+    }
+    .fines-area .fines-account-card {
+        display: block;
+        padding: 22px 20px;
+    }
+    .fines-account-card .fines-primary-link {
+        margin-top: 18px;
+    }
+}
