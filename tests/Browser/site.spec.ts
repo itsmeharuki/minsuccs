@@ -362,6 +362,29 @@ for (const path of routes)
             });
         }
         if (path === "/") {
+            const models = page.locator("img[data-hero-models]");
+            await expect(models).toBeVisible();
+            await expect
+                .poll(() =>
+                    models.evaluate(
+                        (image: HTMLImageElement) =>
+                            image.complete && image.naturalWidth > 0,
+                    ),
+                )
+                .toBeTruthy();
+            const photoBox = await models.boundingBox();
+            const introBox = await page.locator(".hero-rise").boundingBox();
+            expect(photoBox).not.toBeNull();
+            expect(introBox).not.toBeNull();
+            if (info.project.name === "desktop") {
+                expect(photoBox!.x).toBeGreaterThanOrEqual(
+                    introBox!.x + introBox!.width,
+                );
+            } else {
+                expect(photoBox!.y).toBeGreaterThanOrEqual(
+                    introBox!.y + introBox!.height - 8,
+                );
+            }
             const hero = page.locator("img[data-campus-photo]");
             await expect(hero).toBeAttached();
             expect(

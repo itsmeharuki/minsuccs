@@ -134,6 +134,42 @@
     }
 }
 
+/* The alpha mask blends the supplied cutout into the campus photo, including at its cropped waist. */
+.home-hero-grid {
+    display: grid;
+    align-items: center;
+}
+.home-hero-portrait {
+    align-self: end;
+    width: min(100%, 26rem);
+    margin: -0.5rem auto 0;
+    padding-top: 0.5rem;
+}
+.home-hero-models {
+    display: block;
+    width: 100%;
+    height: auto;
+    mask-image: linear-gradient(to bottom, #000 0%, #000 76%, transparent 100%);
+    -webkit-mask-image: linear-gradient(
+        to bottom,
+        #000 0%,
+        #000 76%,
+        transparent 100%
+    );
+}
+@media (min-width: 768px) {
+    .home-hero-with-photo {
+        grid-template-columns: 1.05fr 1fr;
+        gap: 1.5rem;
+        min-height: 36rem;
+    }
+    .home-hero-portrait {
+        width: 100%;
+        max-width: 34rem;
+        margin: 0 0 1rem;
+    }
+}
+
 /* One orchestrated entrance on the homepage hero; everything else moves only in response to the user. */
 @keyframes hero-rise {
     from {

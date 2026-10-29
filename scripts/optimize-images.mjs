@@ -6,10 +6,22 @@ const source = "public/assets/images";
 const out = `${source}/optimized`;
 mkdirSync(out, { recursive: true });
 
+// Supplied homepage models: preserve transparency and frame both people at the waist.
+await sharp("public/images/ccs model.png")
+    .extract({ left: 140, top: 0, width: 800, height: 790 })
+    .webp({ quality: 85, alphaQuality: 95 })
+    .toFile(`${out}/ccs-models-800.webp`);
+
 for (const width of [768, 1280, 1920, 2560]) {
     const photo = sharp(`${source}/campus-background.jpg`).resize({ width });
-    await photo.clone().webp({ quality: 72 }).toFile(`${out}/campus-${width}.webp`);
-    await photo.clone().avif({ quality: 50 }).toFile(`${out}/campus-${width}.avif`);
+    await photo
+        .clone()
+        .webp({ quality: 72 })
+        .toFile(`${out}/campus-${width}.webp`);
+    await photo
+        .clone()
+        .avif({ quality: 50 })
+        .toFile(`${out}/campus-${width}.avif`);
 }
 for (const [file, name] of [
     ["ccslogo.png", "ccs-logo"],

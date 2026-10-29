@@ -16,7 +16,7 @@ class InitializeWebsite extends Command
 
     public function handle(): int
     {
-        foreach (['ccs-logo' => 'ccs-logo-512', 'school-seal' => 'school-seal-512', 'campus' => 'campus-1920', 'dean' => 'dean-800'] as $name => $source) {
+        foreach (['ccs-logo' => 'ccs-logo-512', 'school-seal' => 'school-seal-512', 'campus' => 'campus-1920', 'dean' => 'dean-800', 'ccs-models' => 'ccs-models-800'] as $name => $source) {
             $path = 'identity/'.$name.'.webp';
             if (! Storage::disk('editorial')->exists($path)) {
                 Storage::disk('editorial')->put($path, file_get_contents(public_path('assets/images/optimized/'.$source.'.webp')));

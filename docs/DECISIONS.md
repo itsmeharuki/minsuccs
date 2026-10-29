@@ -230,3 +230,10 @@ The only writable media container is ccs_media, on an isolated public editorial 
 The existing supplied logos, campus photo, dean portrait/name and owner-provided statistics are migrated as initial CMS values. Lorem ipsum is removed; dean display starts disabled until an approved message exists. ccs:initialize-website copies missing supplied images without overwriting files and initializes existing public page copy once, preserving published entries and drafts with matching slugs. Docker runs it during startup. It does not create sample faculty, student, fine, news or event records. Website settings saves are immediate and audited; collection publication still uses the native workflow.
 
 Globals/entries and their uploaded images must be preserved and moved together. The later pure-Laravel migration must export current globals, media and references and replace SiteContentReader; the legacy database snapshot is not a silent duplicate settings source. Documentation records the CMS/public-field mapping, setup, upload limits and the fact that this public asset library does not make files private when an entry is unpublished.
+
+
+## ADR 030 — Homepage people photo and responsive public layout (2026-10-29)
+
+The owner requested the supplied public/images CCS models on the right of the homepage, framed at the waist with a seamless lower edge and professional mobile presentation. An optimized transparent WebP derivative preserves the original; a CSS alpha mask fades the crop into the existing campus background. Desktop uses two columns and narrow screens stack the photo after the introduction/buttons. Mobile spacing, touch targets and scrollable navigation are refined.
+
+The photo remains editorial content in Website settings, normalized by SiteContentReader into the existing image DTO. Clearing the selection hides it; initialization copies only a missing derivative and preserves owner assets. No roles, academic records, grade privacy, publication rules or CMS ownership boundaries change.

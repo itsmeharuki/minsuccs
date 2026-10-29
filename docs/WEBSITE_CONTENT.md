@@ -7,7 +7,7 @@ The public website reads CMS-authored data through application content contracts
 | Website feature | CMS location | Public output |
 | --- | --- | --- |
 | University/college names, short names, logos, campus background | Website settings → Identity | Public header/footer, homepage, sign-in and registration branding; department logo also supplies the browser icon |
-| Homepage heading, introduction (also search description), buttons, quick links, portal banner | Website settings → Homepage | Homepage |
+| Homepage heading, introduction (also search description), people photo, buttons, quick links, portal banner | Website settings → Homepage | Homepage |
 | Dean name, position, photo and message | Website settings → Dean message | Homepage, when Show dean message is enabled and a message is present |
 | Statistic labels and values | Website settings → Statistics | Homepage, when Show statistics is enabled |
 | Address, email, phone and map link | Website settings → Contact | Contact page |
@@ -30,6 +30,10 @@ On a narrow screen, use the three-dot menu beside the Website settings tabs to o
 4. Save Draft, or enable Published and choose Save & Publish. A draft profile stays out of public listings and direct detail routes.
 
 The same cover-image control is available on the other collections. In a single-image field, remove the existing selection before uploading a replacement. Removing a selection does not delete the file. The native asset editor can manage alt text and captions; gallery captions appear under their photos.
+
+## Homepage people photo
+
+The homepage people photo is managed in Website settings → Homepage. The supplied `public/images/ccs model.png` has a transparent, optimized waist-up derivative; `npm run images` rebuilds it and initialization copies it into the editorial library without replacing existing files. A CSS alpha mask softly blends its lower edge into the campus background. Use a transparent PNG/WebP framed at the waist for replacements. Clear the selection to hide it. Desktop places the photo on the right; mobile stacks it below the introduction and buttons.
 
 ## Dean message
 

@@ -89,6 +89,7 @@ class WebsiteContentTest extends TestCase
         $values = $response->json('props.values');
         $values['hero_title'] = 'Synthetic homepage title';
         $values['hero_description'] = 'Synthetic search description';
+        $values['hero_image'] = [$this->upload('homepage.png')];
         $values['dean_enabled'] = true;
         $values['dean_name'] = 'Synthetic dean';
         $values['dean_message'] = "First approved paragraph.\n\nSecond approved paragraph.";
@@ -99,6 +100,7 @@ class WebsiteContentTest extends TestCase
         $this->get('/')->assertInertia(fn (Assert $page) => $page->where('site.home.title', 'Synthetic homepage title')->where('site.dean.name', 'Synthetic dean')->where('site.dean.enabled', true)->where('site.navigation.main.0.label', 'Synthetic news link')->where('site.footer.description', 'Synthetic footer')->where('site.branding.departmentLogo.url', '/storage/editorial/identity/ccs-logo.webp'));
         $this->get('/')->assertSee('content="Synthetic search description"', false)->assertSee('rel="icon" href="/storage/editorial/identity/ccs-logo.webp"', false);
         $this->get('/contact')->assertInertia(fn (Assert $page) => $page->where('site.contact.email', 'contact@example.test'));
+        $this->get('/')->assertInertia(fn (Assert $page) => $page->where('site.home.photo.url', '/storage/editorial/homepage.png'));
         $this->assertDatabaseHas('audit_logs', ['action' => 'website.settings_updated']);
         $values['dean_message'] = '';
         $this->patchJson('/cp/globals/site/variables', $values)->assertUnprocessable();
@@ -107,10 +109,12 @@ class WebsiteContentTest extends TestCase
         $this->patchJson('/cp/globals/site/variables', $values)->assertUnprocessable();
         $values['primary_url'] = '/programs';
         $values['dean_enabled'] = false;
+        $values['hero_image'] = [];
         $values['statistics_enabled'] = false;
         $values['dean_message'] = 'Unpublished message draft';
         $this->patchJson('/cp/globals/site/variables', $values)->assertSuccessful();
         $this->get('/')->assertInertia(fn (Assert $page) => $page->where('site.dean.enabled', false)->where('site.dean.message', '')->where('site.dean.photo', null)->has('site.statistics.items', 0));
+        $this->get('/')->assertInertia(fn (Assert $page) => $page->where('site.home.photo', null));
     }
 
     public function test_other_roles_cannot_upload_or_change_website_settings_and_setup_preserves_edits(): void
