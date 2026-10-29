@@ -92,6 +92,7 @@ if [[ "$mode" == portal ]]; then
     artisan migrate --force --isolated
     artisan ccs:check
 fi
+artisan statamic:stache:clear
 artisan ccs:initialize-website
 # Hostinger's static server needs traversal to approved public media only.
 # Private siblings and configuration retain their restrictive permissions.
@@ -101,7 +102,9 @@ find "$shared/storage/app/public" -type f -exec chmod 644 {} +
 artisan config:cache
 artisan route:cache
 artisan view:cache
-artisan statamic:stache:refresh
+# Fresh processes avoid carrying collection objects across the cache reset.
+artisan statamic:stache:clear
+artisan statamic:stache:warm
 cp "$release/deploy/hostinger/index.php" "$base/index-$stamp.tmp"
 sed "s|https://ccs.example.edu.ph|$url|g" "$release/deploy/hostinger/public.htaccess" > "$base/htaccess-$stamp.tmp"
 chmod 644 "$base/index-$stamp.tmp" "$base/htaccess-$stamp.tmp"
