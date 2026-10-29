@@ -7,16 +7,23 @@ use App\Domain\Academics\Student;
 use App\Domain\Content\Contracts\AnnouncementReader;
 use App\Domain\Content\Contracts\EventReader;
 use App\Domain\Content\Contracts\PageReader;
+use App\Domain\Fines\StudentFines;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 
 class PortalController
 {
     public function __construct(private AnnouncementReader $announcements, private EventReader $events) {}
 
-    public function dashboard(Request $request)
+    public function dashboard(Request $request, StudentFines $fines)
     {
-        return Inertia::render('student/Portal', ['section' => 'dashboard', 'announcements' => $this->announcements->announcements('students'), 'events' => $this->events->events('students')]);
+        return Inertia::render('student/Portal', ['section' => 'dashboard', 'announcements' => $this->announcements->announcements('students'), 'events' => $this->events->events('students'), 'fineSummary' => $fines->summary($request->user())]);
+    }
+
+    public function fines(Request $request, StudentFines $fines)
+    {
+        return Inertia::render('student/Portal', ['section' => 'fines', 'fines' => $fines->forStudent($request->user()), 'fineSummary' => $fines->summary($request->user())]);
     }
 
     public function grades(Request $request, ReleasedGrades $grades)
@@ -40,6 +47,42 @@ class PortalController
     public function profile(Request $request)
     {
         return Inertia::render('student/Portal', ['section' => 'profile', 'profile' => Student::where('user_id', $request->user()->id)->first()?->only('student_number', 'program', 'year_level', 'section')]);
+    }
+
+    public function updateAvatar(Request $request)
+    {
+        $request->validate([
+            'avatar' => ['required', 'image', 'mimes:jpeg,png,webp,jpg', 'max:5120'],
+        ]);
+
+        $user = $request->user();
+
+        if ($user->avatar && Storage::disk('public')->exists($user->avatar)) {
+            Storage::disk('public')->delete($user->avatar);
+        }
+
+        $file = $request->file('avatar');
+        $ext = $file->getClientOriginalExtension() ?: 'webp';
+        $filename = $user->id.'_'.time().'.'.$ext;
+
+        Storage::disk('public')->putFileAs('avatars', $file, $filename);
+
+        $user->forceFill(['avatar' => 'avatars/'.$filename])->save();
+
+        return back()->with('success', 'Profile picture updated successfully.');
+    }
+
+    public function destroyAvatar(Request $request)
+    {
+        $user = $request->user();
+
+        if ($user->avatar && Storage::disk('public')->exists($user->avatar)) {
+            Storage::disk('public')->delete($user->avatar);
+        }
+
+        $user->forceFill(['avatar' => null])->save();
+
+        return back()->with('success', 'Profile picture removed.');
     }
 
     public function settings()

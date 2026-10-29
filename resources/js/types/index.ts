@@ -18,6 +18,7 @@ export type User = {
     name: string;
     email: string;
     role: "admin" | "super_admin" | "student";
+    avatar?: string | null;
 };
 export type Shared = {
     auth: { user: User | null };
@@ -49,3 +50,14 @@ export type Editorial = {
     venue: string | null;
     updated_at: string;
 };
+export type FineStatus = "unpaid" | "paid" | "waived";
+export type FineRow = {
+    id: number;
+    violation: string;
+    amount: string;
+    issued_on: string;
+    status: FineStatus;
+    settled_on: string | null;
+    reference: string | null;
+};
+export type StudentFineSummary = { unpaid_total: string; unpaid_count: number };

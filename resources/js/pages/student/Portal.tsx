@@ -1,6 +1,7 @@
 import { Link, usePage } from "@inertiajs/react";
 import { ArrowLeft, Info } from "lucide-react";
 import PortalLayout from "@/layouts/PortalLayout";
+import ProfileAvatarEditor from "@/components/student/ProfileAvatarEditor";
 import {
     Article,
     ContentCards,
@@ -11,6 +12,8 @@ import {
     Panel,
     PasswordForm,
     Pager,
+    peso,
+    StatusBadge,
     TextLink,
     labels,
 } from "@/components/shared";
@@ -24,7 +27,14 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table";
-import type { Content, ContentList, Pagination, Shared } from "@/types";
+import type {
+    Content,
+    ContentList,
+    FineRow,
+    Pagination,
+    Shared,
+    StudentFineSummary,
+} from "@/types";
 type Grade = {
     code: string;
     title: string;
@@ -42,6 +52,8 @@ type Props = {
     records?: ContentList;
     record?: Content;
     grades?: Pagination<Grade>;
+    fines?: Pagination<FineRow>;
+    fineSummary?: StudentFineSummary;
     profile?: {
         student_number: string;
         program: string | null;
@@ -52,6 +64,7 @@ type Props = {
 const intro: Record<string, string> = {
     dashboard: "Recent announcements and upcoming events.",
     grades: "Grades released to your account.",
+    fines: "Fines recorded on your account.",
     profile: "Student details on record.",
     settings: "Update your account password.",
 };
@@ -62,6 +75,8 @@ export default function Portal({
     records,
     record,
     grades,
+    fines,
+    fineSummary,
     profile,
 }: Props) {
     const { auth } = usePage<Shared>().props;
@@ -94,6 +109,25 @@ export default function Portal({
                             </Link>
                         </Button>
                     </div>
+                    {fineSummary && (
+                        <div className="flex flex-col items-start justify-between gap-4 rounded-xl border bg-white p-5 sm:flex-row sm:items-center sm:p-6">
+                            <div>
+                                <h2 className="text-xl font-semibold">
+                                    My fines
+                                </h2>
+                                <p className="mt-1 text-sm text-muted-foreground">
+                                    {fineSummary.unpaid_count
+                                        ? `${fineSummary.unpaid_count} unpaid ${fineSummary.unpaid_count === 1 ? "fine" : "fines"} totaling ${peso(fineSummary.unpaid_total)}.`
+                                        : "You have no unpaid fines."}
+                                </p>
+                            </div>
+                            <Button asChild variant="outline">
+                                <Link href="/student/fines" prefetch>
+                                    View my fines
+                                </Link>
+                            </Button>
+                        </div>
+                    )}
                     <div className="grid gap-6 lg:grid-cols-2">
                         <Panel
                             title="Latest announcements"
@@ -236,6 +270,72 @@ export default function Portal({
                     )}
                 </div>
             )}
+            {section === "fines" && fines && (
+                <div className="grid gap-6">
+                    <dl className="grid grid-cols-2 divide-x overflow-hidden rounded-xl border bg-white">
+                        <div className="p-4 sm:p-6">
+                            <dt className="text-sm text-muted-foreground">
+                                Unpaid total
+                            </dt>
+                            <dd className="mt-1 text-2xl font-semibold tracking-tight text-ccs-green-deep tabular-nums sm:text-3xl">
+                                {peso(fineSummary?.unpaid_total ?? 0)}
+                            </dd>
+                        </div>
+                        <div className="p-4 sm:p-6">
+                            <dt className="text-sm text-muted-foreground">
+                                Unpaid fines
+                            </dt>
+                            <dd className="mt-1 text-2xl font-semibold tracking-tight text-ccs-green-deep tabular-nums sm:text-3xl">
+                                {fineSummary?.unpaid_count ?? 0}
+                            </dd>
+                        </div>
+                    </dl>
+                    {fines.data.length ? (
+                        <Panel flush>
+                            <ul className="divide-y">
+                                {fines.data.map((fine) => (
+                                    <li
+                                        key={fine.id}
+                                        className="flex items-start justify-between gap-4 p-4 sm:px-6"
+                                    >
+                                        <div className="min-w-0">
+                                            <strong className="block font-medium">
+                                                {fine.violation}
+                                            </strong>
+                                            <span className="mt-0.5 block text-xs text-muted-foreground">
+                                                Issued {date(fine.issued_on)}
+                                                {fine.settled_on &&
+                                                    `, ${fine.status} ${date(fine.settled_on)}`}
+                                                {fine.reference &&
+                                                    `, ref. ${fine.reference}`}
+                                            </span>
+                                        </div>
+                                        <div className="flex shrink-0 flex-col items-end gap-1">
+                                            <strong className="font-semibold tabular-nums">
+                                                {peso(fine.amount)}
+                                            </strong>
+                                            <StatusBadge status={fine.status} />
+                                        </div>
+                                    </li>
+                                ))}
+                            </ul>
+                            <div className="px-4 pb-4">
+                                <Pager records={fines} />
+                            </div>
+                        </Panel>
+                    ) : (
+                        <Empty
+                            title="No fines on record"
+                            text="Fines recorded by the college will appear here."
+                            className="bg-white"
+                        />
+                    )}
+                    <p className="text-sm text-muted-foreground">
+                        Questions about a fine? Contact your authorized college
+                        administrator.
+                    </p>
+                </div>
+            )}
             {records && (
                 <Panel>
                     <ContentCards records={records} prefix="/student" />
@@ -259,22 +359,7 @@ export default function Portal({
             )}
             {section === "profile" && (
                 <Panel className="max-w-2xl">
-                    <div className="flex items-center gap-4">
-                        <span
-                            className="flex size-14 shrink-0 items-center justify-center rounded-full bg-ccs-yellow font-display text-xl font-semibold text-foreground"
-                            aria-hidden
-                        >
-                            {auth.user?.name[0]}
-                        </span>
-                        <div className="min-w-0">
-                            <h2 className="truncate text-xl font-semibold">
-                                {auth.user?.name}
-                            </h2>
-                            <p className="truncate text-sm text-muted-foreground">
-                                {auth.user?.email}
-                            </p>
-                        </div>
-                    </div>
+                    <ProfileAvatarEditor user={auth.user} />
                     <dl className="mt-6 divide-y border-y">
                         {[
                             ["Student number", profile?.student_number],

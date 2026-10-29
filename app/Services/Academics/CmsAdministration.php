@@ -3,6 +3,7 @@
 namespace App\Services\Academics;
 
 use App\Domain\Academics\Student;
+use App\Domain\Fines\FineReports;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -19,7 +20,7 @@ final class CmsAdministration
     {
         $this->authorize();
 
-        return ['students' => Student::count(), 'pending' => User::where('role', 'student')->where('approval_status', 'pending')->whereNotNull('email_verified_at')->count(), 'entries' => Entry::query()->count(), 'drafts' => Entry::query()->where('published', false)->count(), 'recent' => Entry::query()->orderBy('last_modified', 'desc')->limit(6)->get()];
+        return ['students' => Student::count(), 'pending' => User::where('role', 'student')->where('approval_status', 'pending')->whereNotNull('email_verified_at')->count(), 'entries' => Entry::query()->count(), 'drafts' => Entry::query()->where('published', false)->count(), 'fines' => app(FineReports::class)->summary(), 'recent' => Entry::query()->orderBy('last_modified', 'desc')->limit(6)->get()];
     }
 
     public function students(Request $request): array

@@ -9,9 +9,11 @@ use App\Services\Academics\CmsAdministration;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
 use Statamic\Facades\Entry;
@@ -438,6 +440,45 @@ class CcsFoundationTest extends TestCase
         Student::create(['user_id' => $a->id, 'student_number' => 'OWN-ID']);
         Student::create(['user_id' => $b->id, 'student_number' => 'PRIVATE-ID']);
         $this->actingAs($a)->get('/student/profile?student_id='.$b->id)->assertInertia(fn (Assert $p) => $p->where('profile.student_number', 'OWN-ID'));
+    }
+
+    public function test_student_can_upload_and_delete_optimized_profile_picture(): void
+    {
+        Storage::fake('public');
+        $student = $this->user('student');
+        Student::create(['user_id' => $student->id, 'student_number' => 'STU-1001']);
+
+        $file = UploadedFile::fake()->image('avatar.webp', 400, 400);
+
+        $this->actingAs($student)
+            ->post('/student/profile/avatar', ['avatar' => $file])
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        $student->refresh();
+        $this->assertNotNull($student->avatar);
+        Storage::disk('public')->assertExists($student->avatar);
+
+        // Can delete avatar
+        $this->actingAs($student)
+            ->delete('/student/profile/avatar')
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        $student->refresh();
+        $this->assertNull($student->avatar);
+    }
+
+    public function test_profile_avatar_rejects_non_image_files(): void
+    {
+        Storage::fake('public');
+        $student = $this->user('student');
+
+        $invalidFile = UploadedFile::fake()->create('document.pdf', 100);
+
+        $this->actingAs($student)
+            ->post('/student/profile/avatar', ['avatar' => $invalidFile])
+            ->assertSessionHasErrors('avatar');
     }
 
     public function test_private_history_is_encrypted_and_logout_clears_the_history_key(): void

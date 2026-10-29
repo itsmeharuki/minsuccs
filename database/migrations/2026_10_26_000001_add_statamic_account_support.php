@@ -8,9 +8,13 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('users', function (Blueprint $t) {
+        // The student profile photo migration may already have added `avatar`.
+        $hasAvatar = Schema::hasColumn('users', 'avatar');
+        Schema::table('users', function (Blueprint $t) use ($hasAvatar) {
             $t->boolean('super')->default(false);
-            $t->string('avatar')->nullable();
+            if (! $hasAvatar) {
+                $t->string('avatar')->nullable();
+            }
             $t->json('preferences')->nullable();
             $t->timestamp('last_login')->nullable();
             $t->text('two_factor_secret')->nullable();

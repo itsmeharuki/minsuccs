@@ -66,7 +66,8 @@
     opacity: 0.75;
 }
 .ccs-cms input,
-.ccs-cms select {
+.ccs-cms select,
+.ccs-cms textarea {
     display: block;
     border: 1px solid #aab9a7;
     border-radius: 5px;
@@ -83,7 +84,9 @@
     font-weight: 600;
     margin: 18px 0;
 }
-.ccs-cms label input {
+.ccs-cms label input,
+.ccs-cms label select,
+.ccs-cms label textarea {
     margin-top: 8px;
 }
 .ccs-cms button {

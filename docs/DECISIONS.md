@@ -122,3 +122,24 @@ The owner requested a production deployment audit and blueprint for standard sha
 MySQL/MariaDB PDO options now explicitly disable persistent connections and bound connection establishment with DB_CONNECT_TIMEOUT (default five seconds). The existing strict utf8mb4 configuration and SSL compatibility branch remain. No query timeout, connection pool or provider quota bypass is implied.
 
 The documented baseline uses a public-only document root, private environment/content/storage, file cache, encrypted database sessions, synchronous jobs, disabled production Stache watcher and sequential warming during maintenance. Existing production content and mutable CMS schemas must survive code uploads. Statamic response caching remains disabled; identity/approval/academic records stay relational with current role and grade-privacy enforcement. Templates require target-specific values and server verification. See SHARED_HOSTING_DEPLOYMENT.md for split-public_html fallback, permissions, bounded optional queue cron, acceptance and rollback.
+
+## ADR 019 — Student profile photo upload with client-side optimization (2026-10-20)
+
+Owner requested profile picture upload on `/student/profile` optimized to eliminate upload delays.
+
+- Client-side optimization (`resources/js/lib/image-optimizer.ts`): Crops center 1:1, resizes to 400×400px, and encodes to WebP at 0.85 quality in milliseconds using HTML5 Canvas. A 5–15 MB raw camera photo is reduced to ~30–50 KB before transmission, eliminating network bottlenecks and submission lag.
+- ProfileAvatarEditor component (`resources/js/components/student/ProfileAvatarEditor.tsx`): Supports drag-and-drop or file picker, instant local preview, size savings indicator, save/cancel controls, and photo deletion.
+- Persistence: Nullable `avatar` string column added to `users` table via migration `2026_10_20_000002_add_avatar_to_users_table.php`. Files stored in `storage/app/public/avatars/`; old avatar files removed upon replacement or deletion.
+- Integration: `HandleInertiaRequests` shares `avatar` in `auth.user.avatar`. `PortalLayout` header reflects the uploaded avatar in the navbar profile circle.
+- Statamic readiness: Academic records and identity remain strictly in Laravel Eloquent/MySQL; Statamic readiness is fully preserved.
+
+## ADR 020 — Student fines, manual entry (2026-10-27)
+
+Owner requested fines management for administrators, with spreadsheet import to follow later; for now entry is manual. Fines are student records, so they live in a relational `fines` table in MySQL (never a CMS collection), like grades.
+
+- Schema: `fines` (student, violation, amount `decimal(10,2)`, issued date, status `unpaid|paid|waived`, settlement date, receipt/approval reference, admin-only notes, `source manual|import`, updated_by). `source` lets a later import be told apart from manual entry; only `manual` is written today.
+- Administrators (admin and super_admin, per ADR 016) manage fines in a native CP utility, "Student fines" (`/cp/utilities/student-fines`): totals (unpaid amount, students with unpaid fines, collected), search by name, student number or violation, status filter, record and edit forms. The College overview utility shows the same totals. Students are matched by institution-issued student number. Fines are never deleted; waiving cancels one. Every create/update writes a `fine.created`/`fine.updated` audit entry with amount and status change in the same transaction. Settlement date defaults to today and is cleared when a fine is reopened.
+- Students (`/student/fines` and a dashboard card) see only their own fines. Identity comes solely from the authenticated user (`StudentFines`); admin notes are never sent to students.
+- No upload control is shown until the import is built (no fake controls, ADR 002). The planned import should preview rows, report unknown student numbers and duplicates, and commit in one audited transaction.
+
+No CMS ownership change; fines never enter Statamic content.

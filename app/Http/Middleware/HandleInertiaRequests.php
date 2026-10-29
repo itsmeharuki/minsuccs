@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Middleware;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -23,6 +24,18 @@ class HandleInertiaRequests extends Middleware
 
     public function share(Request $request): array
     {
-        return [...parent::share($request), 'auth' => ['user' => $request->user()?->only('name', 'email', 'role')], 'flash' => ['success' => fn () => $request->session()->get('success')], 'campusBackground' => '/assets/images/campus-background.jpg'];
+        $user = $request->user();
+
+        return [
+            ...parent::share($request),
+            'auth' => [
+                'user' => $user ? [
+                    ...$user->only('name', 'email', 'role'),
+                    'avatar' => $user->avatar ? Storage::disk('public')->url($user->avatar) : null,
+                ] : null,
+            ],
+            'flash' => ['success' => fn () => $request->session()->get('success')],
+            'campusBackground' => '/assets/images/campus-background.jpg',
+        ];
     }
 }

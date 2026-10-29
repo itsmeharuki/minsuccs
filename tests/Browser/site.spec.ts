@@ -59,16 +59,19 @@ for (const path of routes)
         if (path === "/" || path === "/login") {
             const logos = page.locator(".brand-emblem:visible");
             expect(await logos.count()).toBeGreaterThanOrEqual(2);
-            expect(
-                await logos.evaluateAll((images) =>
-                    images.every(
-                        (image) =>
-                            image instanceof HTMLImageElement &&
-                            image.complete &&
-                            image.naturalWidth > 0,
+            // Logos may still be decoding when the heading first appears.
+            await expect
+                .poll(() =>
+                    logos.evaluateAll((images) =>
+                        images.every(
+                            (image) =>
+                                image instanceof HTMLImageElement &&
+                                image.complete &&
+                                image.naturalWidth > 0,
+                        ),
                     ),
-                ),
-            ).toBeTruthy();
+                )
+                .toBeTruthy();
             await page.evaluate(async () => {
                 const photo = new Image();
                 photo.src = "/assets/images/campus-background.jpg";
@@ -136,6 +139,7 @@ test("student portal protects grades and supports sign out", async ({
     });
     for (const path of [
         "grades",
+        "fines",
         "announcements",
         "events",
         "profile",
@@ -157,6 +161,46 @@ test("student portal protects grades and supports sign out", async ({
     await expect(page).toHaveURL("/");
     await page.goto("/student/grades");
     await expect(page).toHaveURL("/login");
+});
+test("admin records a fine and only that student sees it", async ({
+    page,
+}, info) => {
+    test.setTimeout(90000);
+    // A regular (non-super) administrator manages fines in the CMS.
+    await login(page, "reviewer");
+    await page.goto("/cp/utilities/student-fines");
+    const cms = page.locator(".ccs-cms");
+    await expect(
+        cms.getByRole("heading", { name: "Student fines", exact: true }),
+    ).toBeVisible();
+    await fits(page);
+    const violation = `Synthetic browser fine ${info.project.name}`;
+    await cms.getByLabel("Student number").fill("SYNTHETIC-BROWSER-ONLY");
+    await cms.getByLabel("Violation").fill(violation);
+    await cms.getByLabel("Amount (₱)").fill("25.50");
+    await cms.getByRole("button", { name: "Record fine", exact: true }).click();
+    await expect(page).toHaveURL(/\/cp\/utilities\/student-fines$/);
+    await expect(page.locator(".ccs-cms")).toContainText("Fine recorded.");
+    await expect(
+        page.locator(".ccs-cms").getByText(violation, { exact: true }),
+    ).toBeVisible();
+    await fits(page);
+    await page.screenshot({
+        path: `docs/screenshots/cms-fines-${info.project.name}.png`,
+        fullPage: true,
+    });
+    await page.context().clearCookies();
+    await login(page, "student");
+    await expect(page.getByRole("heading", { name: "My fines" })).toBeVisible();
+    await page.goto("/student/fines");
+    await expect(
+        page.getByText(violation, { exact: true }).filter({ visible: true }),
+    ).toBeVisible();
+    await fits(page);
+    await page.screenshot({
+        path: `docs/screenshots/student-fines-${info.project.name}.png`,
+        fullPage: true,
+    });
 });
 test("native CMS renders admin tools and collections", async ({
     page,

@@ -20,7 +20,7 @@ class CmsUser extends User
         if (! $this->model()?->isAdministrator()) {
             return false;
         }
-        if (in_array($permission, ['access cp', 'access college_overview utility', 'access student_directory utility', 'access student_approvals utility', 'access account_security utility'], true)) {
+        if (in_array($permission, ['access cp', 'access college_overview utility', 'access student_directory utility', 'access student_approvals utility', 'access student_fines utility', 'access account_security utility'], true)) {
             return true;
         }
         foreach (config('ccs_content.kinds') as $collection) {
