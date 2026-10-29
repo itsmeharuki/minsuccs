@@ -230,3 +230,92 @@ The only writable media container is ccs_media, on an isolated public editorial 
 The existing supplied logos, campus photo, dean portrait/name and owner-provided statistics are migrated as initial CMS values. Lorem ipsum is removed; dean display starts disabled until an approved message exists. ccs:initialize-website copies missing supplied images without overwriting files and initializes existing public page copy once, preserving published entries and drafts with matching slugs. Docker runs it during startup. It does not create sample faculty, student, fine, news or event records. Website settings saves are immediate and audited; collection publication still uses the native workflow.
 
 Globals/entries and their uploaded images must be preserved and moved together. The later pure-Laravel migration must export current globals, media and references and replace SiteContentReader; the legacy database snapshot is not a silent duplicate settings source. Documentation records the CMS/public-field mapping, setup, upload limits and the fact that this public asset library does not make files private when an entry is unpublished.
+
+
+## ADR 030 — Homepage people photo and responsive public layout (2026-10-29)
+
+The owner requested the supplied public/images CCS models on the right of the homepage, framed at the waist with a seamless lower edge and professional mobile presentation. An optimized transparent WebP derivative preserves the original; a CSS alpha mask fades the crop into the existing campus background. Desktop uses two columns and narrow screens stack the photo after the introduction/buttons. Mobile spacing, touch targets and scrollable navigation are refined.
+
+The photo remains editorial content in Website settings, normalized by SiteContentReader into the existing image DTO. Clearing the selection hides it; initialization copies only a missing derivative and preserves owner assets. No roles, academic records, grade privacy, publication rules or CMS ownership boundaries change.
+
+
+## ADR 031 � Live Docker development (2026-10-29)
+
+Owner requested automatic local updates. The default Compose override bind-mounts application source and starts Node/Vite with polling for Windows/WSL. A shared named hot-file volume connects Laravel to Vite without altering native public/hot. PHP edits apply on the next request; React/CSS use hot reload. Database/storage volumes and CMS boundaries remain unchanged. Dependency/Dockerfile changes still require rebuilding. Explicit -f compose.yaml retains the image-only runtime.
+
+
+## ADR 032 — Public presentation and mobile statistics alignment (2026-10-29)
+
+Owner requested aligned Staff/Students/Years on mobile and improved public UI while preserving the CCS theme and avoiding excessive icons. Statistics now use three equal centered columns, consistent label/value order, responsive tabular numerals and subtle dividers. Decorative statistics and homepage heading icons are removed. Public sections use consistent heading/link placement, touch targets and a compact two-column mobile footer. CMS values, campus imagery, academic ownership and role boundaries are unchanged. Browser checks cover equal statistic alignment and public pages across mobile/tablet/desktop.
+
+
+## ADR 033 - Replay statistics counters on viewport entry (2026-10-29)
+
+Owner requested counter animation on every visit and scroll return. The existing viewport observer remains active and resets counters offscreen, replaying from zero to the CMS target when at least 35 percent visible. Reduced-motion users receive final values immediately. Existing Website settings Statistics Label/Value fields remain authoritative; no academic count queries or new CMS editor is added.
+
+
+## ADR 034 - Homepage bulletin presentation (2026-10-29)
+
+Owner requested a restrained announcements/events section with subtle effects and minimal icons. A focused CollegeUpdates component uses one divided surface, clear headings and short functional empty states. Viewport entry triggers a brief staggered fade/slide; reduced motion is respected. Existing ContentCards render published records and existing listing URLs remain unchanged. Section title remains CMS-authored; publication/privacy and academic boundaries are unchanged.
+
+
+## ADR 035 - Visible statistics count-up and repeat motion (2026-10-29)
+
+Owner reiterated that every viewport return must show zero-to-target counting with motion. Counters hold zero for 250ms, count for 2.6 seconds and use floor rounding so small targets keep visible intermediate steps. Numbers have a subtle 650ms upward entrance. The observer resets only after the section leaves the viewport, avoiding flicker around the entry threshold. Reduced-motion behavior and CMS labels/targets remain unchanged. Scroll replay and navigation-back behavior are checked on the running Docker application.
+
+
+Counter visibility follow-up: viewport observation excludes the top/bottom 20 percent so counting starts in the reading area rather than prematurely at the screen edge. Verified with the browser default motion setting and a recorded two-replay Docker session.
+
+
+## ADR 036 - Discrete 300ms counters with motion blur (2026-10-29)
+
+Owner requested visible 300ms pauses between counting changes and motion blur. This supersedes the continuous-frame timing in ADR 035: zero is held for 300ms, then targets are reached in up to ten 300ms steps. Small targets advance one by one. A keyed number span replays a 220ms blur-to-sharp upward transition on each update. Timers are cancelled when leaving the reading area. CMS targets/labels and reduced-motion behavior remain unchanged. Browser timestamps verify discrete updates and repeated scroll runs.
+
+
+## ADR 037 - Shared page motion, real loading skeletons and scroll counter detection (2026-10-29)
+
+Owner reported missed counter triggers and requested scroll effects/loading skeletons across application pages. Counters now measure bounding rectangles on captured scroll, resize and pageshow, coalesced with requestAnimationFrame; a ResizeObserver handles layout changes. Existing 300ms steps and blur remain. Shared public assets apply repeat viewport entrances on public/auth/student and Laravel staff pages, without changing native Statamic editors. Reduced-motion and focused forms remain readable. Initial React loading and pending GET navigations show a shared skeleton, cleared by completion/cancellation without artificial delay. Static asset versioning prevents stale experience scripts. CMS/private records and role boundaries are unchanged.
+
+
+## ADR 038 - Automatic skeletons from rendered components (2026-10-29)
+
+Owner requires skeletons to match actual components, include newly added UI automatically and show no loading text. A measured clone of the rendered application shell supplies the placeholders, with text/image/field geometry retained. IDs, event handlers, text values and interactive nodes are removed or neutralized; the result is aria-hidden and inert within a status container. No route-specific mock layouts are maintained. Pending GET requests use the current component structure; initial placeholders become available once real structure exists, while visible images/fonts are pending. No artificial loading delay is added. Old skeleton nodes are removed after readiness; native Statamic editors retain their own loading UX. Tests add a new UI block and verify automatic placeholders without exposing text or fields.
+
+
+## ADR 039 - Consistent scroll motion across application content (2026-10-29)
+
+Owner requested the shared scroll motion pass after dynamic skeleton work. Content blocks use a 620ms fade/rise with transient blur and bounded 65ms sibling staggering. Parent blocks containing animated descendants do not receive a second transform. Effects replay on viewport return and resume after loading clears. Newly mounted components are discovered automatically; focused forms and reduced-motion preferences avoid movement. The bulletin uses this engine instead of duplicate viewport animation logic. Application theme, permissions and native CMS UX remain unchanged.
+
+
+## ADR 040 - Pure measured skeletons and dual-runtime motion verification (2026-10-29)
+
+Owner reported solid UI in authentication skeletons and scroll effects missing locally/in Docker. Placeholder overlays now draw neutral geometry from text ranges, foreground media, controls and existing panel borders; original DOM, colors, gradients and interactive elements are never copied. Decorative backgrounds are omitted. Scroll/resize measurement supplements viewport observation, with replay deferred until real page content is visible. Counting also waits for this readiness event.
+
+A reproduced localhost:8080 CORS failure blocked Vite modules because only 127.0.0.1 was allowed. The configured app origin and its matching loopback alias are now permitted. Public assets/images are mounted into Vite and watched for full reload, preventing old external motion scripts from remaining in open development tabs. Existing database/storage and CMS/role boundaries are unchanged. Verification covers real pending login/signup skeletons and actual animation transforms on Docker 8080/native 8000, plus localhost aliases and live script reload.
+
+
+## ADR 041 - Main-branch Hostinger deployment preparation (2026-10-29)
+
+Owner explicitly requested deploying GitHub main to the supplied Hostinger SSH account and automatic production migration of pushed code. This authorizes a main-branch deployment workflow, superseding the older phase1-only delivery preference for this task. SSH authentication and the supplied ED25519 fingerprint were verified. The default CLI is PHP 8.3; /opt/alt/php84/usr/bin/php supplies verified PHP 8.4.27.
+
+A pinned-actions workflow builds/tests a secret-free artifact, uploads using host-key-checked SSH, serializes deploys, takes paired database/filesystem backups, preserves mutable CMS state, applies pending migrations and verifies public/private routes. Private versioned releases and persistent shared content/storage remain outside public_html. Production CLI/HTTP wrappers agree on the fixed public root. Three-way CMS schema checks reject conflicting server/code changes instead of replacing owner edits. Production data is not copied from local databases and no development users/passwords are seeded.
+
+The owner subsequently identified cyan-lemur-579967.hostingersite.com. Its public placeholder was backed up privately. A dedicated restricted public deployment key was added while preserving existing SSH keys; dedicated-key authentication is verified. The private key remains outside Git and was encrypted into the repository's HOSTINGER_SSH_KEY Actions secret using GitHub's public key. HOSTINGER_URL is configured. The domain-local PHP handler provides verified web PHP 8.4.27 without changing the hosting plan's default runtime; temporary probes were removed. The production template explicitly prioritizes index.php over Hostinger placeholder files.
+
+Production database creation/configuration still needs authenticated Hostinger panel/API access or dedicated database credentials. No production database or private application environment has been fabricated. HOSTINGER_APP_ROOT remains unset so deployment stays inactive until prerequisites exist. The public site still displays the hosting placeholder. No completed live deployment is claimed. Native CMS, roles and grade-privacy boundaries remain unchanged.
+
+
+## ADR 042 - Public website launch before database provisioning (2026-10-29)
+
+The owner explicitly requested making the website live immediately while production database access remains pending. An environment-controlled public-only launch serves the existing Laravel/Inertia public pages from Statamic files with private file sessions/cache. Global middleware blocks all non-public routes and mutation methods before authentication/session work, returning a clear temporary portal notice. This does not substitute SQLite for production MySQL or create development accounts. Portal access remains disabled until production MySQL and SMTP are configured.
+
+The deployment helper validates this mode, skips database backup/migrations only in public-only mode, still backs up editorial/filesystem state, and verifies public pages and the expected portal-unavailable status. A recorded portal deployment cannot be silently downgraded. Once production services are ready, disabling CCS_PUBLIC_ONLY restores the standard MySQL backup/migration/check deployment. Roles, grade privacy and native CMS ownership remain unchanged.
+
+Live public acceptance: HTTPS/public routes, supplied media and desktop/mobile Chromium checks passed. Hostinger static delivery required explicit 755/644 permissions for public directories/files and traversal-only 711 permissions on ancestors of approved public media; private siblings and secrets remain restricted. These permissions are enforced by the deployment script.
+
+
+## ADR 043 - Dedicated production database configuration and migrations (2026-10-29)
+
+The owner created the dedicated Hostinger database/user u337314102_minsuccs and supplied its password for private production configuration and migration. Authentication and database identity were verified using the local MySQL connection; the hosting server is MariaDB 11.8.9. The previous empty database was backed up privately alongside configuration/editorial state. All ten migrations applied successfully and ccs:check reports no missing schema or pending migrations. The production application key was preserved; no development accounts or local database rows were seeded/imported. Secrets remain outside Git and the public document root.
+
+Database deployment is now independent of portal availability: configured production MySQL triggers private SQL backup, migrations and readiness checks on every deployment even while CCS_PUBLIC_ONLY remains true. Missing credentials are permitted only for the public-only pre-database launch; portal deployments without MySQL credentials fail. SMTP/portal activation remains pending and existing public-only access restrictions remain in effect. Native CMS ownership, roles, academic separation and grade privacy are unchanged.

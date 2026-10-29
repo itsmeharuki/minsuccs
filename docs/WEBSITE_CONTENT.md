@@ -7,7 +7,7 @@ The public website reads CMS-authored data through application content contracts
 | Website feature | CMS location | Public output |
 | --- | --- | --- |
 | University/college names, short names, logos, campus background | Website settings → Identity | Public header/footer, homepage, sign-in and registration branding; department logo also supplies the browser icon |
-| Homepage heading, introduction (also search description), buttons, quick links, portal banner | Website settings → Homepage | Homepage |
+| Homepage heading, introduction (also search description), people photo, buttons, quick links, portal banner | Website settings → Homepage | Homepage |
 | Dean name, position, photo and message | Website settings → Dean message | Homepage, when Show dean message is enabled and a message is present |
 | Statistic labels and values | Website settings → Statistics | Homepage, when Show statistics is enabled |
 | Address, email, phone and map link | Website settings → Contact | Contact page |
@@ -30,6 +30,14 @@ On a narrow screen, use the three-dot menu beside the Website settings tabs to o
 4. Save Draft, or enable Published and choose Save & Publish. A draft profile stays out of public listings and direct detail routes.
 
 The same cover-image control is available on the other collections. In a single-image field, remove the existing selection before uploading a replacement. Removing a selection does not delete the file. The native asset editor can manage alt text and captions; gallery captions appear under their photos.
+
+## Statistics counters
+
+Statistics labels and target numbers are editable under **Website settings → Statistics**. Enable **Show statistics**, edit each row's **Label** and **Value**, then save. Counters show zero for 300ms, then update every 300ms in up to ten steps. Each update has a 220ms upward motion blur that settles clearly. Small figures count one by one (0, 1, 2, 3). Visibility is measured on scroll, resize and browser restoration; leaving the readable viewport resets counters for the next return. Reduced-motion visitors see the final values immediately. These are editorial figures, not live counts of private academic records.
+
+## Homepage people photo
+
+The homepage people photo is managed in Website settings → Homepage. The supplied `public/images/ccs model.png` has a transparent, optimized waist-up derivative; `npm run images` rebuilds it and initialization copies it into the editorial library without replacing existing files. A CSS alpha mask softly blends its lower edge into the campus background. Use a transparent PNG/WebP framed at the waist for replacements. Clear the selection to hide it. Desktop places the photo on the right; mobile stacks it below the introduction and buttons.
 
 ## Dean message
 
@@ -67,3 +75,11 @@ The canonical configuration is `content/globals/site.yaml` plus `content/globals
 `SiteContentReader` and the content/image DTOs keep React independent of Statamic. The legacy relational editorial snapshot does not contain the newly authored globals or media references. A later pure-Laravel migration must export those settings, assets, references, captions and alt text and replace the reader binding before removing Statamic; there is no silent second settings source.
 
 Native asset behavior follows the installed package and [Statamic Assets documentation](https://statamic.dev/fieldtypes/assets). Container upload validation is documented in [Statamic's asset guide](https://statamic.dev/frontend/assets).
+
+
+## Page motion and loading feedback
+
+Application pages share subtle viewport entrance effects through page-experience.js. Effects replay when sections return into view, keep content available when motion is disabled, and avoid moving a focused form. Skeletons are drawn as neutral, measured placeholder rectangles from the actual rendered component tree. Original DOM, gradients, photographs, colored buttons and form controls are not copied into the overlay. Text lines, foreground media, field positions and real panel borders determine the geometry automatically. Newly added UI is included without a second template. During GET navigation the existing page becomes a matching skeleton until the new page is ready; initial placeholders can appear once the component structure exists and real visible images/fonts are still pending. Only empty placeholder spans are rendered, with no visible text, field values or interactions. There is no visible loading label, fabricated card layout or artificial delay. Skeletons clear on completion/cancellation. It does not replace form submission feedback or fabricate a loading delay. Laravel staff pages share the same assets; native Statamic editors retain their own interface.
+
+
+Docker Vite accepts both localhost and 127.0.0.1 on the configured app port. External public assets are watched for automatic browser reload so motion/skeleton script updates reach open development tabs. Native built assets are checked separately on port 8000.

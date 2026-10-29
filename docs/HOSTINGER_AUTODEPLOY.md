@@ -1,0 +1,124 @@
+# GitHub main → Hostinger deployment
+
+Deployment target: SSH `u337314102@145.79.26.70:65002`. The supplied ED25519 fingerprint was verified live and is pinned in `deployment/hostinger_known_hosts`. PHP 8.4.27 is available at `/opt/alt/php84/usr/bin/php`; the account's default `php` currently runs 8.3 and must not be used for this application.
+
+The workflow runs on every push to `main`, or manually from GitHub Actions on `main`. A local commit must be pushed before it can deploy. Migration files committed and pushed to `main` are applied using `migrate --force --isolated`; local database rows and local passwords are not synchronized to production.
+
+Until `HOSTINGER_APP_ROOT` and `HOSTINGER_URL` are configured, the deployment job is skipped. After adding both variables and the SSH key secret, use **Actions → Deploy main to Hostinger → Run workflow → main** for the first run. Later pushes deploy automatically.
+
+## Current setup status
+
+- SSH access and the host fingerprint are verified.
+- Server PHP 8.4, Composer, MySQL client, rsync, flock, gzip and PHP process/link functions were checked.
+- The owner confirmed `https://cyan-lemur-579967.hostingersite.com`; its existing public directory was backed up privately before setup.
+- Dedicated restricted SSH key authentication is verified. GitHub's encrypted `HOSTINGER_SSH_KEY` secret and `HOSTINGER_URL` variable are configured.
+- HTTPS and domain-local web PHP 8.4.27 with the checked required extensions are verified. The minimal version probe was removed. The handler follows [Hostinger's documented method](https://www.hostinger.com/support/4047803-how-to-change-the-php-version-for-subfolders-or-subdomains-in-hostinger/).
+- Private deployment directories exist at `/home/u337314102/domains/cyan-lemur-579967.hostingersite.com/ccs-deploy`.
+- The owner authorized a public-only first launch. Production database setup is now complete; SMTP and portal activation remain pending. The private production environment uses `CCS_PUBLIC_ONLY=true`, file sessions/cache and the existing Statamic content; no production SQLite or development accounts are created. Login, registration, staff/CMS routes and mutations return a temporary availability notice. Deployment can be activated for this mode; successful live acceptance is recorded separately.
+
+## 1. Select the website and database
+
+Confirm the exact domain or Hostinger temporary domain. The account hosts multiple unrelated sites; do not select one implicitly.
+
+In hPanel, open **Websites → the target website → Databases → Management**, then create a dedicated database/user and retain its full prefixed name, password and hostname. Suggested suffixes are `minsuccs` and `ccsuser`; use the names hPanel actually creates. Do not reuse another site's database. See [Hostinger database management](https://www.hostinger.com/support/1864454-how-to-manage-mysql-databases-in-hostinger/).
+
+Configure compatible **PHP 8.4** for the web runtime and a valid HTTPS certificate. Confirm whether the PHP change affects other sites before changing an account-wide setting. The SSH binary alone does not change web PHP. See [Hostinger PHP configuration](https://www.hostinger.com/support/1575755-how-to-change-the-php-version-of-your-hostinger-hosting-plan/).
+
+The MySQL server version must be checked after connecting. The inspected client is MariaDB; client version does not establish the database server version or application compatibility.
+
+## 2. Initialize private production configuration
+
+Replace `YOUR_DOMAIN` only after confirming its target directory:
+
+```text
+/home/u337314102/domains/YOUR_DOMAIN/
+  public_html/                     public files only
+  ccs-deploy/
+    shared/.env                    production key/database/mail configuration
+    shared/content/                live CMS content and globals
+    shared/resources/              writable CMS schemas
+    shared/storage/                uploads, logs, caches and private application files
+    incoming/                      uploaded build archives
+    releases/                      versioned application code
+    backups/                       private paired database/filesystem snapshots
+    current                        active release symlink
+    console.php                    production Artisan wrapper
+```
+
+Use `deployment/production.env.example` as the template for `ccs-deploy/shared/.env`. Set the actual HTTPS URL and production DB details, `APP_ENV=production`, `APP_DEBUG=false`, and a new installation-specific application key. Retain an existing key on an existing installation. Docker's development accounts/passwords must not be seeded into production. Configure SMTP before accepting student registrations.
+
+SSH shell access alone does not supply hPanel database-creation privileges. Database creation requires the panel or an authorized Hostinger API credential; production database setup cannot be completed from the SSH IP/user alone.
+
+## 3. Connect the dedicated deployment key
+
+The public key is [deployment/hostinger_deploy_key.pub](deployment/hostinger_deploy_key.pub). Its private counterpart was generated at `C:\Users\escar\.ssh\minsuccs_hostinger_deploy`, outside this repository. Do not commit the private key or reuse the personal SSH identity for CI.
+
+The public key is installed in the account's `~/.ssh/authorized_keys`, with a `restrict` option to disable forwarding/PTY features. Existing authorized keys are preserved and were backed up privately. Dedicated-key authentication was verified.
+
+In GitHub **Settings → Secrets and variables → Actions**, add:
+
+| Type     | Name                 | Value                                             |
+| -------- | -------------------- | ------------------------------------------------- |
+| Secret   | `HOSTINGER_SSH_KEY`  | Contents of the dedicated private key             |
+| Variable | `HOSTINGER_APP_ROOT` | `/home/u337314102/domains/YOUR_DOMAIN/ccs-deploy` |
+| Variable | `HOSTINGER_URL`      | `https://YOUR_DOMAIN`, without a trailing slash   |
+
+No GitHub repository key is needed on Hostinger: Actions checks out the repository and uploads the built artifact over SSH. Production DB/mail credentials stay in the server's private `.env`. [GitHub Actions secrets instructions](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets).
+
+## 4. Deployment behavior
+
+1. Check out the exact main commit; install locked dependencies; run isolated backend tests and build frontend assets.
+2. Create a credential-free production artifact with matching native Statamic assets.
+3. Verify SSH host identity and the uploaded archive checksum; acquire a server deployment lock.
+4. Enter maintenance and create paired MySQL/editorial/storage and public-root backups.
+5. Preserve live content/uploads; apply non-conflicting CMS schema updates. Conflicting code/server schema edits stop deployment for a deliberate merge.
+6. Apply pending migrations, verify schema, initialize only missing website assets/content and rebuild caches.
+7. Switch the active code release, reopen and check HTTPS/public pages/assets and blocked private paths. Failures retain maintenance; no automatic database rollback or database reset runs.
+
+Local migration execution alone is not a deployment trigger. Use:
+
+```sh
+git add database/migrations app resources
+git commit -m "Describe the application change"
+git push origin main
+```
+
+Review pending migrations before pushing: a committed migration's `up()` method can change or delete data. An already applied migration is not rerun when edited; add a new migration for subsequent schema changes. This pipeline does not copy a local database over production.
+
+## Operations
+
+Use the wrapper rather than the release's bare Artisan entry point, so CLI and HTTP agree on `public_path()`:
+
+```sh
+cd /home/u337314102/domains/YOUR_DOMAIN/ccs-deploy
+/opt/alt/php84/usr/bin/php console.php ccs:check
+/opt/alt/php84/usr/bin/php console.php migrate:status
+```
+
+Configure the Hostinger scheduler with the same PHP binary and wrapper:
+
+```cron
+* * * * * cd /home/u337314102/domains/YOUR_DOMAIN/ccs-deploy && /usr/bin/flock -n scheduler.lock /opt/alt/php84/usr/bin/php console.php schedule:run >> shared/storage/logs/scheduler-cron.log 2>&1
+```
+
+Keep initial queue mode `sync`. Database backups, keys, CMS data and uploads are private. Backup/release retention is manual in this first setup; monitor storage and retain a verified paired restore point before removing older snapshots. Code rollback does not automatically undo migrations. Use [the shared-hosting runbook](SHARED_HOSTING_DEPLOYMENT.md) for recovery and production acceptance.
+
+## Public-only first launch
+
+`CCS_PUBLIC_ONLY=true` permits only read-only public page requests before session/auth middleware. Configure `SESSION_DRIVER=file`, `CACHE_STORE=file` and `CCS_CONTENT_DRIVER=statamic`. Database-backed portal operations remain unavailable. Before database provisioning, public deployment takes filesystem/editorial backups and skips database commands. Once production MySQL credentials exist, every deployment backs up the database, applies pending migrations and checks schema even while the public-only portal restriction remains enabled. Do not schedule portal jobs in this mode.
+
+To activate the portal later, provision the dedicated production MySQL database/user and working SMTP, configure the private environment, set `CCS_PUBLIC_ONLY=false` and deploy again. The standard MySQL backup, migrations and readiness checks then run before activation. Never import development users/passwords or reuse a development application key.
+
+## Live acceptance (2026-10-29)
+
+The public website is live at https://cyan-lemur-579967.hostingersite.com. HTTPS checks passed for the homepage, all public sections, health endpoint, built manifest and supplied models image. Login, registration and protected portal/CMS routes correctly return the temporary 503 availability notice. Private environment/Git/Composer paths return 403. Chromium checks at 1440px and 390px found the actual college homepage, loaded models image, no broken images, no horizontal overflow and no JavaScript errors.
+
+Hostinger serves static files with a separate permission boundary: public directories/files use 755/644. Only the ancestors leading to approved public media allow traversal (711); configuration, incoming artifacts, backups and private storage retain restrictive permissions. Private directories must never be made recursively world-readable. The deployment script applies these permissions on every release.
+
+Production sets `CCS_CONTENT_PATH` and `CCS_GLOBALS_PATH` to the persistent shared content directories. Stache clearing and warming run in separate CLI processes so old release paths and in-memory collection objects cannot survive the reset.
+
+## Production database acceptance (2026-10-29)
+
+The owner-created dedicated database and user are both `u337314102_minsuccs`. Production connects locally using the MySQL driver at `127.0.0.1:3306`. The verified Hostinger server is MariaDB 11.8.9, compatible with the application's applied MySQL migrations. Credentials are stored only in the private server environment; the existing application key is preserved.
+
+The initial database contained zero tables. A private SQL backup and paired configuration/editorial snapshot were taken before applying all ten migrations. `ccs:check` passed and `migrate:status` reports every migration applied. No development accounts or local records were imported. The database is ready; `CCS_PUBLIC_ONLY=true` remains active while SMTP/portal setup is pending. Automatic deployments now apply database backups/migrations/schema checks whenever production MySQL credentials are configured, independently of portal availability.

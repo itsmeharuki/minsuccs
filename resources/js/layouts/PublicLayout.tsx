@@ -28,13 +28,13 @@ export default function PublicLayout({
     const active = (href: string) =>
         href === "/" ? path === "/" : path.startsWith(href);
     return (
-        <div className="flex min-h-dvh flex-col bg-background">
+        <div className="public-site flex min-h-dvh flex-col bg-background">
             <a className="skip-link" href="#main">
                 Skip to content
             </a>
             <header className="sticky top-0 z-40 border-b bg-white/90 backdrop-blur-md supports-[backdrop-filter]:bg-white/80">
                 <div className="ccs-band" />
-                <div className="container-page flex h-16 items-center justify-between gap-4">
+                <div className="container-page flex h-16 items-center justify-between gap-2 sm:gap-4">
                     <Brand />
                     <nav
                         className="hidden items-center gap-1 lg:flex"
@@ -70,7 +70,7 @@ export default function PublicLayout({
                                 <Button
                                     variant="ghost"
                                     size="icon"
-                                    className="lg:hidden"
+                                    className="size-11 shrink-0 lg:hidden"
                                     aria-label="Open navigation"
                                 >
                                     <Menu className="size-5" />
@@ -78,10 +78,10 @@ export default function PublicLayout({
                             </SheetTrigger>
                             <SheetContent
                                 side="right"
-                                className="w-[min(20rem,86vw)] gap-0 p-0"
+                                className="h-dvh w-[min(22rem,92vw)] gap-0 p-0 pb-[env(safe-area-inset-bottom)] [&>[data-slot=sheet-close]]:size-11"
                             >
                                 <div className="ccs-band" />
-                                <SheetHeader className="border-b px-5 py-4">
+                                <SheetHeader className="shrink-0 border-b py-5 pr-16 pl-5 text-left">
                                     <SheetTitle className="font-display text-ccs-green-deep">
                                         {site.branding.collegeName}
                                     </SheetTitle>
@@ -92,7 +92,7 @@ export default function PublicLayout({
                                 <nav
                                     id="mobile-navigation"
                                     aria-label="Mobile navigation"
-                                    className="flex flex-col overflow-y-auto p-3"
+                                    className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain p-3"
                                 >
                                     {[
                                         ...nav,
@@ -117,7 +117,7 @@ export default function PublicLayout({
                                         </SiteLink>
                                     ))}
                                 </nav>
-                                <div className="mt-auto border-t p-4">
+                                <div className="shrink-0 border-t p-4">
                                     <Button
                                         asChild
                                         size="lg"
@@ -138,13 +138,13 @@ export default function PublicLayout({
                     </div>
                 </div>
             </header>
-            <main id="main" className="flex-1">
+            <main id="main" className="min-w-0 flex-1">
                 {children}
             </main>
-            <footer className="mt-16 bg-ccs-soft">
+            <footer className="mt-10 bg-ccs-soft sm:mt-16">
                 <div className="ccs-band" />
-                <div className="container-page grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
-                    <div className="max-w-xs">
+                <div className="container-page grid grid-cols-2 gap-x-5 gap-y-8 py-10 sm:gap-10 sm:py-12 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+                    <div className="col-span-2 max-w-sm lg:col-span-1">
                         <Brand />
                         <p className="mt-4 text-sm text-muted-foreground">
                             {site.footer.description}
@@ -158,7 +158,7 @@ export default function PublicLayout({
                                     <li key={href}>
                                         <SiteLink
                                             href={href}
-                                            className="text-muted-foreground transition-colors hover:text-ccs-green"
+                                            className="inline-flex min-h-11 items-center py-2 text-muted-foreground transition-colors hover:text-ccs-green sm:min-h-0 sm:py-0"
                                         >
                                             {label}
                                         </SiteLink>
@@ -167,7 +167,7 @@ export default function PublicLayout({
                             </ul>
                         </div>
                     ))}
-                    <div>
+                    <div className="col-span-2 border-t pt-6 lg:col-span-1 lg:border-0 lg:pt-0">
                         <h2 className="text-sm font-semibold">
                             {site.home.portalTitle}
                         </h2>

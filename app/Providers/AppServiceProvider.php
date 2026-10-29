@@ -19,6 +19,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        if ($this->app->environment('local') && getenv('VITE_HOT_FILE')) {
+            \Illuminate\Support\Facades\Vite::useHotFile(getenv('VITE_HOT_FILE'));
+        }
     }
 }

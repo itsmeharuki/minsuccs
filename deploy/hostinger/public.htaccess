@@ -1,0 +1,48 @@
+# Hostinger domain-local PHP runtime; other websites retain their own version.
+<FilesMatch "\.(?:php|phtml)$">
+    SetHandler application/x-lsphp84
+</FilesMatch>
+DirectoryIndex index.php
+
+# Production template for public/ (or its mapped public_html equivalent).
+# Direct TLS at origin only: use the hosting HTTPS feature instead when TLS
+# terminates at a proxy. Do not trust arbitrary X-Forwarded-Proto headers.
+Options -Indexes -MultiViews
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Keep ACME verification available; block other hidden files/directories.
+    RewriteRule (^|/)\.(?!well-known/acme-challenge(?:/|$)) - [F,L]
+    RewriteRule ^(?:app|bootstrap|config|content|database|docs|resources|routes|tests)(?:/|$) - [F,L,NC]
+    # public/vendor is required for native CMS JS/CSS; block executable uploads.
+    RewriteRule ^(?:assets|storage|vendor)/.*\.(?:php[0-9]?|phtml|phar)$ - [F,L,NC]
+    # Public storage may contain approved media; never expose private logs/data.
+    RewriteRule ^storage/(?:logs|framework|app|statamic)(?:/|$) - [F,L,NC]
+    RewriteRule ^(?:artisan|composer\.(?:json|lock)|package(?:-lock)?\.json|phpunit\.xml|vite\.config\.[^/]+)$ - [F,L,NC]
+    RewriteRule \.(?:ya?ml|md|log|sql|sqlite(?:3)?|bak|ini|env)$ - [F,L,NC]
+
+    # Replace with the approved canonical domain. Start with 302 while testing.
+    RewriteCond %{HTTPS} !=on
+    RewriteRule ^ https://ccs.example.edu.ph%{REQUEST_URI} [R=302,L]
+
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+    RewriteCond %{HTTP:x-xsrf-token} .
+    RewriteRule .* - [E=HTTP_X_XSRF_TOKEN:%{HTTP:X-XSRF-Token}]
+
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_URI} (.+)/$
+    RewriteRule ^ %1 [L,R=301]
+
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ index.php [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    <FilesMatch "\.(?:js|css|woff2?|avif|webp|png|jpe?g|svg|ico)$">
+        Header set Cache-Control "public, max-age=86400"
+    </FilesMatch>
+</IfModule>

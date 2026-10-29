@@ -1,0 +1,46 @@
+# Local development: Compose loads this automatically alongside compose.yaml.
+services:
+  app:
+    environment:
+      VITE_HOT_FILE: /vite/hot
+    volumes:
+      - ./app:/var/www/html/app
+      - ./routes:/var/www/html/routes
+      - ./config:/var/www/html/config
+      - ./resources:/var/www/html/resources
+      - ./public/images:/var/www/html/public/images
+      - ./public/assets:/var/www/html/public/assets
+      - vite-hot:/vite
+    depends_on:
+      vite:
+        condition: service_healthy
+  vite:
+    image: node:22-bookworm-slim
+    working_dir: /workspace
+    environment:
+      VITE_HOT_FILE: /vite/hot
+      DOCKER_VITE: "true"
+      APP_URL: ${DOCKER_APP_URL:-http://127.0.0.1:8080}
+    command: sh -c "npm ci && npm run dev -- --host 0.0.0.0"
+    ports:
+      - "5174:5173"
+    volumes:
+      - ./resources:/workspace/resources
+      - ./public/assets:/workspace/public/assets:ro
+      - ./public/images:/workspace/public/images:ro
+      - ./package.json:/workspace/package.json:ro
+      - ./package-lock.json:/workspace/package-lock.json:ro
+      - ./vite.config.ts:/workspace/vite.config.ts:ro
+      - ./tsconfig.json:/workspace/tsconfig.json:ro
+      - vite-node-modules:/workspace/node_modules
+      - vite-hot:/vite
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5173/@vite/client').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      start_period: 120s
+      retries: 12
+    init: true
+volumes:
+  vite-hot:
+  vite-node-modules:

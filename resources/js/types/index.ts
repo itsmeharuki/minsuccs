@@ -18,6 +18,7 @@ export type SiteContent = {
         notice: string;
     };
     home: {
+        photo: ContentImage | null;
         title: string;
         description: string;
         primary: SiteLink;

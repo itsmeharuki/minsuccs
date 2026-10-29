@@ -148,6 +148,22 @@
               }
             },
             {
+              "handle": "hero_image",
+              "field": {
+                "type": "assets",
+                "display": "Homepage people photo",
+                "container": "ccs_media",
+                "max_files": 1,
+                "mode": "grid",
+                "allow_uploads": true,
+                "restrict": true,
+                "validate": [
+                  "nullable"
+                ],
+                "instructions": "Use a transparent PNG or WebP framed at the waist. The website softly fades the bottom edge. Remove the selection to hide the photo."
+              }
+            },
+            {
               "handle": "primary_label",
               "field": {
                 "type": "text",

@@ -66,7 +66,7 @@ export function TextLink({
             href={href}
             prefetch
             className={cn(
-                "inline-flex items-center gap-1 text-sm font-semibold text-ccs-green underline decoration-ccs-yellow decoration-2 underline-offset-[6px] transition-colors hover:text-ccs-green-deep hover:decoration-ccs-orange",
+                "inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-ccs-green underline decoration-ccs-yellow decoration-2 underline-offset-[6px] transition-colors hover:text-ccs-green-deep hover:decoration-ccs-orange",
                 className,
             )}
         >
@@ -85,7 +85,7 @@ export function PageHeader({
 }) {
     return (
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div className="max-w-2xl">
+            <div className="min-w-0 max-w-2xl">
                 <h1 className="text-3xl font-semibold sm:text-4xl">{title}</h1>
                 {text && (
                     <p className="mt-2 text-base text-muted-foreground">
@@ -183,7 +183,7 @@ function DateBlock({ value }: { value: string }) {
     const { month, day } = dayParts(value);
     return (
         <span className="flex w-12 shrink-0 flex-col items-center rounded-md border bg-white py-1 leading-none">
-            <span className="text-[0.7rem] font-semibold text-primary">
+            <span className="text-[0.7rem] font-semibold text-ccs-green">
                 {month}
             </span>
             <span className="font-display text-xl font-semibold text-ccs-green-deep">

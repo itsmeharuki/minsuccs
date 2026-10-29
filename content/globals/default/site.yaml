@@ -159,5 +159,8 @@
       "label": "University website",
       "url": "https://www.minsu.edu.ph/"
     }
+  ],
+  "hero_image": [
+    "identity/ccs-models.webp"
   ]
 }

@@ -1,0 +1,95 @@
+name: Deploy main to Hostinger
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: minsuccs-hostinger-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main' && vars.HOSTINGER_APP_ROOT != '' && vars.HOSTINGER_URL != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      APP_ENV: testing
+      DB_CONNECTION: sqlite
+      DB_DATABASE: ":memory:"
+      CACHE_STORE: array
+      SESSION_DRIVER: array
+      QUEUE_CONNECTION: sync
+      MAIL_MAILER: array
+      STATAMIC_PRO_ENABLED: "false"
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@d52fc211a0436f8839a587b3b5b8efddab4744ea # v2
+        with:
+          php-version: "8.4"
+          extensions: bcmath, ctype, curl, dom, exif, fileinfo, gd, iconv, intl, mbstring, openssl, pdo_mysql, pdo_sqlite, simplexml, tokenizer, xml, zip
+          coverage: none
+          tools: composer:v2
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Validate production connection settings
+        env:
+          DEPLOY_ROOT: ${{ vars.HOSTINGER_APP_ROOT }}
+          DEPLOY_URL: ${{ vars.HOSTINGER_URL }}
+          DEPLOY_KEY: ${{ secrets.HOSTINGER_SSH_KEY }}
+        run: |
+          test -n "$DEPLOY_KEY" || { echo 'Set HOSTINGER_SSH_KEY in repository Actions secrets.'; exit 1; }
+          [[ "$DEPLOY_ROOT" =~ ^/home/u337314102/domains/([a-zA-Z0-9.-]+)/ccs-deploy$ ]] || { echo 'Set HOSTINGER_APP_ROOT in Actions variables.'; exit 1; }
+          domain=${BASH_REMATCH[1]}
+          [[ "$DEPLOY_URL" == "https://$domain" || "$DEPLOY_URL" == "https://www.$domain" ]] || { echo 'Set the matching HOSTINGER_URL HTTPS origin.'; exit 1; }
+      - name: Install and verify the application
+        run: |
+          cp .env.example .env
+          # Statamic boots encryption during Composer's package discovery.
+          # This disposable CI key never enters the release or production env.
+          export APP_KEY="base64:$(openssl rand -base64 32)"
+          composer install --no-interaction --prefer-dist
+          php artisan test --compact
+          npm ci
+          npm run build
+          composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
+          composer check-platform-reqs --no-dev
+      - name: Package this commit without secrets or local data
+        run: |
+          printf '%s\n' "$GITHUB_SHA" > deployment-version
+          tar --dereference --hard-dereference \
+            --exclude='bootstrap/cache/*.php' --exclude='*.sqlite*' --exclude='*.sql*' \
+            --exclude='public/storage' --exclude='public/hot' --exclude='*.log' --exclude='.env' --exclude='.env.*' --exclude='auth.json' \
+            -czf release.tar.gz app bootstrap config content database deploy public resources routes vendor \
+            artisan composer.json composer.lock deployment-version
+          sha256sum release.tar.gz > release.sha256
+      - name: Transfer and deploy with pinned SSH host identity
+        env:
+          DEPLOY_ROOT: ${{ vars.HOSTINGER_APP_ROOT }}
+          DEPLOY_URL: ${{ vars.HOSTINGER_URL }}
+          DEPLOY_KEY: ${{ secrets.HOSTINGER_SSH_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          install -d -m 700 "$HOME/.ssh"
+          printf '%s\n' "$DEPLOY_KEY" > "$HOME/.ssh/hostinger_deploy"
+          chmod 600 "$HOME/.ssh/hostinger_deploy"
+          cp docs/deployment/hostinger_known_hosts "$HOME/.ssh/hostinger_known_hosts"
+          SSH=(-i "$HOME/.ssh/hostinger_deploy" -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$HOME/.ssh/hostinger_known_hosts")
+          REMOTE=u337314102@145.79.26.70
+          ssh "${SSH[@]}" -p 65002 "$REMOTE" "mkdir -p '$DEPLOY_ROOT/incoming' && chmod 711 '$DEPLOY_ROOT' && chmod 700 '$DEPLOY_ROOT/incoming'"
+          scp "${SSH[@]}" -P 65002 release.tar.gz "$REMOTE:$DEPLOY_ROOT/incoming/$GITHUB_SHA.tar.gz"
+          scp "${SSH[@]}" -P 65002 deploy/hostinger/deploy.sh "$REMOTE:$DEPLOY_ROOT/incoming/deploy.sh"
+          DIGEST=$(cut -d ' ' -f 1 release.sha256)
+          ssh "${SSH[@]}" -p 65002 "$REMOTE" "bash '$DEPLOY_ROOT/incoming/deploy.sh' '$DEPLOY_ROOT' '$GITHUB_SHA' '$DIGEST' '$DEPLOY_URL'"
+      - name: Remove the runner's deployment key
+        if: always()
+        run: rm -f "$HOME/.ssh/hostinger_deploy"
