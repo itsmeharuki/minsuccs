@@ -105,7 +105,7 @@ export default function PortalLayout({
     children: React.ReactNode;
     title?: string;
 }) {
-    const { auth, flash } = usePage<Shared>().props;
+    const { auth, flash, site } = usePage<Shared>().props;
     const role = "student" as const;
     const [open, setOpen] = useState(false);
     const initials = auth.user?.name
@@ -214,8 +214,8 @@ export default function PortalLayout({
                     {children}
                 </main>
                 <footer className="border-t px-4 py-4 text-xs text-muted-foreground sm:px-6 lg:px-8">
-                    Mindoro State University – Main Campus, College of Computer
-                    Studies. Development preview.
+                    {site.branding.universityName}, {site.branding.collegeName}.{" "}
+                    {site.branding.notice}
                 </footer>
             </div>
         </div>

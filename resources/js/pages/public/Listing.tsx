@@ -8,15 +8,6 @@ import {
     SearchBox,
 } from "@/components/shared";
 import type { Content, ContentList } from "@/types";
-const intro: Record<string, string> = {
-    programs: "Approved academic program information.",
-    faculty: "Approved faculty and staff information.",
-    announcements:
-        "College notices and the latest information for our community.",
-    news: "Published college news and updates.",
-    events: "College events and schedules.",
-    gallery: "Published campus photos and albums.",
-};
 export default function Listing({
     kind,
     records,
@@ -35,11 +26,20 @@ export default function Listing({
                 <div className="container-page py-12 sm:py-16">
                     <PageHeader
                         title={introPage?.title || labels[kind]}
-                        text={introPage?.summary || intro[kind]}
+                        text={introPage?.summary}
                     />
                 </div>
             </section>
             <section className="container-page py-10 sm:py-12">
+                {introPage?.image && (
+                    <img
+                        src={introPage.image.url}
+                        alt={introPage.image.alt}
+                        width={introPage.image.width ?? 1200}
+                        height={introPage.image.height ?? 800}
+                        className="mb-6 max-h-80 w-full rounded-lg object-cover"
+                    />
+                )}
                 {introPage && (
                     <div className="prose-plain mb-8 max-w-3xl">
                         {introPage.body}
@@ -48,9 +48,7 @@ export default function Listing({
                 <SearchBox action={`/${kind}`} initial={search} />
                 <p className="mt-6 mb-2 flex justify-between text-sm text-muted-foreground">
                     <span>
-                        {search
-                            ? `Results for “${search}”`
-                            : "Published updates"}
+                        {search ? `Results for “${search}”` : labels[kind]}
                     </span>
                     <span>
                         {records.total} {records.total === 1 ? "item" : "items"}

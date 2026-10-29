@@ -10,12 +10,17 @@ class SaveFineRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return (bool) $this->user()?->isAdministrator();
+        return (bool) $this->user()?->canManageFines();
     }
 
     protected function prepareForValidation(): void
     {
-        $this->merge(['student_number' => trim((string) $this->input('student_number'))]);
+        $number = $this->input('student_number');
+        $violation = $this->input('violation');
+        $this->merge([
+            'student_number' => is_string($number) ? trim($number) : $number,
+            'violation' => is_string($violation) ? trim(strip_tags($violation)) : $violation,
+        ]);
     }
 
     public function rules(): array

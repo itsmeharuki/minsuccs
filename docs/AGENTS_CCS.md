@@ -4,10 +4,11 @@ Before **every** task, read `docs/CCS_WEBSITE_MASTER_SPEC.md` and `docs/DECISION
 
 ## Fixed stack and boundaries
 - Laravel **13**, PHP **8.3+**, MySQL **8+**, **Inertia.js 2**, React, TypeScript, Vite, Tailwind CSS.
-- Owner-approved roles (ADR 016): `student`, `admin`, `super_admin`. Admins manage content and verified student approvals; super admins retain full CMS/system access. Public visitors are anonymous.
+- Owner-approved roles (ADR 016/021/023): `student`, `admin`, `super_admin`, `fines`. Exactly one admin enters Statamic Core; super_admin and fines use separate Laravel areas and cannot enter `/cp`. Fines staff manage fines and their own password only. Public visitors are anonymous.
 - Academic records (students, enrollments, grades, approvals, audits) remain in Laravel Eloquent/MySQL and **must never be placed in Statamic CMS content**.
+- ADR 024 permits SQLite for portable Docker development. Keep Docker volumes and generated credentials separate from existing native MySQL data; never run bare PHPUnit against the Docker application database.
 - Public/editorial content must be accessed through application-owned interfaces and typed DTOs; no direct Eloquent/Statamic calls in React or public controllers.
-- **CMS: Statamic 6**, installed in this application under owner approval in ADR 015. Preserve native `/cp`; do not restore a parallel React admin console. Preserve compatibility with Statamic 6's current requirement to use **Inertia 2, not Inertia 3**.
+- **CMS: Statamic 6 Core**, installed under ADR 015 and restricted to one CMS identity by ADR 021. Preserve native `/cp` for admin and Laravel `/super-admin` for super_admin; do not duplicate the editorial editor. Preserve **Inertia 2, not Inertia 3** compatibility.
 - Keep the editorial persistence adapter replaceable and avoid building a large custom CMS/page-builder or duplicating content ownership.
 - Keep native `/cp` separate from public/student routes, with the frontend catch-all disabled. Review licensing and hosting before production.
 

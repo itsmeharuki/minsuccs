@@ -1,9 +1,11 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\FinesPortalController;
 use App\Http\Controllers\Public\SiteController;
 use App\Http\Controllers\Student\PortalController;
 use App\Http\Controllers\StudentRegistrationController;
+use App\Http\Controllers\SuperAdminController;
 use App\Http\Middleware\ProtectRegistrationPrivacy;
 use Illuminate\Support\Facades\Route;
 
@@ -39,7 +41,28 @@ Route::middleware(['auth', 'role:student'])->prefix('student')->group(function (
     Route::get('/{kind}/{slug}', [PortalController::class, 'detail'])->where('kind', 'announcements|events');
 });
 // Legacy read links lead to the CMS. There are no legacy admin write endpoints.
-Route::get('/admin/{path?}', fn () => redirect('/cp'))->where('path', '.*')->middleware(['auth', 'role:admin']);
+Route::get('/admin/{path?}', fn () => redirect(auth()->user()->homePath()))->where('path', '.*')->middleware(['auth', 'role:admin']);
+
+Route::middleware(['auth', 'role:super_admin'])->prefix('super-admin')->name('super-admin.')->group(function () {
+    Route::get('/', fn () => redirect('/super-admin/dashboard'));
+    foreach (['dashboard', 'students', 'approvals', 'fines', 'audit-log', 'accounts', 'settings'] as $section) {
+        Route::get('/'.$section, [SuperAdminController::class, 'index'])->defaults('section', $section)->name($section);
+    }
+    Route::post('/approvals/{id}/review', [SuperAdminController::class, 'review'])->whereNumber('id')->middleware('throttle:30,1')->name('approvals.review');
+    Route::post('/accounts', [SuperAdminController::class, 'createAccount'])->middleware('throttle:5,1')->name('accounts.store');
+    Route::post('/fines', [SuperAdminController::class, 'saveFine'])->middleware('throttle:30,1')->name('fines.store');
+    Route::put('/fines/{id}', [SuperAdminController::class, 'saveFine'])->whereNumber('id')->middleware('throttle:30,1')->name('fines.update');
+    Route::put('/password', [AuthController::class, 'password'])->middleware('throttle:5,1')->name('password');
+});
+
+// Fines staff use Laravel without becoming CMS users or administrators.
+Route::middleware(['auth', 'role:fines'])->prefix('fines')->name('fines.')->group(function () {
+    Route::get('/', [FinesPortalController::class, 'index'])->name('index');
+    Route::get('/settings', [FinesPortalController::class, 'index'])->defaults('section', 'settings')->name('settings');
+    Route::post('/', [FinesPortalController::class, 'save'])->middleware('throttle:30,1')->name('store');
+    Route::put('/{id}', [FinesPortalController::class, 'save'])->whereNumber('id')->middleware('throttle:30,1')->name('update');
+    Route::put('/settings/password', [AuthController::class, 'password'])->middleware('throttle:5,1')->name('password');
+});
 
 // Native CP session expiry must return to the shared login.
 Route::get('/cp/auth/login', fn () => redirect('/login'))->name('statamic.cp.login');

@@ -13,7 +13,9 @@ class RequireRole
     {
         abort_unless($request->user()?->canSignIn() && ($role === 'admin' ? $request->user()->isAdministrator() : $request->user()->role === $role), 403);
         Inertia::encryptHistory();
-        $response = $next($request);
+        $response = in_array($role, ['super_admin', 'fines'], true) && $request->header('X-Inertia')
+            ? Inertia::location($request->fullUrl())
+            : $next($request);
         $response->headers->set('Cache-Control', 'private, no-store');
         $response->headers->set('X-Robots-Tag', 'noindex, nofollow');
 

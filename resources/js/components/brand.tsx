@@ -1,9 +1,7 @@
-import { Link } from "@inertiajs/react";
+import { Link, usePage } from "@inertiajs/react";
 import { cn } from "@/lib/utils";
+import type { Shared } from "@/types";
 
-const optimized = "/assets/images/optimized";
-
-/** Supplied logos, shown intact via resized WebP copies of the originals. */
 export function CcsLogo({
     className,
     size = 128,
@@ -11,20 +9,18 @@ export function CcsLogo({
     className?: string;
     size?: number;
 }) {
-    return (
+    const { departmentLogo } = usePage<Shared>().props.site.branding;
+    return departmentLogo ? (
         <img
             className={cn("brand-emblem", className)}
-            src={`${optimized}/ccs-logo-${size >= 256 ? 256 : 128}.webp`}
-            srcSet={`${optimized}/ccs-logo-128.webp 128w, ${optimized}/ccs-logo-256.webp 256w, ${optimized}/ccs-logo-512.webp 512w`}
-            sizes={`${size}px`}
-            alt="MinSU Information Technology department logo"
-            width="1080"
-            height="1080"
+            src={departmentLogo.url}
+            alt={departmentLogo.alt}
+            width={size}
+            height={size}
             decoding="async"
         />
-    );
+    ) : null;
 }
-
 export function SchoolSeal({
     className,
     size = 128,
@@ -32,20 +28,18 @@ export function SchoolSeal({
     className?: string;
     size?: number;
 }) {
-    return (
+    const { schoolLogo } = usePage<Shared>().props.site.branding;
+    return schoolLogo ? (
         <img
             className={cn("brand-emblem", className)}
-            src={`${optimized}/school-seal-${size >= 256 ? 256 : 128}.webp`}
-            srcSet={`${optimized}/school-seal-128.webp 128w, ${optimized}/school-seal-256.webp 256w, ${optimized}/school-seal-512.webp 512w`}
-            sizes={`${size}px`}
-            alt="Mindoro State University seal"
-            width="734"
-            height="734"
+            src={schoolLogo.url}
+            alt={schoolLogo.alt}
+            width={size}
+            height={size}
             decoding="async"
         />
-    );
+    ) : null;
 }
-
 export function Brand({
     compact = false,
     className,
@@ -53,6 +47,7 @@ export function Brand({
     compact?: boolean;
     className?: string;
 }) {
+    const b = usePage<Shared>().props.site.branding;
     return (
         <Link
             href="/"
@@ -60,7 +55,7 @@ export function Brand({
                 "flex min-w-0 items-center gap-2.5 rounded-md",
                 className,
             )}
-            aria-label="MinSU CCS home"
+            aria-label={`${b.collegeShort} home`}
         >
             <span className="flex shrink-0 items-center gap-1.5">
                 <CcsLogo className="size-10" size={40} />
@@ -69,26 +64,26 @@ export function Brand({
             <span className="flex min-w-0 flex-col leading-tight">
                 <span className="truncate text-[0.7rem] text-muted-foreground sm:overflow-visible sm:text-xs sm:whitespace-normal">
                     {compact ? (
-                        "MinSU – Main Campus"
+                        b.universityShort
                     ) : (
                         <>
                             <span className="sm:hidden">
-                                MinSU – Main Campus
+                                {b.universityShort}
                             </span>
                             <span className="hidden sm:inline">
-                                Mindoro State University – Main Campus
+                                {b.universityName}
                             </span>
                         </>
                     )}
                 </span>
                 <strong className="truncate font-display text-[0.95rem] font-semibold text-ccs-green-deep">
                     {compact ? (
-                        "CCS"
+                        b.collegeShort
                     ) : (
                         <>
-                            <span className="sm:hidden">CCS</span>
+                            <span className="sm:hidden">{b.collegeShort}</span>
                             <span className="hidden sm:inline">
-                                College of Computer Studies
+                                {b.collegeName}
                             </span>
                         </>
                     )}

@@ -6,7 +6,7 @@ const pages = import.meta.glob<{ default: React.ComponentType }>(
     "./pages/**/*.tsx",
 );
 createInertiaApp({
-    title: (title) => `${title} | MinSU CCS`,
+    title: (title) => title,
     resolve: async (name) => {
         const load = pages[`./pages/${name}.tsx`];
         if (!load) throw new Error(`Unknown page: ${name}`);

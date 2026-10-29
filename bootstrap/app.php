@@ -19,7 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(append: [DisableNativeFrontendIdentity::class, HandleInertiaRequests::class]);
         $middleware->alias(['role' => RequireRole::class]);
-        $middleware->redirectUsersTo(fn (Request $request) => $request->user()->isAdministrator() ? '/cp' : '/student/dashboard');
+        $middleware->redirectUsersTo(fn (Request $request) => $request->user()->homePath());
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->dontFlash(['code']);

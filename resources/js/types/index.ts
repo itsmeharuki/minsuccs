@@ -1,3 +1,56 @@
+export type ContentImage = {
+    url: string;
+    alt: string;
+    caption: string | null;
+    width: number | null;
+    height: number | null;
+};
+export type SiteLink = { label: string; url: string; description?: string };
+export type SiteContent = {
+    branding: {
+        universityName: string;
+        universityShort: string;
+        collegeName: string;
+        collegeShort: string;
+        schoolLogo: ContentImage | null;
+        departmentLogo: ContentImage | null;
+        campusImage: ContentImage | null;
+        notice: string;
+    };
+    home: {
+        title: string;
+        description: string;
+        primary: SiteLink;
+        secondary: SiteLink;
+        quickLinks: SiteLink[];
+        updatesHeading: string;
+        portalTitle: string;
+        portalDescription: string;
+        portalButton: string;
+    };
+    navigation: { main: SiteLink[]; additional: SiteLink[] };
+    footer: {
+        description: string;
+        groups: { heading: string; links: SiteLink[] }[];
+        portalDescription: string;
+        copyright: string;
+        legalLinks: SiteLink[];
+    };
+    dean: {
+        enabled: boolean;
+        heading: string;
+        name: string;
+        position: string;
+        message: string;
+        photo: ContentImage | null;
+    };
+    statistics: {
+        enabled: boolean;
+        heading: string;
+        items: { label: string; value: number }[];
+    };
+    contact: { address: string; email: string; phone: string; mapUrl: string };
+};
 export type Content = {
     slug: string;
     title: string;
@@ -7,6 +60,10 @@ export type Content = {
     startsAt: string | null;
     venue: string | null;
     kind: string;
+    image: ContentImage | null;
+    images: ContentImage[];
+    position: string | null;
+    endsAt: string | null;
 };
 export type ContentList = {
     items: Content[];
@@ -17,10 +74,12 @@ export type ContentList = {
 export type User = {
     name: string;
     email: string;
-    role: "admin" | "super_admin" | "student";
+    role: "admin" | "super_admin" | "student" | "fines";
+    homePath: string;
     avatar?: string | null;
 };
 export type Shared = {
+    site: SiteContent;
     auth: { user: User | null };
     flash: { success?: string };
     campusBackground: string;

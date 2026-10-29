@@ -3,7 +3,6 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
-use App\Infrastructure\Content\Statamic\CmsUser;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -38,9 +37,14 @@ class User extends Authenticatable
         ];
     }
 
-    public function toStatamicUser(): CmsUser
+    public function homePath(): string
     {
-        return app(CmsUser::class)->model($this);
+        return match ($this->role) {
+            'super_admin' => '/super-admin/dashboard',
+            'admin' => '/cp',
+            'fines' => '/fines',
+            default => '/student/dashboard',
+        };
     }
 
     public function isAdministrator(): bool
@@ -53,8 +57,13 @@ class User extends Authenticatable
         return (bool) $this->active && $this->role === 'super_admin';
     }
 
+    public function canManageFines(): bool
+    {
+        return (bool) $this->active && in_array($this->role, ['admin', 'super_admin', 'fines'], true);
+    }
+
     public function canSignIn(): bool
     {
-        return (bool) $this->active && ($this->isAdministrator() || ($this->role === 'student' && $this->approval_status === 'approved'));
+        return (bool) $this->active && ($this->canManageFines() || ($this->role === 'student' && $this->approval_status === 'approved'));
     }
 }

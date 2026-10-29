@@ -17,6 +17,7 @@ class DatabaseSeeder extends Seeder
     {
         // User::factory(10)->create();
 
-        // No accounts, grades, or unverified institutional content are seeded by default.
+        // Staff bootstrap requires explicit private environment credentials.
+        $this->call(StaffAccountSeeder::class);
     }
 }

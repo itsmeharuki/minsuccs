@@ -30,6 +30,14 @@ return [
 
     'disks' => [
 
+        'editorial' => [
+            'driver' => 'local',
+            'root' => env('CCS_MEDIA_ROOT', storage_path('app/public/editorial')),
+            'url' => env('CCS_MEDIA_URL', '/storage/editorial'),
+            'visibility' => 'public',
+            'throw' => true,
+        ],
+
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),

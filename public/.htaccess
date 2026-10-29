@@ -5,6 +5,10 @@
 
     RewriteEngine On
 
+    # Uploaded image metadata and hidden files are not public downloads.
+    RewriteRule (^|/)\.(?!well-known/) - [F,L]
+    RewriteRule \.(?:ya?ml|md|log|env)$ - [F,L,NC]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]

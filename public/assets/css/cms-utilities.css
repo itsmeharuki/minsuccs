@@ -112,6 +112,18 @@
 .ccs-cms-form {
     max-width: 500px;
 }
+.ccs-cms .fine-field {
+    margin: 18px 0;
+}
+.ccs-cms .fine-field label {
+    margin: 0 0 8px;
+}
+.ccs-cms .fine-field-error {
+    display: block;
+    margin-top: 8px;
+    color: #b12727;
+    font-size: 12px;
+}
 .ccs-cms-status {
     padding: 14px;
     border: 1px solid #bdd3b6;

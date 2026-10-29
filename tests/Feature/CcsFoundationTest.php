@@ -5,7 +5,7 @@ namespace Tests\Feature;
 use App\Domain\Academics\Student;
 use App\Infrastructure\Content\Database\EditorialRecord;
 use App\Models\User;
-use App\Services\Academics\CmsAdministration;
+use App\Services\Administration\AdministrationQueries;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
@@ -38,16 +38,22 @@ class CcsFoundationTest extends TestCase
 
     private function user(string $role = 'student', bool $active = true): User
     {
+        if ($role === 'admin' && ($existing = User::where('role', 'admin')->first())) {
+            $existing->forceFill(['active' => $active])->save();
+
+            return $existing;
+        }
+
         return User::factory()->create(['role' => $role, 'active' => $active]);
     }
 
     public function test_role_dashboards_and_supported_console_pages_render(): void
     {
-        $this->actingAs($this->user('super_admin'));
+        $this->actingAs($this->user('admin'));
         foreach (['/admin/dashboard', '/admin/students', '/admin/audit-logs', '/admin/settings', '/admin/news', '/admin/news/create'] as $path) {
             $this->get($path)->assertRedirect('/cp');
         }
-        foreach (['/cp/utilities/college-overview', '/cp/utilities/student-directory', '/cp/utilities/academic-audit-log', '/cp/utilities/account-security', '/cp/collections/news', '/cp/collections/news/entries/create/default'] as $path) {
+        foreach (['/cp/utilities/college-overview', '/cp/utilities/student-directory', '/cp/utilities/account-security', '/cp/collections/news', '/cp/collections/news/entries/create/default'] as $path) {
             $this->get($path)->assertOk();
         }
         $this->get('/login')->assertRedirect('/cp');
@@ -61,7 +67,7 @@ class CcsFoundationTest extends TestCase
     public function test_iso_release_dates_are_normalized_and_do_not_publish_early(): void
     {
         $this->travelTo(CarbonImmutable::parse('2026-10-19 12:00:00', 'Asia/Manila'));
-        $this->actingAs($this->user('super_admin'));
+        $this->actingAs($this->user('admin'));
         $response = $this->postJson('/cp/collections/announcements/entries/default', $this->payload(['published' => true, 'released_at' => '2026-10-19T05:00:00.000Z']));
         $response->assertSuccessful();
         $entry = Entry::query()->where('slug', 'verified-update')->first();
@@ -84,7 +90,7 @@ class CcsFoundationTest extends TestCase
     public function test_approved_account_can_be_provisioned_without_a_default_password(): void
     {
         $password = 'Aa9'.Str::random(25);
-        $this->artisan('ccs:create-account')->expectsQuestion('Approved account name', 'Synthetic provisioned student')->expectsQuestion('Account email', 'provisioned@example.test')->expectsChoice('Role', 'student', ['student', 'admin', 'super_admin'])->expectsQuestion('Institution-issued student number', 'SYNTHETIC-COMMAND')->expectsQuestion('Password (12+ characters, mixed case, and a number)', $password)->assertExitCode(0);
+        $this->artisan('ccs:create-account')->expectsQuestion('Approved account name', 'Synthetic provisioned student')->expectsQuestion('Account email', 'provisioned@example.test')->expectsChoice('Role', 'student', ['student', 'admin', 'super_admin', 'fines'])->expectsQuestion('Institution-issued student number', 'SYNTHETIC-COMMAND')->expectsQuestion('Password (12+ characters, mixed case, and a number)', $password)->assertExitCode(0);
         $u = User::where('email', 'provisioned@example.test')->firstOrFail();
         $this->assertTrue(Hash::check($password, $u->password));
         $this->assertSame('student', $u->role);
@@ -94,7 +100,7 @@ class CcsFoundationTest extends TestCase
 
     private function content(array $attributes = []): EditorialRecord
     {
-        $record = EditorialRecord::create([...['uuid' => (string) Str::uuid(), 'kind' => 'announcements', 'slug' => 'update-'.strtolower(Str::random(8)), 'title' => 'Approved update', 'summary' => 'A college update.', 'body' => 'Approved plain text.', 'audience' => 'public', 'status' => 'published', 'published_at' => now()->subHour(), 'updated_by' => $this->user('super_admin')->id], ...$attributes]);
+        $record = EditorialRecord::create([...['uuid' => (string) Str::uuid(), 'kind' => 'announcements', 'slug' => 'update-'.strtolower(Str::random(8)), 'title' => 'Approved update', 'summary' => 'A college update.', 'body' => 'Approved plain text.', 'audience' => 'public', 'status' => 'published', 'published_at' => now()->subHour(), 'updated_by' => $this->user('admin')->id], ...$attributes]);
         if (Artisan::call('ccs:import-statamic') !== 0) {
             $this->fail(Artisan::output());
         }
@@ -143,7 +149,7 @@ class CcsFoundationTest extends TestCase
         $this->get('/student/grades')->assertRedirect('/login');
         $this->actingAs($this->user())->get('/admin/dashboard')->assertForbidden();
         $this->postJson('/cp/collections/announcements/entries/default', [])->assertForbidden();
-        $this->actingAs($this->user('super_admin'))->get('/student/grades')->assertForbidden();
+        $this->actingAs($this->user('admin'))->get('/student/grades')->assertForbidden();
         $this->actingAs($this->user('student', false))->get('/student/dashboard')->assertForbidden();
     }
 
@@ -154,7 +160,7 @@ class CcsFoundationTest extends TestCase
 
     public function test_admin_can_create_schedule_and_archive_content_with_audits(): void
     {
-        $this->actingAs($this->user('super_admin'));
+        $this->actingAs($this->user('admin'));
         $this->postJson('/cp/collections/announcements/entries/default', $this->payload())->assertSuccessful();
         $entry = Entry::query()->where('slug', 'verified-update')->first();
         $this->assertSame('Plain body', $entry->get('body'));
@@ -172,7 +178,7 @@ class CcsFoundationTest extends TestCase
 
     public function test_editorial_validation_enforces_slug_dates_audience_and_event_requirements(): void
     {
-        $this->actingAs($this->user('super_admin'));
+        $this->actingAs($this->user('admin'));
         $path = '/cp/collections/announcements/entries/default';
         $this->postJson($path, $this->payload(['slug' => '../../secret']))->assertUnprocessable();
         $this->postJson($path, $this->payload(['audience' => 'outsiders']))->assertUnprocessable();
@@ -185,7 +191,7 @@ class CcsFoundationTest extends TestCase
 
     public function test_cms_rejects_empty_plain_text_and_invalid_event_end_times(): void
     {
-        $this->actingAs($this->user('super_admin'));
+        $this->actingAs($this->user('admin'));
         $this->postJson('/cp/collections/announcements/entries/default', $this->payload(['body' => '<b></b>', 'summary' => '<i></i>']))->assertUnprocessable()->assertJsonValidationErrors(['body', 'summary']);
         $this->postJson('/cp/collections/events/entries/default', $this->payload(['_blueprint' => 'events', 'starts_at' => '2026-10-27T04:00:00.000Z', 'ends_at' => '2026-10-26T04:00:00.000Z']))->assertUnprocessable()->assertJsonValidationErrors('ends_at');
         $this->assertCount(0, Entry::all());
@@ -194,7 +200,7 @@ class CcsFoundationTest extends TestCase
     public function test_wrong_collection_record_cannot_be_changed(): void
     {
         $r = $this->content();
-        $this->actingAs($this->user('super_admin'))->get('/cp/collections/news/entries/'.$r->uuid)->assertNotFound();
+        $this->actingAs($this->user('admin'))->get('/cp/collections/news/entries/'.$r->uuid)->assertNotFound();
         $this->patchJson('/cp/collections/news/entries/'.$r->uuid, $this->payload())->assertNotFound();
         $this->assertSame('announcements', Entry::find($r->uuid)->collectionHandle());
     }
@@ -206,8 +212,8 @@ class CcsFoundationTest extends TestCase
         $this->actingAs($student)->get('/cp')->assertForbidden();
         $this->get('/cp/utilities/student-directory')->assertForbidden();
         $this->get('/cp/users')->assertForbidden();
-        $this->assertFalse($student->toStatamicUser()->isSuper());
-        $this->actingAs($this->user('super_admin', false))->get('/cp')->assertForbidden();
+        $this->assertNull(\Statamic\Facades\User::fromUser($student));
+        $this->actingAs($this->user('admin', false))->get('/cp')->assertForbidden();
     }
 
     public function test_import_is_dry_run_safe_idempotent_and_preserves_cms_edits(): void
@@ -229,7 +235,7 @@ class CcsFoundationTest extends TestCase
 
     public function test_native_publish_and_unpublish_controls_preserve_public_visibility(): void
     {
-        $this->actingAs($this->user('super_admin'));
+        $this->actingAs($this->user('admin'));
         $this->postJson('/cp/collections/announcements/entries/default', $this->payload())->assertSuccessful();
         $entry = Entry::query()->where('slug', 'verified-update')->first();
         $path = '/cp/collections/announcements/entries/'.$entry->id();
@@ -242,7 +248,7 @@ class CcsFoundationTest extends TestCase
 
     public function test_cms_password_settings_require_current_password_and_record_stays_in_mysql(): void
     {
-        $user = $this->user('super_admin');
+        $user = $this->user('admin');
         $this->actingAs($user)->put('/cp/utilities/account-security/password', ['current_password' => 'wrong', 'password' => 'weak', 'password_confirmation' => 'weak'])->assertSessionHasErrors(['current_password', 'password']);
         $this->get('/cp/utilities/student-directory')->assertHeader('X-Robots-Tag', 'noindex, nofollow');
         $this->assertDatabaseCount('users', 1);
@@ -255,7 +261,7 @@ class CcsFoundationTest extends TestCase
 
     public function test_every_editorial_collection_can_be_managed_in_native_cms(): void
     {
-        $this->actingAs($this->user('super_admin'));
+        $this->actingAs($this->user('admin'));
         foreach (config('ccs_content.kinds') as $kind) {
             $this->get('/cp/collections/'.$kind.'/entries')->assertOk();
             $this->postJson('/cp/collections/'.$kind.'/entries/default', $this->payload(['_blueprint' => $kind, 'slug' => 'synthetic-'.$kind, 'starts_at' => $kind === 'events' ? now()->addDay()->utc()->format('Y-m-d\TH:i:s.v\Z') : null]))->assertSuccessful();
@@ -266,13 +272,13 @@ class CcsFoundationTest extends TestCase
 
     public function test_old_admin_writes_are_removed_and_inertia_apps_force_full_navigation(): void
     {
-        $this->actingAs($this->user('super_admin'))->post('/admin/news', $this->payload())->assertStatus(405);
+        $this->actingAs($this->user('admin'))->post('/admin/news', $this->payload())->assertStatus(405);
         $this->get('/cp/utilities/college-overview', ['X-Inertia' => 'true', 'X-Inertia-Version' => 'ccs-public:old'])->assertStatus(409)->assertHeader('X-Inertia-Location');
     }
 
     public function test_every_collection_supports_edit_publish_archive_restore_and_delete(): void
     {
-        $this->actingAs($this->user('super_admin'));
+        $this->actingAs($this->user('admin'));
         foreach (config('ccs_content.kinds') as $kind) {
             $slug = $kind === 'pages' ? 'about' : 'qa-'.$kind;
             $data = $this->payload(['_blueprint' => $kind, 'slug' => $slug, 'starts_at' => $kind === 'events' ? now()->addDay()->utc()->format('Y-m-d\TH:i:s.v\Z') : null]);
@@ -303,7 +309,7 @@ class CcsFoundationTest extends TestCase
     public function test_cms_release_and_expiry_boundaries_are_enforced_to_the_second(): void
     {
         $this->travelTo(CarbonImmutable::parse('2026-10-26 10:00:00', 'Asia/Manila'));
-        $this->actingAs($this->user('super_admin'))->postJson('/cp/collections/announcements/entries/default', $this->payload(['published' => true, 'released_at' => '2026-10-26T02:00:01.000Z', 'expires_at' => '2026-10-26T02:00:03.000Z']))->assertSuccessful();
+        $this->actingAs($this->user('admin'))->postJson('/cp/collections/announcements/entries/default', $this->payload(['published' => true, 'released_at' => '2026-10-26T02:00:01.000Z', 'expires_at' => '2026-10-26T02:00:03.000Z']))->assertSuccessful();
         $this->get('/announcements/verified-update')->assertNotFound();
         $this->travel(1)->seconds();
         $this->get('/announcements/verified-update')->assertOk();
@@ -314,7 +320,7 @@ class CcsFoundationTest extends TestCase
 
     public function test_cms_student_only_and_both_audiences_reach_only_the_correct_readers(): void
     {
-        $admin = $this->user('super_admin');
+        $admin = $this->user('admin');
         foreach (['students', 'both'] as $audience) {
             $this->actingAs($admin)->postJson('/cp/collections/announcements/entries/default', $this->payload(['slug' => 'for-'.$audience, 'audience' => $audience, 'published' => true]))->assertSuccessful();
         }
@@ -326,11 +332,15 @@ class CcsFoundationTest extends TestCase
 
     public function test_cms_read_surfaces_render_and_utilities_are_private_and_read_only(): void
     {
-        $this->actingAs($this->user('super_admin'));
-        foreach (['/cp/collections', '/cp/assets', '/cp/globals', '/cp/navigation', '/cp/taxonomies', '/cp/fields/blueprints', '/cp/fields/fieldsets', '/cp/forms', '/cp/users', '/cp/user-groups', '/cp/roles', '/cp/preferences', '/cp/utilities'] as $path) {
-            $this->get($path)->assertOk();
+        $this->actingAs($this->user('admin'));
+        foreach (['/cp/collections', '/cp/preferences/edit', '/cp/utilities/licensing'] as $path) {
+            $response = $this->get($path);
+            $this->assertSame(200, $response->status(), $path.' -> '.$response->headers->get('Location'));
         }
-        foreach (['college-overview', 'student-directory', 'academic-audit-log', 'account-security'] as $tool) {
+        foreach (['/cp/assets', '/cp/globals', '/cp/navigation', '/cp/taxonomies', '/cp/fields/blueprints', '/cp/fields/fieldsets', '/cp/forms', '/cp/utilities'] as $path) {
+            $this->get($path)->assertRedirect('/cp/utilities/college-overview');
+        }
+        foreach (['college-overview', 'student-directory', 'account-security'] as $tool) {
             $response = $this->get('/cp/utilities/'.$tool)->assertOk()->assertHeader('X-Robots-Tag', 'noindex, nofollow');
             $this->assertStringContainsString('no-store', $response->headers->get('Cache-Control'));
             $this->delete('/cp/utilities/'.$tool)->assertStatus(405);
@@ -339,9 +349,9 @@ class CcsFoundationTest extends TestCase
 
     public function test_cms_rejects_all_student_writes_without_changing_content(): void
     {
-        $this->actingAs($this->user('super_admin'))->postJson('/cp/collections/announcements/entries/default', $this->payload())->assertSuccessful();
+        $this->actingAs($this->user('admin'))->postJson('/cp/collections/announcements/entries/default', $this->payload())->assertSuccessful();
         $entry = Entry::query()->where('slug', 'verified-update')->first();
-        foreach ([$this->user(), $this->user('super_admin', false)] as $user) {
+        foreach ([$this->user(), $this->user('admin', false)] as $user) {
             $this->actingAs($user);
             $this->postJson('/cp/collections/announcements/entries/default', $this->payload(['slug' => 'blocked']))->assertForbidden();
             $this->patchJson('/cp/collections/announcements/entries/'.$entry->id(), $this->payload(['title' => 'Unauthorized']))->assertForbidden();
@@ -356,11 +366,11 @@ class CcsFoundationTest extends TestCase
 
     public function test_cms_directory_search_pagination_and_audit_order_use_mysql_records(): void
     {
-        $this->actingAs($this->user('super_admin'));
+        $this->actingAs($this->user('admin'));
         for ($i = 0; $i < 22; $i++) {
             Student::create(['user_id' => $this->user()->id, 'student_number' => 'QA-'.str_pad((string) $i, 3, '0', STR_PAD_LEFT)]);
         }
-        $service = app(CmsAdministration::class);
+        $service = app(AdministrationQueries::class);
         $all = $service->students(Request::create('/cp/utilities/student-directory'))['students'];
         $this->assertSame(22, $all->total());
         $this->assertCount(20, $all->items());
@@ -372,17 +382,18 @@ class CcsFoundationTest extends TestCase
         for ($i = 0; $i < 27; $i++) {
             DB::table('audit_logs')->insert(['actor_id' => auth()->id(), 'action' => 'qa.event.'.$i, 'subject_type' => 'qa', 'created_at' => now()]);
         }
-        $audits = $service->audits(Request::create('/cp/utilities/academic-audit-log'))['audits'];
+        $this->actingAs(User::factory()->create(['role' => 'super_admin', 'active' => true]));
+        $audits = $service->audits(Request::create('/super-admin/audit-log'))['audits'];
         $this->assertSame(27, $audits->total());
         $this->assertCount(25, $audits->items());
         $this->assertSame('qa.event.26', $audits->first()->action);
-        $this->get('/cp/utilities/academic-audit-log?page=2')->assertOk();
+        $this->get('/super-admin/audit-log?page=2')->assertOk();
         $this->assertCount(0, Entry::all());
     }
 
     public function test_cms_import_dry_run_writes_nothing_and_slug_conflicts_abort_entire_batch(): void
     {
-        $admin = $this->user('super_admin');
+        $admin = $this->user('admin');
         $data = ['uuid' => (string) Str::uuid(), 'kind' => 'news', 'slug' => 'import-qa', 'title' => 'Import QA', 'summary' => 'Summary', 'body' => 'Body', 'audience' => 'public', 'status' => 'published', 'published_at' => now()->subMinute(), 'updated_by' => $admin->id];
         $row = EditorialRecord::create($data);
         $this->artisan('ccs:import-statamic', ['--dry-run' => true])->assertExitCode(0);
@@ -396,7 +407,7 @@ class CcsFoundationTest extends TestCase
 
     public function test_public_content_pagination_and_search_do_not_leak_hidden_entries(): void
     {
-        $admin = $this->user('super_admin');
+        $admin = $this->user('admin');
         $this->actingAs($admin);
         for ($i = 0; $i < 12; $i++) {
             $this->postJson('/cp/collections/news/entries/default', $this->payload(['_blueprint' => 'news', 'slug' => 'qa-news-'.$i, 'published' => true, 'title' => 'QA News '.$i]))->assertSuccessful();
@@ -414,7 +425,7 @@ class CcsFoundationTest extends TestCase
         $subject = DB::table('subjects')->insertGetId(['code' => 'SYN-'.Str::random(8), 'title' => 'Synthetic subject']);
         $offering = DB::table('subject_offerings')->insertGetId(['subject_id' => $subject, 'academic_term_id' => $term, 'section' => 'Test']);
         $enrollment = DB::table('enrollments')->insertGetId(['student_id' => $student->id, 'subject_offering_id' => $offering]);
-        DB::table('grades')->insert(['enrollment_id' => $enrollment, 'value' => $value, 'status' => $status, 'published_at' => $status === 'draft' ? null : ($future ? now()->addDay() : now()->subDay()), 'updated_by' => $this->user('super_admin')->id]);
+        DB::table('grades')->insert(['enrollment_id' => $enrollment, 'value' => $value, 'status' => $status, 'published_at' => $status === 'draft' ? null : ($future ? now()->addDay() : now()->subDay()), 'updated_by' => $this->user('admin')->id]);
     }
 
     public function test_grades_are_own_released_only_and_cannot_be_changed_or_guessed(): void
@@ -490,7 +501,7 @@ class CcsFoundationTest extends TestCase
 
     public function test_login_redirects_by_role_and_logout_invalidates_authentication(): void
     {
-        $u = $this->user('super_admin');
+        $u = $this->user('admin');
         $password = Str::random(25);
         $u->password = Hash::make($password);
         $u->save();
@@ -525,7 +536,7 @@ class CcsFoundationTest extends TestCase
 
     public function test_cms_pages_configure_home_about_programs_faculty_and_news_introductions(): void
     {
-        $this->actingAs($this->user('super_admin'));
+        $this->actingAs($this->user('admin'));
         foreach (['about', 'programs', 'faculty', 'news'] as $slug) {
             $this->postJson('/cp/collections/pages/entries/default', $this->payload([
                 '_blueprint' => 'pages', 'slug' => $slug, 'title' => 'CMS '.$slug,

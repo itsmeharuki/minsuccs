@@ -7,6 +7,7 @@ use App\Domain\Content\Contracts\EventReader;
 use App\Domain\Content\Contracts\MediaUrlResolver;
 use App\Domain\Content\Contracts\NewsReader;
 use App\Domain\Content\Contracts\PageReader;
+use App\Domain\Content\Contracts\SiteContentReader;
 use App\Domain\Content\Data\AnnouncementData;
 use App\Domain\Content\Data\ContentData;
 use App\Domain\Content\Data\EventData;
@@ -24,7 +25,7 @@ final class DatabaseContentReader implements AnnouncementReader, EventReader, Me
             default => PageData::class,
         };
 
-        return new $class($r->slug, $r->title, $r->summary, $r->body, $r->published_at?->toIso8601String(), $r->starts_at?->toIso8601String(), $r->venue, $r->kind);
+        return new $class($r->slug, $r->title, $r->summary, $r->body, $r->published_at?->toIso8601String(), $r->starts_at?->toIso8601String(), $r->venue, $r->kind, endsAt: $r->ends_at?->toIso8601String());
     }
 
     public function find(string $kind, string $slug, string $audience = 'public'): ?ContentData
@@ -60,6 +61,6 @@ final class DatabaseContentReader implements AnnouncementReader, EventReader, Me
 
     public function campusBackground(): string
     {
-        return '/assets/images/campus-background.jpg';
+        return app(SiteContentReader::class)->read()->branding['campusImage']?->url ?? '';
     }
 }

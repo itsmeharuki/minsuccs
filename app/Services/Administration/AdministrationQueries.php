@@ -1,15 +1,14 @@
 <?php
 
-namespace App\Services\Academics;
+namespace App\Services\Administration;
 
 use App\Domain\Academics\Student;
 use App\Domain\Fines\FineReports;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Statamic\Facades\Entry;
 
-final class CmsAdministration
+final class AdministrationQueries
 {
     private function authorize(): void
     {
@@ -18,9 +17,14 @@ final class CmsAdministration
 
     public function overview(Request $request): array
     {
+        return $this->studentCounts() + ['fines' => app(FineReports::class)->summary()];
+    }
+
+    public function studentCounts(): array
+    {
         $this->authorize();
 
-        return ['students' => Student::count(), 'pending' => User::where('role', 'student')->where('approval_status', 'pending')->whereNotNull('email_verified_at')->count(), 'entries' => Entry::query()->count(), 'drafts' => Entry::query()->where('published', false)->count(), 'fines' => app(FineReports::class)->summary(), 'recent' => Entry::query()->orderBy('last_modified', 'desc')->limit(6)->get()];
+        return ['students' => Student::count(), 'pending' => User::where('role', 'student')->where('approval_status', 'pending')->whereNotNull('email_verified_at')->count()];
     }
 
     public function students(Request $request): array
@@ -54,6 +58,6 @@ final class CmsAdministration
     {
         abort_unless(auth()->user()?->isSuperAdministrator(), 403);
 
-        return ['administrators' => User::whereIn('role', ['admin', 'super_admin'])->orderBy('id')->paginate(20)];
+        return ['administrators' => User::whereIn('role', ['admin', 'super_admin', 'fines'])->orderBy('id')->paginate(20)];
     }
 }

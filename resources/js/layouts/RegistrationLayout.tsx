@@ -1,4 +1,5 @@
-import { Head, Link } from "@inertiajs/react";
+import { Head, Link, usePage } from "@inertiajs/react";
+import type { Shared } from "@/types";
 import type { ReactNode } from "react";
 import { CcsLogo, SchoolSeal } from "@/components/brand";
 
@@ -13,6 +14,7 @@ export default function RegistrationLayout({
     children: ReactNode;
     wide?: boolean;
 }) {
+    const { branding } = usePage<Shared>().props.site;
     return (
         <>
             <Head title={title} />
@@ -22,7 +24,7 @@ export default function RegistrationLayout({
             >
                 <section className="relative isolate hidden overflow-hidden bg-ccs-yellow-soft lg:flex lg:flex-col lg:justify-between lg:p-12">
                     <img
-                        src="/assets/images/optimized/campus-1280.webp"
+                        src={branding.campusImage?.url}
                         alt=""
                         className="absolute inset-0 -z-20 size-full object-cover"
                     />
@@ -36,7 +38,7 @@ export default function RegistrationLayout({
                     <div>
                         <CcsLogo className="size-28" size={112} />
                         <h2 className="mt-6 text-4xl font-semibold tracking-tight">
-                            College of Computer Studies
+                            {branding.collegeName}
                         </h2>
                         <p className="mt-4 text-muted-foreground">
                             Student sign up
@@ -44,7 +46,7 @@ export default function RegistrationLayout({
                         <div className="mt-8 flex items-center gap-3 border-t border-ccs-green/20 pt-6">
                             <SchoolSeal className="size-10" size={40} />
                             <span className="text-sm">
-                                Mindoro State University – Main Campus
+                                {branding.universityName}
                             </span>
                         </div>
                     </div>
@@ -56,7 +58,7 @@ export default function RegistrationLayout({
                     >
                         <CcsLogo className="size-12" size={48} />
                         <span className="text-sm font-semibold text-ccs-green-deep">
-                            College of Computer Studies
+                            {branding.collegeName}
                         </span>
                     </Link>
                     <div

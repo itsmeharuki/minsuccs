@@ -4,46 +4,138 @@ namespace App\Providers;
 
 use App\Domain\Fines\FineReports;
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\CmsAdministratorController;
 use App\Http\Controllers\CmsFineController;
 use App\Http\Controllers\CmsStudentApprovalController;
 use App\Http\Middleware\RequireCmsAdministrator;
+use App\Infrastructure\Content\Statamic\CmsAccount;
 use App\Infrastructure\Content\Statamic\CmsUser;
+use App\Infrastructure\Content\Statamic\CmsUserRepository;
+use App\Infrastructure\Content\Statamic\EditorialImages;
 use App\Infrastructure\Content\Statamic\EditorialLifecycle;
-use App\Services\Academics\CmsAdministration;
+use App\Services\Administration\AdministrationQueries;
+use Illuminate\Routing\Events\PreparingResponse;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\ServiceProvider;
+use Inertia\Response as InertiaResponse;
+use Statamic\Auth\UserRepositoryManager;
+use Statamic\Contracts\Assets\Asset as AssetContract;
+use Statamic\Contracts\Assets\AssetContainer as AssetContainerContract;
+use Statamic\Contracts\Assets\AssetFolder as AssetFolderContract;
 use Statamic\Contracts\Auth\User;
+use Statamic\Events\AssetUploaded;
 use Statamic\Events\EntryDeleted;
 use Statamic\Events\EntryDeleting;
 use Statamic\Events\EntrySaved;
 use Statamic\Events\EntrySaving;
+use Statamic\Events\GlobalVariablesSaved;
+use Statamic\Events\GlobalVariablesSaving;
+use Statamic\Facades\CP\Nav;
+use Statamic\Facades\Entry;
 use Statamic\Facades\Utility;
+use Statamic\Statamic;
 
 class StatamicServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
         $this->app->bind(User::class, CmsUser::class);
+        $this->app->resolving(UserRepositoryManager::class, function (UserRepositoryManager $manager) {
+            $manager->extend('ccs', fn () => new CmsUserRepository(['model' => CmsAccount::class]));
+        });
     }
 
     public function boot(): void
     {
+        Gate::before(function ($user, string $ability, array $arguments): ?bool {
+            if ($user->role !== 'admin') {
+                return null;
+            }
+            $subject = $arguments[0] ?? null;
+            if (($subject instanceof AssetContainerContract || $subject === AssetContainerContract::class) && in_array($ability, ['create', 'edit', 'update', 'delete'], true)) {
+                return false;
+            }
+            if (($subject instanceof AssetFolderContract || $subject === AssetFolderContract::class) && in_array($ability, ['create', 'move', 'rename', 'delete'], true)) {
+                return false;
+            }
+            if ($subject instanceof AssetContract && in_array($ability, ['move', 'rename'], true)) {
+                return false;
+            }
+
+            return null;
+        });
+        Event::listen(PreparingResponse::class, function (PreparingResponse $event): void {
+            if (! $event->response instanceof InertiaResponse || ! $event->request->user()?->active || $event->request->user()->role !== 'admin') {
+                return;
+            }
+            if ($event->request->routeIs('statamic.cp.collections.show')) {
+                // Keep native entry creation; hide configuration tools the workspace blocks.
+                $event->response->with(['canEdit' => false, 'canEditBlueprints' => false, 'actions' => []]);
+            }
+            if ($event->request->routeIs('statamic.cp.collections.entries.create', 'statamic.cp.collections.entries.edit')) {
+                $event->response->with('canEditBlueprint', false);
+            }
+            if ($event->request->routeIs('statamic.cp.globals.variables.edit')) {
+                $event->response->with(['canConfigure' => false, 'canDelete' => false, 'canEditBlueprint' => false, 'itemActions' => []]);
+            }
+        });
+        Statamic::externalStyle('/assets/css/cms-utilities.css');
+        Statamic::externalStyle('/assets/css/cms-workspace.css?v='.filemtime(public_path('assets/css/cms-workspace.css')));
+        Nav::extend(function ($nav) {
+            foreach (['Top Level', 'Content', 'Fields', 'Tools', 'Settings', 'Users'] as $section) {
+                $nav->remove($section);
+            }
+            $nav->topLevel('Overview')->route('utilities.college-overview')->icon('dashboard');
+            foreach (config('ccs_cms.collections') as $handle => $details) {
+                $nav->create($details['label'])->section('Website content')->route('collections.show', $handle)->icon('collections');
+            }
+            $nav->create('Website settings')->section('Website content')->route('globals.variables.edit', 'site')->icon('preferences');
+            foreach (config('ccs_cms.student_tools') as $handle => $details) {
+                $nav->create($details['label'])->section('Student records')->route('utilities.'.$handle)->icon('users');
+            }
+            $nav->create('Account settings')->section('Account')->route('utilities.account-security')->icon('preferences');
+        });
         $this->app->booted(fn () => $this->app['router']->prependMiddlewareToGroup('statamic.cp.authenticated', RequireCmsAdministrator::class));
         Utility::extend(function () {
-            Utility::register('college_overview')->title('College overview')->description('College content and student directory.')->view('cms.overview', fn ($request) => app(CmsAdministration::class)->overview($request));
-            Utility::register('student_directory')->title('Student directory')->description('Read-only institutional student records.')->view('cms.students', fn ($request) => app(CmsAdministration::class)->students($request));
-            Utility::register('academic_audit_log')->title('Audit log')->description('Read-only administrative change history.')->view('cms.audits', fn ($request) => app(CmsAdministration::class)->audits($request));
-            Utility::register('account_security')->title('Account settings')->description('Update your administrator password.')->view('cms.account')->routes(fn ($router) => $router->put('password', [AuthController::class, 'password'])->middleware('throttle:5,1')->name('password'));
-            Utility::register('student_approvals')->title('Student approvals')->description('Review email-verified student registrations.')->view('cms.approvals', fn ($request) => app(CmsAdministration::class)->approvals($request))->routes(fn ($router) => $router->post('{id}/review', [CmsStudentApprovalController::class, 'update'])->whereNumber('id')->middleware('throttle:30,1')->name('review'));
-            Utility::register('student_fines')->title('Student fines')->description('Record student fines and mark them paid or waived.')->view('cms.fines', fn ($request) => app(FineReports::class)->page($request))->routes(function ($router) {
+            $links = fn () => ['administrationRoute' => fn ($name, $parameters = []) => cp_route($name, $parameters)];
+            Utility::register('college_overview')->title('College overview')->description('Website content and student tools.')->view('cms.overview', fn () => [...app(AdministrationQueries::class)->studentCounts(), 'drafts' => Entry::query()->whereIn('collection', array_keys(config('ccs_cms.collections')))->where('published', false)->count(), 'recent' => Entry::query()->whereIn('collection', array_keys(config('ccs_cms.collections')))->orderBy('last_modified', 'desc')->limit(4)->get(), 'websiteCollections' => config('ccs_cms.collections'), 'studentTools' => config('ccs_cms.student_tools')]);
+            Utility::register('student_directory')->title('Student directory')->description('Read-only institutional student records.')->view('administration.students', fn ($request) => [...app(AdministrationQueries::class)->students($request), ...$links()]);
+            Utility::register('account_security')->title('Account settings')->description('Update your administrator password.')->view('administration.account', fn () => $links())->routes(fn ($router) => $router->put('password', [AuthController::class, 'password'])->middleware('throttle:5,1')->name('password'));
+            Utility::register('student_approvals')->title('Student approvals')->description('Review email-verified student registrations.')->view('administration.approvals', fn ($request) => [...app(AdministrationQueries::class)->approvals($request), ...$links()])->routes(fn ($router) => $router->post('{id}/review', [CmsStudentApprovalController::class, 'update'])->whereNumber('id')->middleware('throttle:30,1')->name('review'));
+            Utility::register('student_fines')->title('Student fines')->description('Record student fines and mark them paid or waived.')->view('administration.fines', fn ($request) => [...app(FineReports::class)->page($request), ...$links()])->routes(function ($router) {
                 $router->post('/', [CmsFineController::class, 'store'])->middleware('throttle:30,1')->name('store');
                 $router->put('{id}', [CmsFineController::class, 'update'])->whereNumber('id')->middleware('throttle:30,1')->name('update');
             });
-            Utility::register('administrator_accounts')->title('Administrator accounts')->description('Create college administrator accounts.')->view('cms.administrators', fn ($request) => app(CmsAdministration::class)->administrators($request))->routes(fn ($router) => $router->post('/', [CmsAdministratorController::class, 'store'])->middleware('throttle:5,1')->name('store'));
         });
         foreach ([EntrySaving::class => 'saving', EntrySaved::class => 'saved', EntryDeleting::class => 'deleting', EntryDeleted::class => 'deleted'] as $event => $method) {
             Event::listen($event, [EditorialLifecycle::class, $method]);
         }
+        Event::listen(GlobalVariablesSaving::class, function (GlobalVariablesSaving $event): void {
+            if ($event->variables->handle() !== 'site') {
+                return;
+            }
+            if (auth()->check()) {
+                abort_unless(auth()->user()->active && auth()->user()->role === 'admin', 403);
+            }
+            $data = $event->variables->data()->all();
+            $image = function ($attribute, $value, $fail): void {
+                if (! app(EditorialImages::class)->find($value)) {
+                    $fail('Select an uploaded website image.');
+                }
+            };
+            Validator::make($data, collect(['school_logo', 'department_logo', 'campus_image', 'dean_photo'])->mapWithKeys(fn ($field) => [$field => ['nullable', 'string', $image]])->all())->validate();
+        });
+        Event::listen(GlobalVariablesSaved::class, function (GlobalVariablesSaved $event): void {
+            if (auth()->check() && $event->variables->handle() === 'site') {
+                DB::table('audit_logs')->insert(['actor_id' => auth()->id(), 'action' => 'website.settings_updated', 'subject_type' => 'statamic_global', 'subject_id' => null, 'metadata' => json_encode(['handle' => 'site']), 'created_at' => now()]);
+            }
+        });
+        Event::listen(AssetUploaded::class, function (AssetUploaded $event): void {
+            if (auth()->check() && $event->asset->containerHandle() === 'ccs_media') {
+                DB::table('audit_logs')->insert(['actor_id' => auth()->id(), 'action' => 'media.uploaded', 'subject_type' => 'statamic_asset', 'subject_id' => null, 'metadata' => json_encode(['asset' => $event->asset->id()]), 'created_at' => now()]);
+            }
+        });
     }
 }

@@ -40,7 +40,12 @@ final class EditorialLifecycle
             throw ValidationException::withMessages(['slug' => 'This slug is already in use in this collection.']);
         }
         $rules = ['title' => 'required|string|max:180', 'summary' => 'required|string|max:500', 'body' => 'required|string|max:30000', 'audience' => 'required|in:'.($entry->collectionHandle() === 'announcements' ? 'public,students,both' : 'public'), 'released_at' => 'nullable|date', 'expires_at' => 'nullable|date|after:released_at', 'starts_at' => ($entry->collectionHandle() === 'events' ? 'required' : 'nullable').'|date', 'ends_at' => 'nullable|date|after:starts_at', 'venue' => 'nullable|string|max:255'];
-        Validator::make([...$data, 'slug' => $entry->slug()], [...$rules, 'slug' => 'required|alpha_dash:ascii|max:180'])->validate();
+        $image = function ($attribute, $value, $fail): void {
+            if (! app(EditorialImages::class)->find($value)) {
+                $fail('Select an uploaded website image.');
+            }
+        };
+        Validator::make([...$data, 'slug' => $entry->slug()], [...$rules, 'slug' => 'required|alpha_dash:ascii|max:180', 'image' => ['nullable', 'string', $image], 'image_alt' => 'nullable|string|max:255', 'position' => 'nullable|string|max:180', 'images' => 'nullable|array|max:24', 'images.*' => ['string', 'distinct', $image]])->validate();
         foreach (['released_at', 'expires_at', 'starts_at', 'ends_at'] as $key) {
             $data[$key] = ! empty($data[$key]) ? CarbonImmutable::parse($data[$key], config('app.timezone'))->setTimezone(config('app.timezone'))->format('Y-m-d H:i:s') : null;
         }

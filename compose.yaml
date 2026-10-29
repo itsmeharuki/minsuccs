@@ -1,0 +1,50 @@
+name: minsuccs
+services:
+  app:
+    build:
+      context: .
+      args:
+        APP_UID: ${DOCKER_UID:-1000}
+        APP_GID: ${DOCKER_GID:-1000}
+    env_file: .env.docker
+    environment:
+      APP_ENV: local
+      APP_DEBUG: "false"
+      APP_URL: ${DOCKER_APP_URL:-http://127.0.0.1:8080}
+      DB_CONNECTION: sqlite
+      DB_DATABASE: /var/www/html/database/runtime/database.sqlite
+      DB_URL: ""
+      DB_FOREIGN_KEYS: "true"
+      SQLITE_BUSY_TIMEOUT: "5000"
+      SQLITE_JOURNAL_MODE: WAL
+      SQLITE_SYNCHRONOUS: NORMAL
+      SESSION_DRIVER: database
+      SESSION_COOKIE: minsuccs-docker-session
+      SESSION_ENCRYPT: "true"
+      SESSION_SECURE_COOKIE: "false"
+      CACHE_STORE: file
+      QUEUE_CONNECTION: sync
+      CCS_CONTENT_DRIVER: statamic
+      STATAMIC_PRO_ENABLED: "false"
+      STATAMIC_STACHE_WATCHER: "true"
+    ports:
+      - "127.0.0.1:${DOCKER_PORT:-8080}:80"
+    volumes:
+      - sqlite:/var/www/html/database/runtime
+      - storage:/var/www/html/storage
+      - ./content:/var/www/html/content
+      - ./resources/blueprints:/var/www/html/resources/blueprints
+      - ./resources/users:/var/www/html/resources/users
+      - ./resources/fieldsets:/var/www/html/resources/fieldsets
+      - ./resources/forms:/var/www/html/resources/forms
+    healthcheck:
+      test: ["CMD", "php", "docker/healthcheck.php"]
+      interval: 15s
+      timeout: 5s
+      start_period: 90s
+      retries: 3
+    init: true
+    stop_grace_period: 30s
+volumes:
+  sqlite:
+  storage:
