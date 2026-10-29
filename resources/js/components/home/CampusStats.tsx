@@ -3,7 +3,7 @@ import { usePage } from "@inertiajs/react";
 import type { Shared } from "@/types";
 const format = (n: number) => n.toLocaleString("en-PH");
 
-function useCountUp(target: number, start: boolean, duration = 1800) {
+function useCountUp(target: number, start: boolean) {
     const [value, setValue] = useState(0);
     useEffect(() => {
         if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -11,23 +11,19 @@ function useCountUp(target: number, start: boolean, duration = 1800) {
             return;
         }
         setValue(0);
-        if (!start) return;
-        let frame = 0;
-        // Hold zero briefly so it is visible even when scrolling quickly.
-        const begin = performance.now() + 160;
-        const tick = (now: number) => {
-            const t = Math.max(0, Math.min((now - begin) / duration, 1));
-            // Floor keeps small figures (e.g. 3 years) counting until the end.
+        if (!start || target === 0) return;
+        // Each number remains readable for 300ms, including the initial zero.
+        const steps = Math.min(target, 10);
+        let step = 0;
+        const timer = window.setInterval(() => {
+            step += 1;
             setValue(
-                t === 1
-                    ? target
-                    : Math.floor(target * (1 - Math.pow(1 - t, 2))),
+                step === steps ? target : Math.floor((target * step) / steps),
             );
-            if (t < 1) frame = requestAnimationFrame(tick);
-        };
-        frame = requestAnimationFrame(tick);
-        return () => cancelAnimationFrame(frame);
-    }, [start, target, duration]);
+            if (step >= steps) window.clearInterval(timer);
+        }, 300);
+        return () => window.clearInterval(timer);
+    }, [start, target]);
     return value;
 }
 
@@ -51,7 +47,11 @@ function Stat({
                     className="text-[clamp(1.375rem,6vw,3rem)] leading-none font-semibold tracking-tight text-ccs-yellow tabular-nums sm:text-5xl"
                     aria-label={format(value)}
                 >
-                    <span className="campus-stat-number" aria-hidden>
+                    <span
+                        key={current}
+                        className="campus-stat-number"
+                        aria-hidden
+                    >
                         {format(current)}
                     </span>
                 </dd>
@@ -68,16 +68,35 @@ export default function CampusStats() {
     useEffect(() => {
         const node = ref.current;
         if (!node) return;
-        const observer = new IntersectionObserver(
-            ([entry]) => {
-                if (entry.intersectionRatio >= 0.35) setVisible(true);
-                else if (!entry.isIntersecting || entry.intersectionRatio === 0)
-                    setVisible(false);
-            },
-            { threshold: [0, 0.35] },
-        );
-        observer.observe(node);
-        return () => observer.disconnect();
+        let frame = 0;
+        const measure = () => {
+            frame = 0;
+            const rect = node.getBoundingClientRect();
+            const overlap =
+                Math.min(rect.bottom, window.innerHeight - 32) -
+                Math.max(rect.top, 80);
+            setVisible(overlap >= Math.min(80, rect.height * 0.3));
+        };
+        const schedule = () => {
+            if (!frame) frame = requestAnimationFrame(measure);
+        };
+        // Capture also covers scrolling inside a page container, plus browser back restoration.
+        window.addEventListener("scroll", schedule, {
+            passive: true,
+            capture: true,
+        });
+        window.addEventListener("resize", schedule);
+        window.addEventListener("pageshow", schedule);
+        const resize = new ResizeObserver(schedule);
+        resize.observe(node);
+        schedule();
+        return () => {
+            cancelAnimationFrame(frame);
+            resize.disconnect();
+            window.removeEventListener("scroll", schedule, true);
+            window.removeEventListener("resize", schedule);
+            window.removeEventListener("pageshow", schedule);
+        };
     }, [statistics.enabled, stats.length]);
     if (!statistics.enabled || !stats.length) return null;
     return (

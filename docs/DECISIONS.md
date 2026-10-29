@@ -261,4 +261,27 @@ Owner requested a restrained announcements/events section with subtle effects an
 
 ## ADR 035 - Visible statistics count-up and repeat motion (2026-10-29)
 
-Owner reiterated that every viewport return must show zero-to-target counting with motion. Counters hold zero for 160ms, count for 1.8 seconds and use floor rounding so small targets keep visible intermediate steps. Numbers have a subtle 650ms upward entrance. The observer resets only after the section leaves the viewport, avoiding flicker around the entry threshold. Reduced-motion behavior and CMS labels/targets remain unchanged. Scroll replay and navigation-back behavior are checked on the running Docker application.
+Owner reiterated that every viewport return must show zero-to-target counting with motion. Counters hold zero for 250ms, count for 2.6 seconds and use floor rounding so small targets keep visible intermediate steps. Numbers have a subtle 650ms upward entrance. The observer resets only after the section leaves the viewport, avoiding flicker around the entry threshold. Reduced-motion behavior and CMS labels/targets remain unchanged. Scroll replay and navigation-back behavior are checked on the running Docker application.
+
+
+Counter visibility follow-up: viewport observation excludes the top/bottom 20 percent so counting starts in the reading area rather than prematurely at the screen edge. Verified with the browser default motion setting and a recorded two-replay Docker session.
+
+
+## ADR 036 - Discrete 300ms counters with motion blur (2026-10-29)
+
+Owner requested visible 300ms pauses between counting changes and motion blur. This supersedes the continuous-frame timing in ADR 035: zero is held for 300ms, then targets are reached in up to ten 300ms steps. Small targets advance one by one. A keyed number span replays a 220ms blur-to-sharp upward transition on each update. Timers are cancelled when leaving the reading area. CMS targets/labels and reduced-motion behavior remain unchanged. Browser timestamps verify discrete updates and repeated scroll runs.
+
+
+## ADR 037 - Shared page motion, real loading skeletons and scroll counter detection (2026-10-29)
+
+Owner reported missed counter triggers and requested scroll effects/loading skeletons across application pages. Counters now measure bounding rectangles on captured scroll, resize and pageshow, coalesced with requestAnimationFrame; a ResizeObserver handles layout changes. Existing 300ms steps and blur remain. Shared public assets apply repeat viewport entrances on public/auth/student and Laravel staff pages, without changing native Statamic editors. Reduced-motion and focused forms remain readable. Initial React loading and pending GET navigations show a shared skeleton, cleared by completion/cancellation without artificial delay. Static asset versioning prevents stale experience scripts. CMS/private records and role boundaries are unchanged.
+
+
+## ADR 038 - Automatic skeletons from rendered components (2026-10-29)
+
+Owner requires skeletons to match actual components, include newly added UI automatically and show no loading text. A measured clone of the rendered application shell supplies the placeholders, with text/image/field geometry retained. IDs, event handlers, text values and interactive nodes are removed or neutralized; the result is aria-hidden and inert within a status container. No route-specific mock layouts are maintained. Pending GET requests use the current component structure; initial placeholders become available once real structure exists, while visible images/fonts are pending. No artificial loading delay is added. Old skeleton nodes are removed after readiness; native Statamic editors retain their own loading UX. Tests add a new UI block and verify automatic placeholders without exposing text or fields.
+
+
+## ADR 039 - Consistent scroll motion across application content (2026-10-29)
+
+Owner requested the shared scroll motion pass after dynamic skeleton work. Content blocks use a 620ms fade/rise with transient blur and bounded 65ms sibling staggering. Parent blocks containing animated descendants do not receive a second transform. Effects replay on viewport return and resume after loading clears. Newly mounted components are discovered automatically; focused forms and reduced-motion preferences avoid movement. The bulletin uses this engine instead of duplicate viewport animation logic. Application theme, permissions and native CMS UX remain unchanged.

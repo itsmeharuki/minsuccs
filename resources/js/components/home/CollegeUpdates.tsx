@@ -1,4 +1,3 @@
-import { useEffect, useRef, useState } from "react";
 import { ContentCards, TextLink } from "@/components/shared";
 import type { ContentList } from "@/types";
 
@@ -11,27 +10,10 @@ export default function CollegeUpdates({
     announcements: ContentList;
     events: ContentList;
 }) {
-    const ref = useRef<HTMLElement>(null);
-    const [revealed, setRevealed] = useState(false);
-    useEffect(() => {
-        const node = ref.current;
-        if (!node) return;
-        const observer = new IntersectionObserver(
-            ([entry]) => {
-                setRevealed(entry.isIntersecting);
-            },
-            { threshold: 0.15 },
-        );
-        observer.observe(node);
-        return () => observer.disconnect();
-    }, []);
-
     return (
         <section
-            ref={ref}
             aria-labelledby="college-updates-heading"
             className="college-updates border-y bg-ccs-soft py-10 sm:py-16"
-            data-revealed={revealed}
         >
             <div className="container-page">
                 <div className="mb-6 flex flex-col items-start justify-between gap-3 sm:mb-8 sm:flex-row sm:items-center">

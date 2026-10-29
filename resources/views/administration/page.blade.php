@@ -13,6 +13,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex,nofollow">
     <title>{{ $sections[$section] }} | MinSU CCS</title>
+    <link rel="stylesheet" href="{{ asset('assets/css/page-experience.css') }}?v={{ filemtime(public_path('assets/css/page-experience.css')) }}">
+    <script src="{{ asset('assets/js/page-experience.js') }}?v={{ filemtime(public_path('assets/js/page-experience.js')) }}" defer></script>
     <link rel="icon" href="{{ asset('assets/images/ccslogo.png') }}">
     @include('administration._styles')
     <link rel="stylesheet" href="{{ asset('assets/css/super-admin.css') }}">
@@ -22,6 +24,7 @@
     @endif
 </head>
 <body @class(['fines-area' => $finesArea])>
+    @include('partials.page-skeleton')
     <a class="skip-link" href="#main">Skip to content</a>
     <aside class="administration-sidebar">
         <a class="administration-brand" href="{{ route($homeRoute) }}">

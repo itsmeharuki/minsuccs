@@ -33,7 +33,7 @@ The same cover-image control is available on the other collections. In a single-
 
 ## Statistics counters
 
-Statistics labels and target numbers are editable under **Website settings → Statistics**. Enable **Show statistics**, edit each row's **Label** and **Value**, then save. Counters hold zero briefly, then count up to those targets over 1.8 seconds with a subtle upward entrance. Leaving the viewport resets them; scrolling back or navigating back to the homepage replays the sequence. Small figures such as 3 progress through intermediate numbers before reaching the target. Reduced-motion visitors see the final values immediately. These are editorial figures, not live counts of private academic records.
+Statistics labels and target numbers are editable under **Website settings → Statistics**. Enable **Show statistics**, edit each row's **Label** and **Value**, then save. Counters show zero for 300ms, then update every 300ms in up to ten steps. Each update has a 220ms upward motion blur that settles clearly. Small figures count one by one (0, 1, 2, 3). Visibility is measured on scroll, resize and browser restoration; leaving the readable viewport resets counters for the next return. Reduced-motion visitors see the final values immediately. These are editorial figures, not live counts of private academic records.
 
 ## Homepage people photo
 
@@ -75,3 +75,8 @@ The canonical configuration is `content/globals/site.yaml` plus `content/globals
 `SiteContentReader` and the content/image DTOs keep React independent of Statamic. The legacy relational editorial snapshot does not contain the newly authored globals or media references. A later pure-Laravel migration must export those settings, assets, references, captions and alt text and replace the reader binding before removing Statamic; there is no silent second settings source.
 
 Native asset behavior follows the installed package and [Statamic Assets documentation](https://statamic.dev/fieldtypes/assets). Container upload validation is documented in [Statamic's asset guide](https://statamic.dev/frontend/assets).
+
+
+## Page motion and loading feedback
+
+Application pages share subtle viewport entrance effects through page-experience.js. Effects replay when sections return into view, keep content available when motion is disabled, and avoid moving a focused form. Skeletons are generated automatically from the actual rendered component tree, preserving measured text/image/field geometry and layout. Newly added UI is included without a second template. During GET navigation the existing page becomes a matching skeleton until the new page is ready; initial placeholders can appear once the component structure exists and real visible images/fonts are still pending. Text, field values and interaction are removed from the skeleton. There is no visible loading label, fabricated card layout or artificial delay. Skeletons clear on completion/cancellation. It does not replace form submission feedback or fabricate a loading delay. Laravel staff pages share the same assets; native Statamic editors retain their own interface.

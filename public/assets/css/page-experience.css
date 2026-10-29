@@ -1,0 +1,32 @@
+.ccs-page-skeleton {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    overflow: hidden;
+    background: #fff;
+}
+body[data-page-loading] .ccs-page-skeleton:not(:empty) {
+    display: block;
+}
+.ccs-page-skeleton * {
+    animation: none !important;
+    color: transparent !important;
+    pointer-events: none !important;
+    box-shadow: none !important;
+}
+.ccs-real-skeleton {
+    background: #f2ecd9 !important;
+    border-radius: 4px;
+    animation: ccs-skeleton-pulse 1.4s ease-in-out infinite !important;
+}
+@keyframes ccs-skeleton-pulse {
+    50% {
+        opacity: 0.5;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .ccs-real-skeleton {
+        animation: none !important;
+    }
+}
