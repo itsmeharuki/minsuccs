@@ -44,6 +44,11 @@ ln -s "$shared/.env" "$release/.env"
 cp "$release/deploy/hostinger/console.php" "$base/console.php"
 chmod 640 "$base/console.php" "$shared/.env"
 artisan() { CCS_DEPLOY_RELEASE="$release" "$php" "$base/console.php" "$@"; }
+mode=$("$php" "$release/deploy/hostinger/deployment-mode.php" "$release" "$public")
+if [[ "$mode" == public && -f "$base/deployment-mode" && "$(cat "$base/deployment-mode")" != public ]]; then
+    echo 'A portal deployment cannot be downgraded to public-only without a reviewed migration.' >&2
+    exit 1
+fi
 "$php" "$release/deploy/hostinger/sync-schemas.php" "$release" "$shared" check
 "$php" /usr/local/bin/composer --working-dir="$release" check-platform-reqs --no-dev
 if [[ -e "$public/storage" || -L "$public/storage" ]]; then
@@ -61,7 +66,9 @@ artisan down --render=errors::503 --retry=60
 maintenance=1
 mkdir -m 700 "$backup"
 # Freeze writes before capturing the paired relational/editorial state.
-"$php" "$release/deploy/hostinger/backup-database.php" "$release" "$backup/database.sql.gz" "$public"
+if [[ "$mode" == portal ]]; then
+    "$php" "$release/deploy/hostinger/backup-database.php" "$release" "$backup/database.sql.gz" "$public"
+fi
 tar -czf "$backup/shared.tar.gz" -C "$shared" .
 tar -czf "$backup/public_html.tar.gz" -C "$site" public_html
 chmod 600 "$backup/"*.gz
@@ -80,8 +87,10 @@ artisan view:clear
 artisan event:clear
 artisan package:discover --ansi
 artisan statamic:install --no-cache-clear
-artisan migrate --force --isolated
-artisan ccs:check
+if [[ "$mode" == portal ]]; then
+    artisan migrate --force --isolated
+    artisan ccs:check
+fi
 artisan ccs:initialize-website
 artisan config:cache
 artisan route:cache
@@ -96,14 +105,21 @@ mv -f "$base/htaccess-$stamp.tmp" "$public/.htaccess"
 mv -f "$base/index-$stamp.tmp" "$public/index.php"
 artisan up
 curl --fail --silent --show-error --retry 2 --max-time 30 "$url/up" >/dev/null
-for path in / /login /register /build/manifest.json; do
+for path in / /about /programs /faculty /announcements /news /events /gallery /contact /build/manifest.json; do
     curl --fail --silent --show-error --max-time 30 "$url$path" >/dev/null
+done
+for path in /login /register; do
+    status=$(curl --silent --output /dev/null --write-out '%{http_code}' --max-time 30 "$url$path")
+    expected_status=200
+    if [[ "$mode" == public ]]; then expected_status=503; fi
+    [[ "$status" == "$expected_status" ]] || { echo "Portal availability check failed: $path ($status)" >&2; false; }
 done
 for path in /.env /.git/config /composer.json /content/globals/default/site.yaml; do
     status=$(curl --silent --output /dev/null --write-out '%{http_code}' --max-time 30 "$url$path")
     [[ "$status" == 403 || "$status" == 404 ]] || { echo "Private-path check failed: $path ($status)" >&2; false; }
 done
 printf '%s\n' "$sha" > "$base/deployed-commit"
+printf '%s\n' "$mode" > "$base/deployment-mode"
 maintenance=0
 trap - ERR
-echo "Deployed $sha to $url. Database and editorial backups are private."
+echo "Deployed $sha to $url ($mode mode). Deployment backups are private."

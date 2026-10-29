@@ -14,7 +14,7 @@ Until `HOSTINGER_APP_ROOT` and `HOSTINGER_URL` are configured, the deployment jo
 - Dedicated restricted SSH key authentication is verified. GitHub's encrypted `HOSTINGER_SSH_KEY` secret and `HOSTINGER_URL` variable are configured.
 - HTTPS and domain-local web PHP 8.4.27 with the checked required extensions are verified. The minimal version probe was removed. The handler follows [Hostinger's documented method](https://www.hostinger.com/support/4047803-how-to-change-the-php-version-for-subfolders-or-subdomains-in-hostinger/).
 - Private deployment directories exist at `/home/u337314102/domains/cyan-lemur-579967.hostingersite.com/ccs-deploy`.
-- Production database credentials and private application configuration remain pending. `HOSTINGER_APP_ROOT` is deliberately unset until these are ready, keeping deployment inactive. The public site still displays Hostinger's placeholder; this is not a completed live deployment.
+- The owner authorized a public-only first launch while production MySQL/SMTP remain pending. The private production environment uses `CCS_PUBLIC_ONLY=true`, file sessions/cache and the existing Statamic content; no production SQLite or development accounts are created. Login, registration, staff/CMS routes and mutations return a temporary availability notice. Deployment can be activated for this mode; successful live acceptance is recorded separately.
 
 ## 1. Select the website and database
 
@@ -102,3 +102,9 @@ Configure the Hostinger scheduler with the same PHP binary and wrapper:
 ```
 
 Keep initial queue mode `sync`. Database backups, keys, CMS data and uploads are private. Backup/release retention is manual in this first setup; monitor storage and retain a verified paired restore point before removing older snapshots. Code rollback does not automatically undo migrations. Use [the shared-hosting runbook](SHARED_HOSTING_DEPLOYMENT.md) for recovery and production acceptance.
+
+## Public-only first launch
+
+`CCS_PUBLIC_ONLY=true` permits only read-only public page requests before session/auth middleware. Configure `SESSION_DRIVER=file`, `CACHE_STORE=file` and `CCS_CONTENT_DRIVER=statamic`. Database-backed portal operations remain unavailable. Public deployment takes filesystem/editorial backups and skips database commands. Do not schedule portal jobs in this mode.
+
+To activate the portal later, provision the dedicated production MySQL database/user and working SMTP, configure the private environment, set `CCS_PUBLIC_ONLY=false` and deploy again. The standard MySQL backup, migrations and readiness checks then run before activation. Never import development users/passwords or reuse a development application key.

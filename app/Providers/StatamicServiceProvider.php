@@ -82,7 +82,9 @@ class StatamicServiceProvider extends ServiceProvider
             }
         });
         Statamic::externalStyle('/assets/css/cms-utilities.css');
-        Statamic::externalStyle('/assets/css/cms-workspace.css?v='.filemtime(public_path('assets/css/cms-workspace.css')));
+        $workspaceStyles = public_path('assets/css/cms-workspace.css');
+        // A first shared-hosting CLI boot precedes publishing the public files.
+        Statamic::externalStyle('/assets/css/cms-workspace.css?v='.(is_file($workspaceStyles) ? filemtime($workspaceStyles) : '1'));
         Nav::extend(function ($nav) {
             foreach (['Top Level', 'Content', 'Fields', 'Tools', 'Settings', 'Users'] as $section) {
                 $nav->remove($section);
