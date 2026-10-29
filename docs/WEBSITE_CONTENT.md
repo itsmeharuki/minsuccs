@@ -1,0 +1,69 @@
+# Website content and image uploads
+
+The public website reads CMS-authored data through application content contracts. Department names, logos, campus background, homepage copy, dean details, statistics, navigation, contact details and footer content are no longer maintained in React constants. Functional controls such as Sign in, Search, Next and form validation remain application UI.
+
+## Where to edit
+
+| Website feature | CMS location | Public output |
+| --- | --- | --- |
+| University/college names, short names, logos, campus background | Website settings → Identity | Public header/footer, homepage, sign-in and registration branding; department logo also supplies the browser icon |
+| Homepage heading, introduction (also search description), buttons, quick links, portal banner | Website settings → Homepage | Homepage |
+| Dean name, position, photo and message | Website settings → Dean message | Homepage, when Show dean message is enabled and a message is present |
+| Statistic labels and values | Website settings → Statistics | Homepage, when Show statistics is enabled |
+| Address, email, phone and map link | Website settings → Contact | Contact page |
+| Navigation and footer groups/copy/legal links | Website settings → Navigation and footer | Public navigation and footer |
+| About, contact, privacy and accessibility copy | About & pages; matching slug | Corresponding information page |
+| Listing titles/introduction/body | About & pages; slug programs, faculty, announcements, news, events or gallery | Corresponding listing; programs/news also feed homepage introductions |
+| Faculty name, position, photo, summary and biography | Faculty | Faculty cards and profile detail |
+| Program descriptions and optional cover | Programs | Program cards/details |
+| News/announcement title, summary, body and optional cover | News / Announcements | Homepage, listings and details according to publication/audience |
+| Event cover, start/end, venue and description | Events | Event listing/detail; detail shows date and time in Asia/Manila |
+| Album cover, description and up to 24 ordered photos | Gallery | Album cards and public photo grid |
+
+On a narrow screen, use the three-dot menu beside the Website settings tabs to open tabs that do not fit, including Navigation and footer.
+
+## Faculty photos and covers
+
+1. Open Faculty → Create Entry, or an existing profile.
+2. Use Title for the full name; fill Position, Short summary and Body (biography).
+3. Upload or select a Faculty photo. Use Image description for entry-specific alt text. Without it, the reader uses the asset's alt text, then the entry title.
+4. Save Draft, or enable Published and choose Save & Publish. A draft profile stays out of public listings and direct detail routes.
+
+The same cover-image control is available on the other collections. In a single-image field, remove the existing selection before uploading a replacement. Removing a selection does not delete the file. The native asset editor can manage alt text and captions; gallery captions appear under their photos.
+
+## Dean message
+
+Open Website settings → Dean message. Edit the name, position, photo and message, enable Show dean message, then Save. A message and name are required when enabled. The supplied portrait/name were moved from the existing site; the temporary lorem ipsum message was removed. The section starts disabled until an approved message is entered. Disabled dean content is omitted from public page props, not merely hidden with CSS.
+
+Website settings are shared configuration: saving applies changes immediately. They do not have the entry draft/publish workflow. Faculty, news, events and other collection entries retain draft, schedule, audience, expiry and archive rules. Turning off Show statistics also removes statistic rows from public props.
+
+## Gallery albums
+
+Open Gallery → Create Entry. Fill the title, summary and description, optionally choose a cover, then upload/select Gallery photos. Drag photos to reorder them; use the asset controls to set alt text/captions. Publish the entry to show its album on the website. The first photo becomes the listing cover when no separate cover is selected. The detail view displays every selected photo once.
+
+## Upload and storage boundary
+
+- Native Statamic Assets fields handle uploads, selection, metadata and previews. There is no second media editor.
+- The server accepts JPG/JPEG, PNG and WebP, up to 5 MB and 6000 × 6000 pixels per file. Other files, including SVG and executable uploads, are rejected.
+- Only the single CMS admin can upload/edit website images or website settings. Student, fines and Laravel super-admin roles cannot use these CMS endpoints. Asset-container/schema/folder configuration remains locked.
+- The `ccs_media` container points only to `storage/app/public/editorial`, exposed by `public/storage`. It does not point at student avatars, private storage, logs or account files.
+- This is a public editorial image library. Unpublishing an entry hides its content/reference; it does not make an already uploaded image URL private. Do not put private academic documents in this library.
+- Docker keeps images and asset metadata in its persistent storage volume; CMS entries/globals remain in the content bind mount. Back up both together. A second native installation has separate media storage, just as it has a separate database.
+
+## Initialize and move installations
+
+Native setup, after migrations/schema checks and storage linking:
+
+```bash
+php artisan statamic:stache:clear
+php artisan ccs:initialize-website
+php artisan statamic:stache:warm
+```
+
+Docker runs initialization during startup. It copies missing supplied identity images without overwriting existing image files and moves the old public page copy into Pages once. Existing entries, including drafts with the same slug, are preserved. A private-content-directory marker prevents deleted starter pages from being recreated on every restart. This creates website configuration/copy, not sample student, fine, news or faculty records.
+
+The canonical configuration is `content/globals/site.yaml` plus `content/globals/default/site.yaml`; normal page/collection entries are under `content/collections`. Blueprints live under `resources/blueprints`. Do not overwrite live edits when deploying these files. Media files are runtime storage and must accompany their references during migration.
+
+`SiteContentReader` and the content/image DTOs keep React independent of Statamic. The legacy relational editorial snapshot does not contain the newly authored globals or media references. A later pure-Laravel migration must export those settings, assets, references, captions and alt text and replace the reader binding before removing Statamic; there is no silent second settings source.
+
+Native asset behavior follows the installed package and [Statamic Assets documentation](https://statamic.dev/fieldtypes/assets). Container upload validation is documented in [Statamic's asset guide](https://statamic.dev/frontend/assets).

@@ -1,5 +1,7 @@
 # Architecture
 
+ADR 029 extends the content boundary with ImageData and SiteContentReader/SiteContentData. Public website identity, homepage/dean/statistics/navigation/footer configuration comes from a native Statamic global set; collections supply images, faculty position and gallery photos through stable DTOs. No CMS objects reach React. See [CMS/public content mapping](WEBSITE_CONTENT.md). Uploaded editorial images use a dedicated public disk, separate from private academic storage and avatars; Docker persists that disk in its storage volume. Later CMS removal must migrate globals and media before replacing the reader binding.
+
 Public/student: Laravel session/CSRF protection, explicit routes, role middleware, thin controllers, application reader contracts, typed DTOs and Inertia 2 / React.
 
 Administration (ADR 021): shared login; the single active admin uses native Statamic Core at `/cp`, while super_admin uses Laravel Blade at `/super-admin`. There is no second editorial editor. The two staff roles cannot enter each other's administration area.

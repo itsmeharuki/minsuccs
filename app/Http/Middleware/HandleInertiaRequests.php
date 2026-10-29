@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Domain\Content\Contracts\SiteContentReader;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
@@ -35,6 +36,7 @@ class HandleInertiaRequests extends Middleware
 
         return [
             ...parent::share($request),
+            'site' => fn () => app(SiteContentReader::class)->read(),
             'auth' => [
                 'user' => $user ? [
                     ...$user->only('name', 'email', 'role'),
@@ -43,7 +45,7 @@ class HandleInertiaRequests extends Middleware
                 ] : null,
             ],
             'flash' => ['success' => fn () => $request->session()->get('success')],
-            'campusBackground' => '/assets/images/campus-background.jpg',
+            'campusBackground' => fn () => app(SiteContentReader::class)->read()->branding['campusImage']?->url ?? '',
         ];
     }
 }

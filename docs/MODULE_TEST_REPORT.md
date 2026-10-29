@@ -1,5 +1,42 @@
 # Module test report — 2026-10-26
 
+## Latest verification — CMS-authored website and images, 2026-10-29
+
+The public website now reads identity, homepage, dean, statistics, contact, navigation and footer values from Website settings. Pages own information/listing introductions; collection entries own faculty portraits/positions, covers, gallery photos and event dates. Disabled dean/statistics content is omitted from public props. Functional UI controls remain application labels.
+
+| Check | Result |
+| --- | --- |
+| Full backend suite, native PHP 8.4.23, isolated SQLite | 96 passed, 1,758 assertions |
+| Full backend suite, Docker PHP 8.4.27, safe in-memory wrapper | 96 passed, 1,758 assertions |
+| Final image/settings regression, native and Docker | 5 passed, 212 assertions in each environment |
+| Browser verification at 1440px, 390px and 320px | 74 scenarios verified across full and targeted runs; 1 expected desktop navigation skip |
+| TypeScript/Vite, Pint and changed TypeScript formatting | Passed |
+
+New backend coverage verifies actual raster uploads/metadata, entry-specific alt text, faculty positions, covers, ordered gallery references, event end times, draft privacy, disabled global data, safe links, CMS-backed search description/browser icon, upload size/dimension/type validation, media-container restrictions, role denial, audit events and initialization that preserves owner edits/drafts. Browser fixtures use separate database, content, globals and public media directories. Real accounts, passwords and content were not reset.
+
+The full browser run passed 66 cases with one expected skip. Eight cases were resolved through corrected native upload response matching, the mobile tab overflow menu and serial navigation checks with realistic waits for the single-process PHP development server. The final navigation/gallery rerun passed nine cases; the final faculty/dean/settings rerun passed all three screen sizes, including restoration of isolated settings after each test. Browser tests now default to one worker.
+
+The Docker image was rebuilt and its running public page checked for loaded identity/campus images and JavaScript errors. Dean placeholder copy is removed; the section remains disabled until an approved message is supplied. Existing institutional copy/assets were moved into CMS ownership without creating sample student, fine, faculty, news or event records.
+
+Evidence: native backend `storage/framework/testing/website-full-backend.txt`, browser `website-full-browser.txt`, `website-browser-rerun.txt`, `website-browser-final.txt` and `website-browser-settings-final.txt` in the same directory; Docker full-suite log `/tmp/minsuccs-website-content-tests.log` in Kali WSL. See [CMS/public content mapping and operations](WEBSITE_CONTENT.md). Live hosting and institutional content approval remain separate acceptance steps.
+
+## Previous verification — CMS action repair, 2026-10-29
+
+| Check | Final result |
+| --- | --- |
+| Full backend suite, native PHP 8.4.23, isolated SQLite | 91 passed, 1,548 assertions |
+| Full backend suite, Docker PHP 8.4.27, safe in-memory test wrapper | 91 passed, 1,548 assertions |
+| Browser coverage at 1440px, 390px and 320px | 68 scenarios verified; one expected desktop-only navigation skip |
+| Docker image build, TypeScript/Vite, Pint, Prettier, diff checks | Passed |
+
+The full browser run passed 62 cases. Six affected cases were corrected and rerun successfully: native saves return to their collection list, populated collections use a button rather than the empty-screen link, title-to-slug generation is asynchronous, retired utility GETs redirect to Overview, and browser API writes require a valid CSRF token. The final targeted run passed all six. Browser logs are under `storage/framework/testing/cms-features-browser*.txt`; the native backend log is `storage/framework/testing/cms-features-backend.txt`. Docker test output is `/tmp/minsuccs-cms-actions-tests.log` in Kali WSL.
+
+The repair hides blocked configuration/scaffolding/collection actions on native collection screens and blueprint editing on entry forms. Entry creation and editing remain native Statamic operations. Tests cover empty and populated collection responses for both full-page and Inertia navigation, actual Create Entry clicks, draft saves/reopening across all seven collections, and news editing/publication. A read-only audit on the running Docker application opened all seven editors without errors or Overview redirects.
+
+Full-suite coverage includes admin, super_admin, fines, students and guests; Core CMS identity/quota and role boundaries; registration/OTP/approval; fine creation/status/audits and student visibility; own released-grade privacy; profiles/passwords; editorial validation, scheduling, audiences, publication, archive/restore and deletion; public pages/search; responsive navigation and fines modals. These checks use isolated databases/content and a test mailbox. They do not establish live SMTP delivery or test unimplemented grade authoring/import, gallery album uploads or password recovery. Existing installation accounts/content were preserved, and routine screenshot changes from tests were restored.
+
+## Earlier baseline
+
 Tested the implemented application modules and native Statamic integration locally. All final checks passed. Synthetic users/content were confined to isolated test databases and CMS folders.
 
 | Check | Result |
@@ -161,3 +198,18 @@ README, registration/administration operations and architecture decisions now ma
 - Fresh-install schema verification passed: three staff accounts, exactly one CMS identity, no sample student/grade/fine records, WAL and foreign keys enabled.
 - In the disposable installation only, changed the fines password and verified the credentials helper suppresses the stale password and exits 1. Existing installation schema/seed verification still passed afterward. Removed only the disposable test project and its volumes.
 - AdministrationSeparationTest: 9 passed, 120 assertions. Pint and git diff checks passed. Existing accounts, data and passwords were preserved.
+
+## Concurrent native/Docker login investigation — 2026-10-29
+
+- Reproduced a session collision in a single browser context: native and Docker emitted `minsu-ccs-session` on 127.0.0.1; after signing in on Docker, native `/cp` returned to `/login`.
+- Compose now sets `SESSION_COOKIE=minsuccs-docker-session`; the running Docker container was recreated and is healthy. No password, database, application key or role was changed.
+- Real browser verification passed with both CMS sessions in two tabs and two rounds of revisiting each dashboard. Wrong Docker password on native reproduced the reported invalid-credentials message; the correct native password signed in immediately afterward. Both documented admin passwords worked on their corresponding servers.
+- Docker schema/seed verification and git diff checks passed. The reported rejection of the matching password on both ports remains unconfirmed in the user's browser; session collision is a separately reproduced and fixed defect.
+
+
+### Continued sign-in diagnosis
+
+- Added a local-only Docker/Native label on the login page and a local-only rejected-login warning recording only server, database driver and rejection reason. Existing generic public errors, rate limits and eligibility enforcement remain intact. No credentials or account identifiers enter this log.
+- AdministrationSeparationTest: 11 passed, 153 assertions, including all three diagnostic reasons and production exclusion. Production frontend build (TypeScript and Vite) and Docker image build passed.
+- Browser checks verified the new setup labels, both real CMS sign-ins, simultaneous native/Docker session retention, and a successful native retry after intentionally submitting its wrong Docker password. The native log recorded password_mismatch for that controlled failure.
+- Interactive browser launch was blocked by automatic approval review; browser checks ran headlessly. No user browser settings or account passwords were changed. User-browser acceptance is still required for the reported rejection of the correct password.

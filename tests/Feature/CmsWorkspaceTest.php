@@ -34,8 +34,8 @@ class CmsWorkspaceTest extends TestCase
         $response = $this->get('/cp/utilities/college-overview', ['X-Inertia' => 'true'])->assertOk();
         $sections = collect($response->json('props._statamic.nav'));
         $items = $sections->flatMap(fn ($section) => $section['items']);
-        $this->assertCount(12, $items);
-        $this->assertEqualsCanonicalizing(['Overview', 'About & pages', 'Programs', 'Faculty', 'Announcements', 'News', 'Events', 'Gallery', 'Student approvals', 'Student directory', 'Student fines', 'Account settings'], $items->pluck('display')->all());
+        $this->assertCount(13, $items);
+        $this->assertEqualsCanonicalizing(['Overview', 'About & pages', 'Programs', 'Faculty', 'Announcements', 'News', 'Events', 'Gallery', 'Website settings', 'Student approvals', 'Student directory', 'Student fines', 'Account settings'], $items->pluck('display')->all());
         foreach (array_keys(config('ccs_cms.collections')) as $handle) {
             $this->assertContains(cp_route('collections.show', $handle), $items->pluck('url')->all());
             $this->get(cp_route('collections.show', $handle), ['X-Inertia' => 'true'])->assertOk()->assertJsonPath('component', fn ($value) => in_array($value, ['collections/Show', 'collections/Empty'], true));
@@ -67,5 +67,30 @@ class CmsWorkspaceTest extends TestCase
         $this->assertStringNotContainsString('Unpaid fines', $html);
         $this->assertStringNotContainsString('Grade entry', $html);
         $this->assertStringNotContainsString('No content yet.', $html);
+    }
+
+    public function test_empty_collections_keep_entry_creation_but_do_not_offer_blocked_configuration(): void
+    {
+        foreach (array_keys(config('ccs_cms.collections')) as $handle) {
+            $response = $this->get(cp_route('collections.show', $handle), ['X-Inertia' => 'true'])->assertOk()
+                ->assertJsonPath('component', 'collections/Empty')
+                ->assertJsonPath('props.canCreate', true)
+                ->assertJsonPath('props.canEdit', false)
+                ->assertJsonPath('props.canEditBlueprints', false);
+            $createUrl = $response->json('props.createEntryUrl');
+            $this->get($createUrl, ['X-Inertia' => 'true'])->assertOk()
+                ->assertJsonPath('component', 'entries/Create')
+                ->assertJsonPath('props.canEditBlueprint', false);
+            $this->get($createUrl)->assertOk()->assertViewHas('page', fn ($page) => $page['props']['canEditBlueprint'] === false);
+            $entry = Entry::make()->id('workspace-'.$handle)->collection($handle)->slug('workspace-'.$handle)->published(false)
+                ->data(['title' => 'Synthetic '.$handle, 'summary' => 'Synthetic summary', 'body' => 'Synthetic body']);
+            $entry->saveQuietly();
+            $this->get(cp_route('collections.show', $handle), ['X-Inertia' => 'true'])->assertOk()
+                ->assertJsonPath('component', 'collections/Show')
+                ->assertJsonPath('props.canEdit', false)
+                ->assertJsonPath('props.canEditBlueprints', false)
+                ->assertJsonPath('props.actions', []);
+            $this->get($entry->editUrl(), ['X-Inertia' => 'true'])->assertOk()->assertJsonPath('props.canEditBlueprint', false);
+        }
     }
 }

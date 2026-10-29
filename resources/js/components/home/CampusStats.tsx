@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { usePage } from "@inertiajs/react";
+import type { Shared } from "@/types";
 import {
     GraduationCap,
     Presentation,
@@ -6,13 +8,6 @@ import {
     type LucideIcon,
 } from "lucide-react";
 
-/** Owner-supplied figures (2026-10-19). Edit here when they change. */
-const stats: { value: number; label: string; icon: LucideIcon }[] = [
-    { value: 302, label: "Staff", icon: Presentation },
-    { value: 10531, label: "Students", icon: GraduationCap },
-    { value: 3, label: "Years", icon: Trophy },
-];
-const photo = "/assets/images/optimized/campus";
 const format = (n: number) => n.toLocaleString("en-PH");
 
 function useCountUp(target: number, start: boolean, duration = 1400) {
@@ -41,7 +36,12 @@ function Stat({
     label,
     icon: Icon,
     start,
-}: (typeof stats)[number] & { start: boolean }) {
+}: {
+    value: number;
+    label: string;
+    icon: LucideIcon;
+    start: boolean;
+}) {
     const current = useCountUp(value, start);
     return (
         <div className="flex items-center gap-4">
@@ -65,6 +65,9 @@ function Stat({
 }
 
 export default function CampusStats() {
+    const { statistics, branding } = usePage<Shared>().props.site;
+    const stats = statistics.items;
+    const icons = [Presentation, GraduationCap, Trophy];
     const ref = useRef<HTMLElement>(null);
     const [visible, setVisible] = useState(false);
     useEffect(() => {
@@ -82,33 +85,31 @@ export default function CampusStats() {
         observer.observe(node);
         return () => observer.disconnect();
     }, []);
+    if (!statistics.enabled || !stats.length) return null;
     return (
         <section
             ref={ref}
-            aria-label="University at a glance"
+            aria-label={statistics.heading}
             className="relative isolate overflow-hidden"
         >
-            <picture>
-                <source
-                    type="image/avif"
-                    srcSet={`${photo}-768.avif 768w, ${photo}-1280.avif 1280w, ${photo}-1920.avif 1920w`}
-                    sizes="100vw"
-                />
+            {branding.campusImage && (
                 <img
-                    src={`${photo}-1280.webp`}
-                    srcSet={`${photo}-768.webp 768w, ${photo}-1280.webp 1280w, ${photo}-1920.webp 1920w`}
-                    sizes="100vw"
+                    src={branding.campusImage.url}
                     alt=""
                     loading="lazy"
                     decoding="async"
                     className="absolute inset-0 -z-20 size-full object-cover"
                 />
-            </picture>
+            )}
             <div className="absolute inset-0 -z-10 bg-ccs-green-deep/80" />
             <div className="container-page grid gap-8 py-14 sm:grid-cols-3 sm:py-16">
-                {stats.map((stat) => (
+                {stats.map((stat, index) => (
                     <div key={stat.label} className="sm:flex sm:justify-center">
-                        <Stat {...stat} start={visible} />
+                        <Stat
+                            {...stat}
+                            icon={icons[index % icons.length]}
+                            start={visible}
+                        />
                     </div>
                 ))}
             </div>

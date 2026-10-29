@@ -228,6 +228,17 @@ export function ContentCards({
                             prefetch
                             className="group flex gap-4 py-4 first:pt-0"
                         >
+                            {record.image && !record.startsAt && (
+                                <img
+                                    src={record.image.url}
+                                    alt={record.image.alt}
+                                    width="72"
+                                    height="56"
+                                    loading="lazy"
+                                    decoding="async"
+                                    className="h-14 w-18 shrink-0 rounded object-cover"
+                                />
+                            )}
                             {record.startsAt && (
                                 <DateBlock value={record.startsAt} />
                             )}
@@ -267,10 +278,28 @@ export function ContentCards({
                     prefetch
                     className="group flex flex-col gap-2 border-t-2 border-border py-5 transition-colors hover:border-ccs-yellow"
                 >
+                    {record.image && (
+                        <img
+                            src={record.image.url}
+                            alt={record.image.alt}
+                            width={record.image.width ?? 800}
+                            height={record.image.height ?? 600}
+                            loading="lazy"
+                            decoding="async"
+                            className={cn(
+                                "mb-2 w-full rounded-lg object-cover",
+                                record.kind === "faculty"
+                                    ? "aspect-[4/5] object-top"
+                                    : "aspect-[16/10]",
+                            )}
+                        />
+                    )}
                     <span className="text-xs font-medium text-muted-foreground">
-                        {record.startsAt
-                            ? date(record.startsAt)
-                            : date(record.publishedAt) || labels[record.kind]}
+                        {record.kind === "faculty"
+                            ? record.position || labels[record.kind]
+                            : record.startsAt
+                              ? date(record.startsAt)
+                              : date(record.publishedAt) || labels[record.kind]}
                     </span>
                     <h3 className="text-lg font-semibold leading-snug group-hover:underline group-hover:decoration-ccs-yellow group-hover:decoration-2 group-hover:underline-offset-4">
                         {record.title}
@@ -408,16 +437,50 @@ export function Article({ record }: { record: Content }) {
                 <span className="font-semibold text-ccs-green">
                     {labels[record.kind]}
                 </span>
-                {record.publishedAt && (
-                    <>
-                        <span aria-hidden> / </span>
-                        <time>{date(record.publishedAt)}</time>
-                    </>
-                )}
+                {record.publishedAt &&
+                    !["faculty", "programs", "pages"].includes(record.kind) && (
+                        <>
+                            <span aria-hidden> / </span>
+                            <time>{date(record.publishedAt)}</time>
+                        </>
+                    )}
             </p>
             <h1 className="mt-3 text-3xl font-semibold leading-tight sm:text-[2.5rem]">
                 {record.title}
             </h1>
+            {record.position && (
+                <p className="mt-2 font-medium text-ccs-green">
+                    {record.position}
+                </p>
+            )}
+            {record.image &&
+                (record.kind !== "gallery" || !record.images?.length) && (
+                    <figure
+                        className={cn(
+                            "mt-6",
+                            record.kind === "faculty" && "max-w-sm",
+                        )}
+                    >
+                        <img
+                            src={record.image.url}
+                            alt={record.image.alt}
+                            width={record.image.width ?? 1200}
+                            height={record.image.height ?? 800}
+                            decoding="async"
+                            className={cn(
+                                "w-full rounded-lg object-cover",
+                                record.kind === "faculty"
+                                    ? "aspect-[4/5] object-top"
+                                    : "max-h-[32rem]",
+                            )}
+                        />
+                        {record.image.caption && (
+                            <figcaption className="mt-2 text-sm text-muted-foreground">
+                                {record.image.caption}
+                            </figcaption>
+                        )}
+                    </figure>
+                )}
             <p className="mt-4 text-lg text-muted-foreground">
                 {record.summary}
             </p>
@@ -428,7 +491,22 @@ export function Article({ record }: { record: Content }) {
                             className="size-4 text-ccs-green"
                             aria-hidden
                         />
-                        {date(record.startsAt)}
+                        {new Intl.DateTimeFormat("en-PH", {
+                            dateStyle: "medium",
+                            timeStyle: "short",
+                            timeZone: zone,
+                        }).format(new Date(record.startsAt))}
+                        {record.endsAt && (
+                            <>
+                                {" "}
+                                –{" "}
+                                {new Intl.DateTimeFormat("en-PH", {
+                                    dateStyle: "medium",
+                                    timeStyle: "short",
+                                    timeZone: zone,
+                                }).format(new Date(record.endsAt))}
+                            </>
+                        )}
                     </span>
                     {record.venue && (
                         <span className="flex items-center gap-2">
@@ -442,6 +520,28 @@ export function Article({ record }: { record: Content }) {
                 </div>
             )}
             <div className="prose-plain mt-8 border-t pt-8">{record.body}</div>
+            {record.images?.length > 0 && (
+                <div className="mt-8 grid gap-6 sm:grid-cols-2">
+                    {record.images.map((image) => (
+                        <figure key={image.url}>
+                            <img
+                                src={image.url}
+                                alt={image.alt}
+                                width={image.width ?? 1000}
+                                height={image.height ?? 750}
+                                loading="lazy"
+                                decoding="async"
+                                className="w-full rounded-lg"
+                            />
+                            {image.caption && (
+                                <figcaption className="mt-2 text-sm text-muted-foreground">
+                                    {image.caption}
+                                </figcaption>
+                            )}
+                        </figure>
+                    ))}
+                </div>
+            )}
         </article>
     );
 }

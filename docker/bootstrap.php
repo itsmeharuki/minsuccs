@@ -61,7 +61,7 @@ try {
         config(['staff_accounts.'.$role => $data]);
     }
     DB::transaction(fn () => $app->make(StaffAccountSeeder::class)->run());
-    foreach (['view:clear', 'statamic:stache:clear', 'statamic:stache:warm'] as $command) {
+    foreach (['ccs:initialize-website', 'view:clear', 'statamic:stache:clear', 'statamic:stache:warm'] as $command) {
         if ($kernel->call($command) !== 0) {
             throw new RuntimeException($kernel->output());
         }

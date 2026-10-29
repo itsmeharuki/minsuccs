@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
@@ -15,7 +16,11 @@ class AuthController
 {
     public function create()
     {
-        return Inertia::render('auth/Login');
+        return Inertia::render('auth/Login', [
+            'developmentSetup' => app()->environment('local')
+                ? (config('database.default') === 'sqlite' && config('database.connections.sqlite.database') === '/var/www/html/database/runtime/database.sqlite' ? 'Docker' : 'Native')
+                : null,
+        ]);
     }
 
     public function store(Request $request)
@@ -27,6 +32,14 @@ class AuthController
         }
         if (! Auth::attemptWhen(['email' => strtolower(trim($data['email'])), 'password' => $data['password']], fn ($user) => $user->canSignIn(), $data['remember'] ?? false)) {
             RateLimiter::hit($key, 60);
+            if (app()->environment('local')) {
+                $account = Auth::getProvider()->retrieveByCredentials(['email' => strtolower(trim($data['email']))]);
+                Log::warning('Local sign-in rejected', [
+                    'server' => $request->getHttpHost(),
+                    'database_driver' => config('database.default'),
+                    'reason' => ! $account ? 'account_not_found' : ($account->canSignIn() ? 'password_mismatch' : 'account_not_allowed'),
+                ]);
+            }
             throw ValidationException::withMessages(['email' => 'Unable to sign in with those credentials.']);
         }
         RateLimiter::clear($key);

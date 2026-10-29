@@ -101,6 +101,10 @@ Fresh installations using the unchanged example seed the same development passwo
 
 Startup applies **all existing migrations**, checks schema readiness, seeds staff idempotently and warms Stache. It never runs `migrate:fresh` or imports a host database. Restarting preserves accounts/passwords and subsequent student data. Apache exposes only `public/`. SQLite uses local Linux Docker storage, WAL, foreign keys and a five-second busy timeout. This is a single-app development setup; production shared hosting retains its separate MySQL deployment guide.
 
+Startup also initializes the CMS-backed website: supplied identity images are copied into the persistent editorial image disk, and old public page copy is moved into Pages once without replacing existing entries. Website settings/globals and entries remain in the `content/` bind mount; uploaded images/metadata are in the storage volume. Move or back up these together. Edit dean/homepage/identity/footer content in **Website settings**; see [website content operations](WEBSITE_CONTENT.md).
+
+Compose uses `SESSION_COOKIE=minsuccs-docker-session` to keep Docker and native PHP sessions separate when both run on 127.0.0.1. Apply Compose updates with `docker compose --env-file .env.docker up -d`, then sign in again. Docker uses port 8080 by default; native PHP uses port 8000 with its own database passwords.
+
 ## Daily development and collaboration
 
 Each teammate clones the same repository and branch, creates a private `.env.docker`, and runs the startup commands. Share source and both lock files through Git. Each developer has an independent SQLite database. The unchanged example uses the documented development passwords; custom/blank seed values use installation-specific credentials; do not share volumes as a concurrent database or commit `.env*`, credentials, database files, uploads or backups.

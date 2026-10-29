@@ -3,6 +3,7 @@
 use App\Domain\Academics\Student;
 use App\Models\User;
 use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
@@ -26,10 +27,20 @@ if (is_dir($cmsPath)) {
     File::deleteDirectory($cmsPath);
 }
 mkdir($cmsPath, 0777, true);
+foreach (['CCS_GLOBALS_PATH' => storage_path('framework/testing/browser-globals'), 'CCS_MEDIA_ROOT' => storage_path('app/public/browser-test-editorial')] as $key => $safePath) {
+    if (str_replace('\\', '/', (string) getenv($key)) !== str_replace('\\', '/', $safePath)) {
+        throw new RuntimeException('Unsafe website fixture path.');
+    }
+    if (is_dir($safePath)) {
+        File::deleteDirectory($safePath);
+    }
+}
+File::copyDirectory(base_path('content/globals'), getenv('CCS_GLOBALS_PATH'));
 foreach (glob(base_path('content/collections/*.yaml')) as $file) {
     copy($file, $cmsPath.'/'.basename($file));
 }
 Artisan::call('migrate:fresh', ['--force' => true]);
+Artisan::call('ccs:initialize-website');
 foreach (['admin', 'student', 'super_admin', 'fines'] as $role) {
     $user = new User;
     $user->forceFill(['name' => 'Synthetic '.ucfirst($role), 'email' => $role.'@example.test', 'role' => $role, 'active' => true, 'password' => Hash::make(getenv('BROWSER_TEST_PASSWORD'))])->save();
@@ -40,3 +51,6 @@ foreach (['admin', 'student', 'super_admin', 'fines'] as $role) {
 echo "Isolated browser fixtures ready.\n";
 
 File::put(storage_path('framework/testing/browser-mail.log'), '');
+
+$fixtureImage = UploadedFile::fake()->image('browser-image.png', 40, 50);
+copy($fixtureImage->getRealPath(), storage_path('framework/testing/browser-image.png'));

@@ -1,0 +1,38 @@
+{
+  "title": "Image details",
+  "tabs": {
+    "main": {
+      "display": "Image details",
+      "sections": [
+        {
+          "fields": [
+            {
+              "handle": "alt",
+              "field": {
+                "type": "text",
+                "display": "Alt text",
+                "validate": [
+                  "nullable",
+                  "string",
+                  "max:255"
+                ]
+              }
+            },
+            {
+              "handle": "caption",
+              "field": {
+                "type": "textarea",
+                "display": "Caption",
+                "validate": [
+                  "nullable",
+                  "string",
+                  "max:500"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

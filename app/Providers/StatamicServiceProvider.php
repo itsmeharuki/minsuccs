@@ -10,16 +10,28 @@ use App\Http\Middleware\RequireCmsAdministrator;
 use App\Infrastructure\Content\Statamic\CmsAccount;
 use App\Infrastructure\Content\Statamic\CmsUser;
 use App\Infrastructure\Content\Statamic\CmsUserRepository;
+use App\Infrastructure\Content\Statamic\EditorialImages;
 use App\Infrastructure\Content\Statamic\EditorialLifecycle;
 use App\Services\Administration\AdministrationQueries;
+use Illuminate\Routing\Events\PreparingResponse;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\ServiceProvider;
+use Inertia\Response as InertiaResponse;
 use Statamic\Auth\UserRepositoryManager;
+use Statamic\Contracts\Assets\Asset as AssetContract;
+use Statamic\Contracts\Assets\AssetContainer as AssetContainerContract;
+use Statamic\Contracts\Assets\AssetFolder as AssetFolderContract;
 use Statamic\Contracts\Auth\User;
+use Statamic\Events\AssetUploaded;
 use Statamic\Events\EntryDeleted;
 use Statamic\Events\EntryDeleting;
 use Statamic\Events\EntrySaved;
 use Statamic\Events\EntrySaving;
+use Statamic\Events\GlobalVariablesSaved;
+use Statamic\Events\GlobalVariablesSaving;
 use Statamic\Facades\CP\Nav;
 use Statamic\Facades\Entry;
 use Statamic\Facades\Utility;
@@ -37,6 +49,38 @@ class StatamicServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        Gate::before(function ($user, string $ability, array $arguments): ?bool {
+            if ($user->role !== 'admin') {
+                return null;
+            }
+            $subject = $arguments[0] ?? null;
+            if (($subject instanceof AssetContainerContract || $subject === AssetContainerContract::class) && in_array($ability, ['create', 'edit', 'update', 'delete'], true)) {
+                return false;
+            }
+            if (($subject instanceof AssetFolderContract || $subject === AssetFolderContract::class) && in_array($ability, ['create', 'move', 'rename', 'delete'], true)) {
+                return false;
+            }
+            if ($subject instanceof AssetContract && in_array($ability, ['move', 'rename'], true)) {
+                return false;
+            }
+
+            return null;
+        });
+        Event::listen(PreparingResponse::class, function (PreparingResponse $event): void {
+            if (! $event->response instanceof InertiaResponse || ! $event->request->user()?->active || $event->request->user()->role !== 'admin') {
+                return;
+            }
+            if ($event->request->routeIs('statamic.cp.collections.show')) {
+                // Keep native entry creation; hide configuration tools the workspace blocks.
+                $event->response->with(['canEdit' => false, 'canEditBlueprints' => false, 'actions' => []]);
+            }
+            if ($event->request->routeIs('statamic.cp.collections.entries.create', 'statamic.cp.collections.entries.edit')) {
+                $event->response->with('canEditBlueprint', false);
+            }
+            if ($event->request->routeIs('statamic.cp.globals.variables.edit')) {
+                $event->response->with(['canConfigure' => false, 'canDelete' => false, 'canEditBlueprint' => false, 'itemActions' => []]);
+            }
+        });
         Statamic::externalStyle('/assets/css/cms-utilities.css');
         Statamic::externalStyle('/assets/css/cms-workspace.css?v='.filemtime(public_path('assets/css/cms-workspace.css')));
         Nav::extend(function ($nav) {
@@ -47,6 +91,7 @@ class StatamicServiceProvider extends ServiceProvider
             foreach (config('ccs_cms.collections') as $handle => $details) {
                 $nav->create($details['label'])->section('Website content')->route('collections.show', $handle)->icon('collections');
             }
+            $nav->create('Website settings')->section('Website content')->route('globals.variables.edit', 'site')->icon('preferences');
             foreach (config('ccs_cms.student_tools') as $handle => $details) {
                 $nav->create($details['label'])->section('Student records')->route('utilities.'.$handle)->icon('users');
             }
@@ -67,5 +112,30 @@ class StatamicServiceProvider extends ServiceProvider
         foreach ([EntrySaving::class => 'saving', EntrySaved::class => 'saved', EntryDeleting::class => 'deleting', EntryDeleted::class => 'deleted'] as $event => $method) {
             Event::listen($event, [EditorialLifecycle::class, $method]);
         }
+        Event::listen(GlobalVariablesSaving::class, function (GlobalVariablesSaving $event): void {
+            if ($event->variables->handle() !== 'site') {
+                return;
+            }
+            if (auth()->check()) {
+                abort_unless(auth()->user()->active && auth()->user()->role === 'admin', 403);
+            }
+            $data = $event->variables->data()->all();
+            $image = function ($attribute, $value, $fail): void {
+                if (! app(EditorialImages::class)->find($value)) {
+                    $fail('Select an uploaded website image.');
+                }
+            };
+            Validator::make($data, collect(['school_logo', 'department_logo', 'campus_image', 'dean_photo'])->mapWithKeys(fn ($field) => [$field => ['nullable', 'string', $image]])->all())->validate();
+        });
+        Event::listen(GlobalVariablesSaved::class, function (GlobalVariablesSaved $event): void {
+            if (auth()->check() && $event->variables->handle() === 'site') {
+                DB::table('audit_logs')->insert(['actor_id' => auth()->id(), 'action' => 'website.settings_updated', 'subject_type' => 'statamic_global', 'subject_id' => null, 'metadata' => json_encode(['handle' => 'site']), 'created_at' => now()]);
+            }
+        });
+        Event::listen(AssetUploaded::class, function (AssetUploaded $event): void {
+            if (auth()->check() && $event->asset->containerHandle() === 'ccs_media') {
+                DB::table('audit_logs')->insert(['actor_id' => auth()->id(), 'action' => 'media.uploaded', 'subject_type' => 'statamic_asset', 'subject_id' => null, 'metadata' => json_encode(['asset' => $event->asset->id()]), 'created_at' => now()]);
+            }
+        });
     }
 }

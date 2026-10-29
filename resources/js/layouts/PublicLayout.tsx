@@ -2,6 +2,7 @@ import { Link, usePage } from "@inertiajs/react";
 import { Menu } from "lucide-react";
 import { useState } from "react";
 import { Brand } from "@/components/brand";
+import SiteLink from "@/components/SiteLink";
 import { Button } from "@/components/ui/button";
 import {
     Sheet,
@@ -13,41 +14,15 @@ import {
 } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 import type { Shared } from "@/types";
-const nav = [
-    ["Home", "/"],
-    ["About CCS", "/about"],
-    ["Programs", "/programs"],
-    ["Faculty", "/faculty"],
-    ["News & updates", "/news"],
-    ["Contact", "/contact"],
-];
-const footerLinks: [string, [string, string][]][] = [
-    [
-        "College",
-        [
-            ["About the college", "/about"],
-            ["Academic programs", "/programs"],
-            ["Faculty & staff", "/faculty"],
-            ["Contact", "/contact"],
-        ],
-    ],
-    [
-        "Updates",
-        [
-            ["Announcements", "/announcements"],
-            ["News", "/news"],
-            ["Events", "/events"],
-            ["Campus gallery", "/gallery"],
-        ],
-    ],
-];
 export default function PublicLayout({
     children,
 }: {
     children: React.ReactNode;
 }) {
     const [open, setOpen] = useState(false);
-    const { auth } = usePage<Shared>().props;
+    const { auth, site } = usePage<Shared>().props;
+    const nav = site.navigation.main;
+    const footerLinks = site.footer.groups;
     const path = usePage().url.split("?")[0];
     const portal = auth.user?.homePath ?? "/login";
     const active = (href: string) =>
@@ -65,11 +40,10 @@ export default function PublicLayout({
                         className="hidden items-center gap-1 lg:flex"
                         aria-label="Main navigation"
                     >
-                        {nav.map(([label, href]) => (
-                            <Link
+                        {nav.map(({ label, url: href }) => (
+                            <SiteLink
                                 key={href}
                                 href={href}
-                                prefetch
                                 aria-current={active(href) ? "page" : undefined}
                                 className={cn(
                                     "relative rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-ccs-green",
@@ -78,7 +52,7 @@ export default function PublicLayout({
                                 )}
                             >
                                 {label}
-                            </Link>
+                            </SiteLink>
                         ))}
                     </nav>
                     <div className="flex items-center gap-2">
@@ -109,10 +83,10 @@ export default function PublicLayout({
                                 <div className="ccs-band" />
                                 <SheetHeader className="border-b px-5 py-4">
                                     <SheetTitle className="font-display text-ccs-green-deep">
-                                        College of Computer Studies
+                                        {site.branding.collegeName}
                                     </SheetTitle>
                                     <SheetDescription>
-                                        Mindoro State University – Main Campus
+                                        {site.branding.universityName}
                                     </SheetDescription>
                                 </SheetHeader>
                                 <nav
@@ -122,11 +96,9 @@ export default function PublicLayout({
                                 >
                                     {[
                                         ...nav,
-                                        ["Announcements", "/announcements"],
-                                        ["Events", "/events"],
-                                        ["Gallery", "/gallery"],
-                                    ].map(([label, href]) => (
-                                        <Link
+                                        ...site.navigation.additional,
+                                    ].map(({ label, url: href }) => (
+                                        <SiteLink
                                             key={href}
                                             href={href}
                                             onClick={() => setOpen(false)}
@@ -142,7 +114,7 @@ export default function PublicLayout({
                                             )}
                                         >
                                             {label}
-                                        </Link>
+                                        </SiteLink>
                                     ))}
                                 </nav>
                                 <div className="mt-auto border-t p-4">
@@ -175,21 +147,21 @@ export default function PublicLayout({
                     <div className="max-w-xs">
                         <Brand />
                         <p className="mt-4 text-sm text-muted-foreground">
-                            College information and student portal.
+                            {site.footer.description}
                         </p>
                     </div>
-                    {footerLinks.map(([heading, links]) => (
+                    {footerLinks.map(({ heading, links }) => (
                         <div key={heading}>
                             <h2 className="text-sm font-semibold">{heading}</h2>
                             <ul className="mt-3 grid gap-2 text-sm">
-                                {links.map(([label, href]) => (
+                                {links.map(({ label, url: href }) => (
                                     <li key={href}>
-                                        <Link
+                                        <SiteLink
                                             href={href}
                                             className="text-muted-foreground transition-colors hover:text-ccs-green"
                                         >
                                             {label}
-                                        </Link>
+                                        </SiteLink>
                                     </li>
                                 ))}
                             </ul>
@@ -197,11 +169,10 @@ export default function PublicLayout({
                     ))}
                     <div>
                         <h2 className="text-sm font-semibold">
-                            Student portal
+                            {site.home.portalTitle}
                         </h2>
                         <p className="mt-3 text-sm text-muted-foreground">
-                            Grades, announcements and events for enrolled
-                            students.
+                            {site.footer.portalDescription}
                         </p>
                         <Link
                             href="/login"
@@ -214,31 +185,18 @@ export default function PublicLayout({
                 <div className="border-t">
                     <div className="container-page flex flex-col gap-3 py-5 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
                         <span>
-                            © {new Date().getFullYear()} Mindoro State
-                            University – Main Campus, College of Computer
-                            Studies. Development preview.
+                            © {new Date().getFullYear()} {site.footer.copyright}
                         </span>
                         <div className="flex flex-wrap gap-x-5 gap-y-2">
-                            <Link
-                                href="/privacy"
-                                className="hover:text-ccs-green"
-                            >
-                                Privacy notice
-                            </Link>
-                            <Link
-                                href="/accessibility"
-                                className="hover:text-ccs-green"
-                            >
-                                Accessibility
-                            </Link>
-                            <a
-                                href="https://www.minsu.edu.ph/"
-                                target="_blank"
-                                rel="noreferrer"
-                                className="hover:text-ccs-green"
-                            >
-                                University website
-                            </a>
+                            {site.footer.legalLinks.map(({ label, url }) => (
+                                <SiteLink
+                                    key={url}
+                                    href={url}
+                                    className="hover:text-ccs-green"
+                                >
+                                    {label}
+                                </SiteLink>
+                            ))}
                         </div>
                     </div>
                 </div>

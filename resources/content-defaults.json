@@ -1,0 +1,52 @@
+{
+  "about": {
+    "title": "About CCS",
+    "summary": "Mindoro State University – Main Campus, College of Computer Studies.",
+    "body": "College history, vision, mission, and values will be published here after verification by CCS."
+  },
+  "contact": {
+    "title": "Contact CCS",
+    "summary": "College contact information.",
+    "body": "Verified department details will be published here once approved."
+  },
+  "privacy": {
+    "title": "Privacy notice",
+    "summary": "Website privacy information.",
+    "body": "This development preview uses session cookies to support account sign-in. Student grades and account information require authorized access. Institutional privacy contacts, retention rules, and the approved privacy notice will be added before launch."
+  },
+  "accessibility": {
+    "title": "Accessibility",
+    "summary": "Website accessibility information.",
+    "body": "This website is being built with keyboard navigation, visible focus indicators, labeled forms, readable contrast, and responsive layouts. Formal accessibility review and institution-approved support contact information are pending."
+  },
+  "programs": {
+    "title": "Academic programs",
+    "summary": "Approved academic program information.",
+    "body": "Program descriptions are listed below."
+  },
+  "faculty": {
+    "title": "Faculty & staff",
+    "summary": "Approved faculty and staff information.",
+    "body": "Faculty and staff profiles are listed below."
+  },
+  "announcements": {
+    "title": "Announcements",
+    "summary": "College notices and the latest information for our community.",
+    "body": "College announcements are listed below."
+  },
+  "news": {
+    "title": "News & updates",
+    "summary": "Published college news and updates.",
+    "body": "College news is listed below."
+  },
+  "events": {
+    "title": "Events",
+    "summary": "College events and schedules.",
+    "body": "Event details are listed below."
+  },
+  "gallery": {
+    "title": "Campus gallery",
+    "summary": "Published campus photos and albums.",
+    "body": "Published albums are listed below."
+  }
+}

@@ -5,6 +5,8 @@
 > Primary agent: Codex CLI  
 > Rule: This document is the project's source of truth unless the project owner explicitly approves a revision.
 
+> Approved update (2026-10-29, ADR 029): public website copy/identity, dean message/photo, statistics, contact, navigation and footer are CMS-authored. Native image fields support faculty portraits/positions, content covers and gallery albums. Existing static copy/supplied images are initialized without replacing owner edits. Academic data remains relational and the single-Core-admin boundary is unchanged.
+
 > Approved update (2026-10-28, ADR 024): portable Docker development uses SQLite for relational application records and includes the existing Laravel/Statamic dependencies. Fresh Docker databases seed only admin, super_admin and fines staff. Existing MySQL installations and the production shared-hosting target remain separate; academic data never becomes CMS content.
 
 > Approved update (2026-10-28, ADR 023): the owner authorized a fourth application role, `fines`, to record and update student fines/school charges in Laravel `/fines`. It has no CMS, grade, student-approval, audit-log or staff-provisioning access. Its records use the shared relational fines module and are visible to admin/super_admin and the owning student. This supersedes older exactly-two/three-role restrictions; the one-CMS-admin quota is unchanged.

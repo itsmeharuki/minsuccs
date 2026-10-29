@@ -1,0 +1,755 @@
+{
+  "title": "Website settings",
+  "tabs": {
+    "branding": {
+      "display": "Identity",
+      "sections": [
+        {
+          "fields": [
+            {
+              "handle": "university_name",
+              "field": {
+                "type": "text",
+                "display": "University name",
+                "validate": [
+                  "required",
+                  "string",
+                  "max:255"
+                ]
+              }
+            },
+            {
+              "handle": "university_short",
+              "field": {
+                "type": "text",
+                "display": "Short university name",
+                "validate": [
+                  "required",
+                  "string",
+                  "max:100"
+                ]
+              }
+            },
+            {
+              "handle": "college_name",
+              "field": {
+                "type": "text",
+                "display": "College name",
+                "validate": [
+                  "required",
+                  "string",
+                  "max:255"
+                ]
+              }
+            },
+            {
+              "handle": "college_short",
+              "field": {
+                "type": "text",
+                "display": "Short college name",
+                "validate": [
+                  "required",
+                  "string",
+                  "max:50"
+                ]
+              }
+            },
+            {
+              "handle": "school_logo",
+              "field": {
+                "type": "assets",
+                "display": "University logo",
+                "container": "ccs_media",
+                "max_files": 1,
+                "mode": "grid",
+                "allow_uploads": true,
+                "restrict": true,
+                "validate": [
+                  "nullable"
+                ],
+                "instructions": "JPG, PNG or WebP, up to 5 MB. Remove the current selection before uploading a replacement."
+              }
+            },
+            {
+              "handle": "department_logo",
+              "field": {
+                "type": "assets",
+                "display": "Department logo",
+                "container": "ccs_media",
+                "max_files": 1,
+                "mode": "grid",
+                "allow_uploads": true,
+                "restrict": true,
+                "validate": [
+                  "nullable"
+                ],
+                "instructions": "JPG, PNG or WebP, up to 5 MB. Remove the current selection before uploading a replacement."
+              }
+            },
+            {
+              "handle": "campus_image",
+              "field": {
+                "type": "assets",
+                "display": "Campus background",
+                "container": "ccs_media",
+                "max_files": 1,
+                "mode": "grid",
+                "allow_uploads": true,
+                "restrict": true,
+                "validate": [
+                  "nullable"
+                ],
+                "instructions": "JPG, PNG or WebP, up to 5 MB. Remove the current selection before uploading a replacement."
+              }
+            },
+            {
+              "handle": "notice",
+              "field": {
+                "type": "text",
+                "display": "Site notice",
+                "validate": [
+                  "nullable",
+                  "string",
+                  "max:255"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "home": {
+      "display": "Homepage",
+      "sections": [
+        {
+          "fields": [
+            {
+              "handle": "hero_title",
+              "field": {
+                "type": "text",
+                "display": "Homepage title",
+                "validate": [
+                  "required",
+                  "string",
+                  "max:180"
+                ]
+              }
+            },
+            {
+              "handle": "hero_description",
+              "field": {
+                "type": "textarea",
+                "display": "Homepage introduction",
+                "validate": [
+                  "required",
+                  "string",
+                  "max:1000"
+                ]
+              }
+            },
+            {
+              "handle": "primary_label",
+              "field": {
+                "type": "text",
+                "display": "Primary button label",
+                "validate": [
+                  "required",
+                  "string",
+                  "max:100"
+                ]
+              }
+            },
+            {
+              "handle": "primary_url",
+              "field": {
+                "type": "text",
+                "display": "Primary button link",
+                "validate": [
+                  "required",
+                  "string",
+                  "max:500",
+                  "regex:~^(?:/(?!/)|https://)~"
+                ]
+              }
+            },
+            {
+              "handle": "secondary_label",
+              "field": {
+                "type": "text",
+                "display": "Secondary button label",
+                "validate": [
+                  "required",
+                  "string",
+                  "max:100"
+                ]
+              }
+            },
+            {
+              "handle": "secondary_url",
+              "field": {
+                "type": "text",
+                "display": "Secondary button link",
+                "validate": [
+                  "required",
+                  "string",
+                  "max:500",
+                  "regex:~^(?:/(?!/)|https://)~"
+                ]
+              }
+            },
+            {
+              "handle": "quick_links",
+              "field": {
+                "type": "grid",
+                "display": "Quick links",
+                "fields": [
+                  {
+                    "handle": "label",
+                    "field": {
+                      "type": "text",
+                      "display": "Label",
+                      "validate": [
+                        "required",
+                        "string",
+                        "max:100"
+                      ]
+                    }
+                  },
+                  {
+                    "handle": "url",
+                    "field": {
+                      "type": "text",
+                      "display": "Link",
+                      "validate": [
+                        "required",
+                        "string",
+                        "max:500",
+                        "regex:~^(?:/(?!/)|https://)~"
+                      ]
+                    }
+                  },
+                  {
+                    "handle": "description",
+                    "field": {
+                      "type": "text",
+                      "display": "Description",
+                      "validate": [
+                        "nullable",
+                        "string",
+                        "max:255"
+                      ]
+                    }
+                  }
+                ],
+                "max_rows": 12,
+                "add_row": "Add link"
+              }
+            },
+            {
+              "handle": "updates_heading",
+              "field": {
+                "type": "text",
+                "display": "Announcements and events heading",
+                "validate": [
+                  "required",
+                  "string",
+                  "max:180"
+                ]
+              }
+            },
+            {
+              "handle": "portal_title",
+              "field": {
+                "type": "text",
+                "display": "Portal banner title",
+                "validate": [
+                  "required",
+                  "string",
+                  "max:180"
+                ]
+              }
+            },
+            {
+              "handle": "portal_description",
+              "field": {
+                "type": "textarea",
+                "display": "Portal banner description",
+                "validate": [
+                  "required",
+                  "string",
+                  "max:1000"
+                ]
+              }
+            },
+            {
+              "handle": "portal_button",
+              "field": {
+                "type": "text",
+                "display": "Portal button label",
+                "validate": [
+                  "required",
+                  "string",
+                  "max:100"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "dean": {
+      "display": "Dean message",
+      "sections": [
+        {
+          "fields": [
+            {
+              "handle": "dean_enabled",
+              "field": {
+                "type": "toggle",
+                "display": "Show dean message",
+                "default": false
+              }
+            },
+            {
+              "handle": "dean_heading",
+              "field": {
+                "type": "text",
+                "display": "Section heading",
+                "validate": [
+                  "nullable",
+                  "string",
+                  "max:180"
+                ]
+              }
+            },
+            {
+              "handle": "dean_name",
+              "field": {
+                "type": "text",
+                "display": "Dean name",
+                "validate": [
+                  "nullable",
+                  "required_if:dean_enabled,true",
+                  "string",
+                  "max:180"
+                ]
+              }
+            },
+            {
+              "handle": "dean_position",
+              "field": {
+                "type": "text",
+                "display": "Dean position",
+                "validate": [
+                  "nullable",
+                  "string",
+                  "max:180"
+                ]
+              }
+            },
+            {
+              "handle": "dean_photo",
+              "field": {
+                "type": "assets",
+                "display": "Dean photo",
+                "container": "ccs_media",
+                "max_files": 1,
+                "mode": "grid",
+                "allow_uploads": true,
+                "restrict": true,
+                "validate": [
+                  "nullable"
+                ],
+                "instructions": "JPG, PNG or WebP, up to 5 MB. Remove the current selection before uploading a replacement."
+              }
+            },
+            {
+              "handle": "dean_message",
+              "field": {
+                "type": "textarea",
+                "display": "Dean message",
+                "validate": [
+                  "nullable",
+                  "required_if:dean_enabled,true",
+                  "string",
+                  "max:15000"
+                ],
+                "instructions": "Approved message only. Paragraph breaks are preserved."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "statistics": {
+      "display": "Statistics",
+      "sections": [
+        {
+          "fields": [
+            {
+              "handle": "statistics_enabled",
+              "field": {
+                "type": "toggle",
+                "display": "Show statistics",
+                "default": false
+              }
+            },
+            {
+              "handle": "statistics_heading",
+              "field": {
+                "type": "text",
+                "display": "Statistics heading",
+                "validate": [
+                  "nullable",
+                  "string",
+                  "max:180"
+                ]
+              }
+            },
+            {
+              "handle": "statistics",
+              "field": {
+                "type": "grid",
+                "display": "Statistics",
+                "max_rows": 6,
+                "fields": [
+                  {
+                    "handle": "label",
+                    "field": {
+                      "type": "text",
+                      "display": "Label",
+                      "validate": [
+                        "required",
+                        "string",
+                        "max:100"
+                      ]
+                    }
+                  },
+                  {
+                    "handle": "value",
+                    "field": {
+                      "type": "integer",
+                      "display": "Value",
+                      "validate": [
+                        "required",
+                        "integer",
+                        "min:0",
+                        "max:100000000"
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "contact": {
+      "display": "Contact",
+      "sections": [
+        {
+          "fields": [
+            {
+              "handle": "contact_address",
+              "field": {
+                "type": "textarea",
+                "display": "Address",
+                "validate": [
+                  "nullable",
+                  "string",
+                  "max:1000"
+                ]
+              }
+            },
+            {
+              "handle": "contact_email",
+              "field": {
+                "type": "text",
+                "display": "Email",
+                "validate": [
+                  "nullable",
+                  "email",
+                  "max:255"
+                ]
+              }
+            },
+            {
+              "handle": "contact_phone",
+              "field": {
+                "type": "text",
+                "display": "Phone",
+                "validate": [
+                  "nullable",
+                  "string",
+                  "max:100"
+                ]
+              }
+            },
+            {
+              "handle": "contact_map_url",
+              "field": {
+                "type": "text",
+                "display": "Map link",
+                "validate": [
+                  "nullable",
+                  "url:https",
+                  "max:1000"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "navigation": {
+      "display": "Navigation and footer",
+      "sections": [
+        {
+          "fields": [
+            {
+              "handle": "navigation",
+              "field": {
+                "type": "grid",
+                "display": "Main navigation",
+                "fields": [
+                  {
+                    "handle": "label",
+                    "field": {
+                      "type": "text",
+                      "display": "Label",
+                      "validate": [
+                        "required",
+                        "string",
+                        "max:100"
+                      ]
+                    }
+                  },
+                  {
+                    "handle": "url",
+                    "field": {
+                      "type": "text",
+                      "display": "Link",
+                      "validate": [
+                        "required",
+                        "string",
+                        "max:500",
+                        "regex:~^(?:/(?!/)|https://)~"
+                      ]
+                    }
+                  }
+                ],
+                "max_rows": 12,
+                "add_row": "Add link"
+              }
+            },
+            {
+              "handle": "mobile_links",
+              "field": {
+                "type": "grid",
+                "display": "Additional mobile links",
+                "fields": [
+                  {
+                    "handle": "label",
+                    "field": {
+                      "type": "text",
+                      "display": "Label",
+                      "validate": [
+                        "required",
+                        "string",
+                        "max:100"
+                      ]
+                    }
+                  },
+                  {
+                    "handle": "url",
+                    "field": {
+                      "type": "text",
+                      "display": "Link",
+                      "validate": [
+                        "required",
+                        "string",
+                        "max:500",
+                        "regex:~^(?:/(?!/)|https://)~"
+                      ]
+                    }
+                  }
+                ],
+                "max_rows": 12,
+                "add_row": "Add link"
+              }
+            },
+            {
+              "handle": "footer_description",
+              "field": {
+                "type": "text",
+                "display": "Footer introduction",
+                "validate": [
+                  "nullable",
+                  "string",
+                  "max:1000"
+                ]
+              }
+            },
+            {
+              "handle": "footer_college_heading",
+              "field": {
+                "type": "text",
+                "display": "First link group heading",
+                "validate": [
+                  "required",
+                  "string",
+                  "max:100"
+                ]
+              }
+            },
+            {
+              "handle": "footer_college_links",
+              "field": {
+                "type": "grid",
+                "display": "First link group",
+                "fields": [
+                  {
+                    "handle": "label",
+                    "field": {
+                      "type": "text",
+                      "display": "Label",
+                      "validate": [
+                        "required",
+                        "string",
+                        "max:100"
+                      ]
+                    }
+                  },
+                  {
+                    "handle": "url",
+                    "field": {
+                      "type": "text",
+                      "display": "Link",
+                      "validate": [
+                        "required",
+                        "string",
+                        "max:500",
+                        "regex:~^(?:/(?!/)|https://)~"
+                      ]
+                    }
+                  }
+                ],
+                "max_rows": 12,
+                "add_row": "Add link"
+              }
+            },
+            {
+              "handle": "footer_updates_heading",
+              "field": {
+                "type": "text",
+                "display": "Second link group heading",
+                "validate": [
+                  "required",
+                  "string",
+                  "max:100"
+                ]
+              }
+            },
+            {
+              "handle": "footer_updates_links",
+              "field": {
+                "type": "grid",
+                "display": "Second link group",
+                "fields": [
+                  {
+                    "handle": "label",
+                    "field": {
+                      "type": "text",
+                      "display": "Label",
+                      "validate": [
+                        "required",
+                        "string",
+                        "max:100"
+                      ]
+                    }
+                  },
+                  {
+                    "handle": "url",
+                    "field": {
+                      "type": "text",
+                      "display": "Link",
+                      "validate": [
+                        "required",
+                        "string",
+                        "max:500",
+                        "regex:~^(?:/(?!/)|https://)~"
+                      ]
+                    }
+                  }
+                ],
+                "max_rows": 12,
+                "add_row": "Add link"
+              }
+            },
+            {
+              "handle": "footer_portal_description",
+              "field": {
+                "type": "text",
+                "display": "Footer portal description",
+                "validate": [
+                  "nullable",
+                  "string",
+                  "max:1000"
+                ]
+              }
+            },
+            {
+              "handle": "copyright",
+              "field": {
+                "type": "text",
+                "display": "Copyright text",
+                "validate": [
+                  "nullable",
+                  "string",
+                  "max:500"
+                ]
+              }
+            },
+            {
+              "handle": "legal_links",
+              "field": {
+                "type": "grid",
+                "display": "Legal and university links",
+                "fields": [
+                  {
+                    "handle": "label",
+                    "field": {
+                      "type": "text",
+                      "display": "Label",
+                      "validate": [
+                        "required",
+                        "string",
+                        "max:100"
+                      ]
+                    }
+                  },
+                  {
+                    "handle": "url",
+                    "field": {
+                      "type": "text",
+                      "display": "Link",
+                      "validate": [
+                        "required",
+                        "string",
+                        "max:500",
+                        "regex:~^(?:/(?!/)|https://)~"
+                      ]
+                    }
+                  }
+                ],
+                "max_rows": 12,
+                "add_row": "Add link"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

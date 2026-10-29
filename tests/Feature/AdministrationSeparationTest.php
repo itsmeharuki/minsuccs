@@ -6,8 +6,11 @@ use App\Infrastructure\Content\Statamic\CmsUserRepository;
 use App\Models\User;
 use Database\Seeders\StaffAccountSeeder;
 use Illuminate\Database\QueryException;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Inertia\Testing\AssertableInertia as Assert;
 use Statamic\Facades\User as CmsUser;
 use Tests\Concerns\IsolatesCmsFiles;
@@ -61,6 +64,35 @@ class AdministrationSeparationTest extends TestCase
             $this->get('/')->assertInertia(fn (Assert $page) => $page->where('auth.user.homePath', $path));
             $this->post('/logout');
         }
+    }
+
+    public function test_local_login_diagnostics_exclude_credentials_and_distinguish_rejection_reasons(): void
+    {
+        $this->withoutMiddleware(PreventRequestForgery::class);
+        $this->app['env'] = 'local';
+        $this->get('/login')->assertInertia(fn (Assert $page) => $page->where('developmentSetup', 'Native'));
+        $account = User::factory()->create(['role' => 'admin', 'active' => true, 'password' => 'SecurePass123456']);
+        Log::spy();
+        $this->post('/login', ['email' => $account->email, 'password' => 'WrongPassword123456'])->assertSessionHasErrors('email');
+        $account->forceFill(['active' => false])->save();
+        $this->post('/login', ['email' => $account->email, 'password' => 'SecurePass123456'])->assertSessionHasErrors('email');
+        $this->post('/login', ['email' => 'missing@example.test', 'password' => 'SecurePass123456'])->assertSessionHasErrors('email');
+        foreach (['password_mismatch', 'account_not_allowed', 'account_not_found'] as $reason) {
+            Log::shouldHaveReceived('warning')->with('Local sign-in rejected', [
+                'server' => Request::create(url('/login'))->getHttpHost(), 'database_driver' => 'sqlite', 'reason' => $reason,
+            ])->once();
+        }
+        $this->assertGuest();
+    }
+
+    public function test_production_login_has_no_development_label_or_diagnostic_log(): void
+    {
+        $this->withoutMiddleware(PreventRequestForgery::class);
+        $this->app['env'] = 'production';
+        $this->get('/login')->assertInertia(fn (Assert $page) => $page->where('developmentSetup', null));
+        Log::spy();
+        $this->post('/login', ['email' => 'missing@example.test', 'password' => 'SecurePass123456'])->assertSessionHasErrors('email');
+        Log::shouldNotHaveReceived('warning');
     }
 
     public function test_super_admin_uses_laravel_tools_and_never_enters_cms(): void

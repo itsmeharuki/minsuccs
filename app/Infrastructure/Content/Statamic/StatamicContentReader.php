@@ -7,6 +7,7 @@ use App\Domain\Content\Contracts\EventReader;
 use App\Domain\Content\Contracts\MediaUrlResolver;
 use App\Domain\Content\Contracts\NewsReader;
 use App\Domain\Content\Contracts\PageReader;
+use App\Domain\Content\Contracts\SiteContentReader;
 use App\Domain\Content\Data\AnnouncementData;
 use App\Domain\Content\Data\ContentData;
 use App\Domain\Content\Data\EventData;
@@ -33,7 +34,10 @@ final class StatamicContentReader implements AnnouncementReader, EventReader, Me
         };
         $date = fn ($value) => $value ? CarbonImmutable::parse($value, config('app.timezone'))->toIso8601String() : null;
 
-        return new $class($entry->slug(), (string) $entry->get('title'), (string) $entry->get('summary'), (string) $entry->get('body'), $date($entry->get('released_at')), $date($entry->get('starts_at')), $entry->get('venue'), $kind);
+        $images = app(EditorialImages::class);
+        $gallery = collect($entry->get('images') ?? [])->map(fn ($path) => $images->find($path, (string) $entry->get('title')))->filter()->values()->all();
+
+        return new $class($entry->slug(), (string) $entry->get('title'), (string) $entry->get('summary'), (string) $entry->get('body'), $date($entry->get('released_at')), $date($entry->get('starts_at')), $entry->get('venue'), $kind, $images->find($entry->get('image'), (string) $entry->get('title'), $entry->get('image_alt')) ?? ($gallery[0] ?? null), $gallery, $entry->get('position'), $date($entry->get('ends_at')));
     }
 
     public function find(string $kind, string $slug, string $audience = 'public'): ?ContentData
@@ -72,6 +76,6 @@ final class StatamicContentReader implements AnnouncementReader, EventReader, Me
 
     public function campusBackground(): string
     {
-        return '/assets/images/campus-background.jpg';
+        return app(SiteContentReader::class)->read()->branding['campusImage']?->url ?? '';
     }
 }

@@ -13,6 +13,8 @@ Department website and student portal for the College of Computer Studies. Larav
 
 These installations use separate databases. Their account emails match, but their passwords differ. Check the browser port before copying a password. If your browser saved a password for the other setup, replace the autofilled password with the matching one below. A custom `DOCKER_PORT` changes the Docker URL.
 
+The development login page identifies the setup as **Docker** or **Native**. Docker uses a separate session cookie so signing in on port 8080 does not replace the native port 8000 session. After updating Compose, run `docker compose --env-file .env.docker up -d` to apply the cookie setting, then sign in again. For a failed login, open a private browser window at the exact URL above and manually enter the matching credentials; use the eye button to check for extra spaces or copied backticks. Docker's credentials command below checks the saved password against the database without resetting accounts. With `APP_ENV=local`, a rejected attempt writes `Local sign-in rejected` to `storage/logs/laravel.log` with server, database driver and a reason (`password_mismatch`, `account_not_found` or `account_not_allowed`); it never logs email or password. Docker logs are inside its storage volume: `docker compose --env-file .env.docker exec --user www-data app tail -n 20 storage/logs/laravel.log`. This diagnostic and setup label are disabled outside the local environment.
+
 ## Docker installation using Windows and WSL 2
 
 This section covers installation through the first login. Docker installs PHP, Composer, Node, Laravel, Statamic and frontend dependencies from this project's lock files. SQLite runs inside a persistent Docker volume; you do not need to install MySQL for this setup.
@@ -240,6 +242,8 @@ The first build downloads images/packages and compiles PHP extensions; allow it 
 
 The build installs locked dependencies. Startup applies every migration, checks the schema, seeds the three staff roles and warms Statamic's Stache. You do not need to run `composer install`, `npm install` or `php artisan serve` on Windows.
 
+Startup initializes CMS website settings, supplied identity images and the existing public page copy separately from staff seeding. Existing content/drafts are preserved. Uploaded images persist in the storage volume; move/back up it together with `content/`. See [website content and image guide](docs/WEBSITE_CONTENT.md).
+
 With **Route B**, keep a Kali terminal open while developing. For a terminal that stays attached to the application logs, run:
 
 ```bash
@@ -437,6 +441,7 @@ php artisan key:generate
 php artisan migrate
 php artisan ccs:check
 php artisan storage:link
+php artisan ccs:initialize-website
 npm ci
 npm run build
 ```
@@ -522,6 +527,10 @@ Individual program, faculty and news entries are managed in their matching **Pro
 
 ### Create, edit and publish
 
+For homepage/dean photos and message, branding, statistics, navigation, contact details and footer copy, open **Website settings**. Faculty profiles now include **Faculty photo** and **Position**; collections have cover uploads, and Gallery supports ordered album photos. See [website content and image guide](docs/WEBSITE_CONTENT.md) for the full CMS-to-public-page map.
+
+For news, open **Website content → News → Create Entry**. The collection screen offers entry actions; collection configuration, blueprint editing and view scaffolding are hidden because they are outside this admin workspace. Old bookmarks to those setup pages return to Overview.
+
 1. Open a collection and choose **Create Entry**.
 2. Fill in **Title**, **Short summary** and **Body**. Summary and body use plain text; do not enter HTML.
 3. Check the **Slug**. Use a unique lowercase slug such as `orientation-schedule`. On mobile, open the **Sidebar** tab to find it. Changing a published slug changes its detail URL.
@@ -530,7 +539,7 @@ Individual program, faculty and news entries are managed in their matching **Pro
 6. To publish, open the entry, turn on **Published**, and choose **Save & Publish**.
 7. Open the matching public URL to check the result. Student-only announcements should be checked from a student account.
 
-To edit an existing entry, open it from its collection, make your changes and save. To unpublish it, turn off **Published** and choose **Save & Unpublish**. The entry remains in the CMS but disappears from the public/student readers.
+Saving normally returns to the same collection list. Select the saved entry's title to reopen it. To edit an existing entry, open it from its collection, make your changes and save. To unpublish it, turn off **Published** and choose **Save & Unpublish**. The entry remains in the CMS but disappears from the public/student readers.
 
 ### Schedule, expire and archive
 
@@ -561,7 +570,7 @@ Use **Student records** and **Account** in the CMS sidebar. **Overview** returns
 
 Student accounts, enrollments, grades and audit records remain in the relational database (SQLite in Docker, MySQL in native hosting). Never enter private student records or grades into collection fields or public assets.
 
-The current release includes a read-only own-grade student portal. Grade entry/import/correction, roster editing, gallery album uploads and password recovery is not implemented. Other native Statamic menus do not automatically connect those features to the public site.
+The current release includes a read-only own-grade student portal and CMS image/album uploads. Grade entry/import/correction, roster editing and password recovery are not implemented. Only supported CMS tools are exposed; structural configuration stays locked.
 
 ## Student registration and approval
 

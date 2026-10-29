@@ -17,7 +17,7 @@ Approved 2026-10-26. Native Statamic 6.38 runs inside this repository at `/cp`. 
 
 Save drafts in the native entry editor. Use Publish to publish, Release date/time to schedule, optional Expiry date/time, and Archived to hide an entry. Announcements support public/students/both audiences. Other collections are public-only. Publishing without a release date records the current application time. Public visibility requires published, non-archived, released, unexpired content and matching audience. Body and summary are plain text. Event start is required. About/contact/privacy/accessibility retain their page slugs.
 
-Student records, grades, enrollments, passwords and audits remain relational. Grade entry/import, roster editing and album upload did not exist in the old console and are not introduced here. Account creation remains the approved interactive `php artisan ccs:create-account`; no default accounts or passwords are created. Student CMS access and impersonation are blocked. ADR 016 adds public registration with OTP/admin approval and separates admin from super_admin access; see [registration operations](REGISTRATION.md).
+Student records, grades, enrollments, passwords and audits remain relational. Grade entry/import and roster editing remain outside this release. ADR 029 adds public image/album uploads and website settings; see [website content operations](WEBSITE_CONTENT.md). Staff provisioning and the single CMS identity follow ADR 021/023/026; student CMS access and impersonation remain blocked. Registration uses OTP followed by approval; see [registration operations](REGISTRATION.md).
 
 ## Installation and activation
 

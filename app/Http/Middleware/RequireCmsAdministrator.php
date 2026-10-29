@@ -39,6 +39,12 @@ class RequireCmsAdministrator
 
     private function isUnusedSection(Request $request): bool
     {
+        if (($request->is('cp/globals/site') && $request->isMethod('GET')) || ($request->is('cp/globals/site/variables') && $request->isMethod('PATCH'))) {
+            return false;
+        }
+        if ($this->isEditorialMediaRequest($request)) {
+            return false;
+        }
         // Preserve native publish-form metadata without exposing schema editors.
         if ($request->is('cp/fields/field-meta', 'cp/updater/count')) {
             return false;
@@ -51,6 +57,40 @@ class RequireCmsAdministrator
         }
         if ($request->is('cp/utilities/*')) {
             return ! in_array($request->segment(3), ['college-overview', 'account-security', 'licensing', ...array_keys(config('ccs_cms.student_tools'))], true);
+        }
+
+        return false;
+    }
+
+    private function isEditorialMediaRequest(Request $request): bool
+    {
+        $referenceAllowed = fn ($id) => is_string($id) && str_starts_with($id, 'ccs_media::') && ! str_contains($id, '..') && ! str_contains($id, '\\');
+        if ($request->is('cp/assets-fieldtype')) {
+            $request->validate(['assets' => 'sometimes|array|max:100']);
+            abort_unless(collect($request->input('assets', []))->every($referenceAllowed), 403);
+
+            return true;
+        }
+        if ($request->routeIs('statamic.cp.assets.store')) {
+            abort_unless($request->input('container') === 'ccs_media', 403);
+
+            return true;
+        }
+        if ($request->routeIs('statamic.cp.assets.show', 'statamic.cp.assets.update', 'statamic.cp.assets.crop', 'statamic.cp.assets.download', 'statamic.cp.assets.thumbnails.show')) {
+            abort_unless($referenceAllowed(base64_decode((string) $request->route('encoded_asset'), true)), 403);
+
+            return true;
+        }
+        if ($request->is('cp/assets/browse/folders/*', 'cp/assets/browse/search/*') && $request->isMethod('GET')) {
+            abort_unless($request->segment(5) === 'ccs_media', 403);
+
+            return true;
+        }
+        if ($request->routeIs('statamic.cp.assets.actions.*')) {
+            $request->validate(['selections' => 'required|array|max:100']);
+            abort_unless(collect($request->input('selections'))->every($referenceAllowed), 403);
+
+            return true;
         }
 
         return false;

@@ -19,6 +19,7 @@ services:
       SQLITE_JOURNAL_MODE: WAL
       SQLITE_SYNCHRONOUS: NORMAL
       SESSION_DRIVER: database
+      SESSION_COOKIE: minsuccs-docker-session
       SESSION_ENCRYPT: "true"
       SESSION_SECURE_COOKIE: "false"
       CACHE_STORE: file

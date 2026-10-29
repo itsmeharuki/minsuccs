@@ -1,0 +1,130 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Storage;
+use Inertia\Testing\AssertableInertia as Assert;
+use Statamic\Facades\Entry;
+use Statamic\Http\Middleware\CP\HandleInertiaRequests;
+use Tests\Concerns\IsolatesCmsFiles;
+use Tests\TestCase;
+
+class WebsiteContentTest extends TestCase
+{
+    use IsolatesCmsFiles, RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->withoutVite();
+        $this->initializeCmsFiles();
+        $this->assertSame(0, Artisan::call('ccs:initialize-website'));
+        $this->actingAs(User::factory()->create(['role' => 'admin', 'active' => true]));
+        $this->withHeaders(['X-Inertia-Version' => app(HandleInertiaRequests::class)->version(Request::create('/cp')) ?? '']);
+    }
+
+    protected function tearDown(): void
+    {
+        $this->removeCmsFiles();
+        parent::tearDown();
+    }
+
+    private function upload(string $name = 'faculty.png'): string
+    {
+        return $this->post('/cp/assets', ['container' => 'ccs_media', 'folder' => '/', 'file' => UploadedFile::fake()->image($name, 400, 500)], ['Accept' => 'application/json'])->assertSuccessful()->json('data.id');
+    }
+
+    private function payload(string $kind, array $extra = []): array
+    {
+        return [...['_blueprint' => $kind, 'title' => 'Synthetic '.$kind, 'slug' => 'synthetic-'.$kind, 'summary' => 'Approved synthetic summary', 'body' => 'Synthetic content', 'published' => true, 'audience' => 'public', 'is_archived' => false, 'starts_at' => $kind === 'events' ? now()->addDay()->utc()->format('Y-m-d\TH:i:s.v\Z') : null], ...$extra];
+    }
+
+    public function test_faculty_upload_metadata_and_profile_reach_the_public_reader(): void
+    {
+        $id = $this->upload();
+        $this->patchJson('/cp/assets/'.base64_encode($id), ['alt' => 'Synthetic faculty portrait', 'caption' => 'Approved portrait'])->assertSuccessful();
+        $this->postJson('/cp/collections/faculty/entries/default', $this->payload('faculty', ['image' => [$id], 'image_alt' => 'Entry-specific faculty portrait', 'position' => 'Synthetic department role']))->assertSuccessful();
+        $this->get('/faculty')->assertInertia(fn (Assert $page) => $page->where('records.items.0.image.alt', 'Entry-specific faculty portrait')->where('records.items.0.image.url', '/storage/editorial/faculty.png')->where('records.items.0.position', 'Synthetic department role'));
+        $this->get('/faculty/synthetic-faculty')->assertInertia(fn (Assert $page) => $page->where('record.image.caption', 'Approved portrait'));
+        Storage::disk('editorial')->assertExists('faculty.png');
+        $this->assertDatabaseHas('audit_logs', ['action' => 'media.uploaded']);
+        $this->getJson('/cp/assets/browse/folders/ccs_media')->assertSuccessful();
+        $this->postJson('/cp/assets-fieldtype', ['assets' => [$id]])->assertSuccessful();
+    }
+
+    public function test_covers_gallery_and_event_end_times_are_mapped_and_drafts_stay_hidden(): void
+    {
+        $first = $this->upload('first.png');
+        $second = $this->upload('second.png');
+        foreach (['news', 'programs', 'announcements', 'events', 'gallery'] as $kind) {
+            $this->postJson('/cp/collections/'.$kind.'/entries/default', $this->payload($kind, ['image' => [$first], 'images' => $kind === 'gallery' ? [$first, $second] : [], 'ends_at' => $kind === 'events' ? now()->addDays(2)->utc()->format('Y-m-d\TH:i:s.v\Z') : null]))->assertSuccessful();
+            $this->get('/'.$kind.'/synthetic-'.$kind)->assertInertia(fn (Assert $page) => $page->where('record.image.url', '/storage/editorial/first.png'));
+        }
+        $this->get('/gallery/synthetic-gallery')->assertInertia(fn (Assert $page) => $page->has('record.images', 2)->where('record.images.1.url', '/storage/editorial/second.png'));
+        $this->get('/events/synthetic-events')->assertInertia(fn (Assert $page) => $page->where('record.endsAt', fn ($date) => is_string($date) && $date !== ''));
+        $this->postJson('/cp/collections/faculty/entries/default', $this->payload('faculty', ['published' => false, 'image' => [$first]]))->assertSuccessful();
+        $this->get('/faculty')->assertInertia(fn (Assert $page) => $page->has('records.items', 0));
+        $this->get('/faculty/synthetic-faculty')->assertNotFound();
+    }
+
+    public function test_uploads_reject_unsupported_files_dimensions_and_size(): void
+    {
+        foreach ([UploadedFile::fake()->create('unsafe.svg', 1, 'image/svg+xml'), UploadedFile::fake()->create('unsafe.php', 1, 'text/plain'), UploadedFile::fake()->image('wide.png', 6001, 1), UploadedFile::fake()->image('large.png')->size(5121)] as $file) {
+            $this->post('/cp/assets', ['container' => 'ccs_media', 'folder' => '/', 'file' => $file], ['Accept' => 'application/json'])->assertUnprocessable()->assertJsonValidationErrors('file');
+        }
+        $this->post('/cp/assets', ['container' => 'other', 'file' => UploadedFile::fake()->image('image.png')], ['Accept' => 'application/json'])->assertForbidden();
+        $this->postJson('/cp/assets-fieldtype', ['assets' => ['private::student.png']])->assertForbidden();
+        $this->getJson('/cp/assets/browse/folders/private')->assertNotFound();
+        $this->get('/cp/thumbnails/'.base64_encode('private::student.png'))->assertForbidden();
+    }
+
+    public function test_website_settings_publish_dean_branding_navigation_and_contact_without_frontend_constants(): void
+    {
+        $response = $this->get('/cp/globals/site', ['X-Inertia' => 'true'])->assertOk()->assertJsonPath('props.canConfigure', false)->assertJsonPath('props.canEditBlueprint', false);
+        $values = $response->json('props.values');
+        $values['hero_title'] = 'Synthetic homepage title';
+        $values['hero_description'] = 'Synthetic search description';
+        $values['dean_enabled'] = true;
+        $values['dean_name'] = 'Synthetic dean';
+        $values['dean_message'] = "First approved paragraph.\n\nSecond approved paragraph.";
+        $values['contact_email'] = 'contact@example.test';
+        $values['footer_description'] = 'Synthetic footer';
+        $values['navigation'] = [['label' => 'Synthetic news link', 'url' => '/news']];
+        $this->patchJson('/cp/globals/site/variables', $values)->assertSuccessful()->assertJsonPath('saved', true);
+        $this->get('/')->assertInertia(fn (Assert $page) => $page->where('site.home.title', 'Synthetic homepage title')->where('site.dean.name', 'Synthetic dean')->where('site.dean.enabled', true)->where('site.navigation.main.0.label', 'Synthetic news link')->where('site.footer.description', 'Synthetic footer')->where('site.branding.departmentLogo.url', '/storage/editorial/identity/ccs-logo.webp'));
+        $this->get('/')->assertSee('content="Synthetic search description"', false)->assertSee('rel="icon" href="/storage/editorial/identity/ccs-logo.webp"', false);
+        $this->get('/contact')->assertInertia(fn (Assert $page) => $page->where('site.contact.email', 'contact@example.test'));
+        $this->assertDatabaseHas('audit_logs', ['action' => 'website.settings_updated']);
+        $values['dean_message'] = '';
+        $this->patchJson('/cp/globals/site/variables', $values)->assertUnprocessable();
+        $values['dean_message'] = 'Approved message';
+        $values['primary_url'] = 'javascript:alert(1)';
+        $this->patchJson('/cp/globals/site/variables', $values)->assertUnprocessable();
+        $values['primary_url'] = '/programs';
+        $values['dean_enabled'] = false;
+        $values['statistics_enabled'] = false;
+        $values['dean_message'] = 'Unpublished message draft';
+        $this->patchJson('/cp/globals/site/variables', $values)->assertSuccessful();
+        $this->get('/')->assertInertia(fn (Assert $page) => $page->where('site.dean.enabled', false)->where('site.dean.message', '')->where('site.dean.photo', null)->has('site.statistics.items', 0));
+    }
+
+    public function test_other_roles_cannot_upload_or_change_website_settings_and_setup_preserves_edits(): void
+    {
+        $about = Entry::query()->where('collection', 'pages')->where('slug', 'about')->first();
+        $about->set('body', 'Owner edited copy')->published(false)->saveQuietly();
+        $this->assertSame(0, Artisan::call('ccs:initialize-website'));
+        $this->assertSame('Owner edited copy', Entry::find($about->id())->get('body'));
+        $this->assertFalse(Entry::find($about->id())->published());
+        foreach (['student', 'super_admin', 'fines'] as $role) {
+            $this->actingAs(User::factory()->create(['role' => $role, 'active' => true]));
+            $this->post('/cp/assets', ['container' => 'ccs_media', 'file' => UploadedFile::fake()->image('blocked.png')], ['Accept' => 'application/json'])->assertForbidden();
+            $this->get('/cp/globals/site')->assertForbidden();
+            $this->patchJson('/cp/globals/site/variables', [])->assertForbidden();
+        }
+    }
+}

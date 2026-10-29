@@ -20,6 +20,11 @@ trait IsolatesCmsFiles
         foreach (['collections', 'entries'] as $store) {
             Stache::store($store)->directory($this->cmsPath);
         }
+        File::copyDirectory(base_path('content/globals'), $this->cmsPath.'/globals');
+        foreach (['globals', 'global-variables'] as $store) {
+            Stache::store($store)->directory($this->cmsPath.'/globals');
+        }
+        config(['filesystems.disks.editorial.root' => $this->cmsPath.'/media', 'ccs_content.collections_path' => $this->cmsPath]);
         Stache::clear();
     }
 

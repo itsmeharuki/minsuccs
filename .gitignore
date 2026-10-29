@@ -31,3 +31,4 @@ Thumbs.db
 
 /public/vendor/
 /storage/statamic/
+/content/collections/.website-initialized

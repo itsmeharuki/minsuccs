@@ -13,6 +13,7 @@
         <div class="cms-section-heading"><h2 id="cms-website-title">Website content</h2><p>Choose a section to edit or publish.</p></div>
         <nav class="cms-content-links" aria-label="Website content">
             @foreach($websiteCollections as $handle => $details)<a href="{{ cp_route('collections.show', $handle) }}"><div><strong>{{ $details['label'] }}</strong><span>{{ $details['description'] }}</span></div><span class="cms-link-arrow" aria-hidden="true">→</span></a>@endforeach
+            <a href="{{ cp_route('globals.variables.edit', 'site') }}"><div><strong>Website settings</strong><span>Homepage, dean message, identity, contact and footer.</span></div><span class="cms-link-arrow" aria-hidden="true">→</span></a>
         </nav>
     </section>
     <section class="cms-home-section" aria-labelledby="cms-students-title">

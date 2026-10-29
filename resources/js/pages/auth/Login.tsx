@@ -1,4 +1,4 @@
-import { Head, Link, useForm } from "@inertiajs/react";
+import { Head, Link, useForm, usePage } from "@inertiajs/react";
 import { useState } from "react";
 import { ArrowLeft, Eye, EyeOff } from "lucide-react";
 import { CcsLogo, SchoolSeal } from "@/components/brand";
@@ -7,8 +7,13 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-const photo = "/assets/images/optimized/campus";
-export default function Login() {
+import type { Shared } from "@/types";
+export default function Login({
+    developmentSetup,
+}: {
+    developmentSetup?: string | null;
+}) {
+    const { branding } = usePage<Shared>().props.site;
     const [show, setShow] = useState(false);
     const f = useForm({ email: "", password: "", remember: false });
     return (
@@ -17,21 +22,13 @@ export default function Login() {
             <div className="ccs-band" />
             <main className="grid min-h-[calc(100dvh-4px)] lg:grid-cols-[1.1fr_1fr]">
                 <section className="relative isolate hidden overflow-hidden lg:flex lg:flex-col lg:justify-between lg:p-12">
-                    <picture className="absolute inset-0 -z-20">
-                        <source
-                            type="image/avif"
-                            srcSet={`${photo}-1280.avif 1280w, ${photo}-1920.avif 1920w`}
-                            sizes="55vw"
-                        />
+                    {branding.campusImage && (
                         <img
-                            src={`${photo}-1280.webp`}
-                            srcSet={`${photo}-1280.webp 1280w, ${photo}-1920.webp 1920w`}
-                            sizes="55vw"
+                            src={branding.campusImage.url}
                             alt=""
-                            decoding="async"
-                            className="size-full object-cover"
+                            className="absolute inset-0 -z-20 size-full object-cover"
                         />
-                    </picture>
+                    )}
                     <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#fffbeb] via-[#fffbeb]/80 to-ccs-yellow/30" />
                     <Link
                         href="/"
@@ -43,7 +40,7 @@ export default function Login() {
                     <div>
                         <CcsLogo className="size-28" size={112} />
                         <h2 className="mt-6 text-5xl leading-[1.05] font-semibold tracking-[-0.035em]">
-                            College of Computer Studies
+                            {branding.collegeName}
                         </h2>
                         <p className="mt-3 text-lg text-foreground/80">
                             Student and staff portal
@@ -51,7 +48,7 @@ export default function Login() {
                         <div className="mt-8 flex items-center gap-3 border-t border-ccs-green/20 pt-6">
                             <SchoolSeal className="size-10" size={40} />
                             <span className="text-sm font-medium">
-                                Mindoro State University – Main Campus
+                                {branding.universityName}
                             </span>
                         </div>
                     </div>
@@ -62,16 +59,16 @@ export default function Login() {
                         <Link
                             href="/"
                             className="flex items-center gap-2.5"
-                            aria-label="MinSU CCS home"
+                            aria-label={`${branding.collegeShort} home`}
                         >
                             <CcsLogo className="size-11" size={44} />
                             <SchoolSeal className="size-9" size={36} />
                             <span className="leading-tight">
                                 <span className="block text-xs text-muted-foreground">
-                                    Mindoro State University – Main Campus
+                                    {branding.universityName}
                                 </span>
                                 <strong className="block font-display text-sm font-semibold text-ccs-green-deep">
-                                    College of Computer Studies
+                                    {branding.collegeName}
                                 </strong>
                             </span>
                         </Link>
@@ -81,6 +78,13 @@ export default function Login() {
                         <p className="mt-2 text-muted-foreground">
                             Enter your account email and password.
                         </p>
+                        {developmentSetup && (
+                            <p className="mt-3 text-xs text-muted-foreground">
+                                {developmentSetup} development · Use the{" "}
+                                {developmentSetup.toLowerCase()} account
+                                credentials.
+                            </p>
+                        )}
                         <form
                             className="mt-8 grid gap-5"
                             onSubmit={(e) => {
@@ -189,8 +193,7 @@ export default function Login() {
                         </p>
                     </div>
                     <p className="text-center text-xs text-muted-foreground lg:text-left">
-                        For authorized college access. Department website
-                        development preview.
+                        {branding.notice}
                     </p>
                 </section>
             </main>

@@ -1,0 +1,163 @@
+{
+  "university_name": "Mindoro State University – Main Campus",
+  "university_short": "MinSU – Main Campus",
+  "college_name": "College of Computer Studies",
+  "college_short": "CCS",
+  "school_logo": "identity/school-seal.webp",
+  "department_logo": "identity/ccs-logo.webp",
+  "campus_image": "identity/campus.webp",
+  "notice": "Department website development preview.",
+  "hero_title": "College of Computer Studies",
+  "hero_description": "College announcements, program information, events, and student portal access.",
+  "primary_label": "View programs",
+  "primary_url": "/programs",
+  "secondary_label": "About CCS",
+  "secondary_url": "/about",
+  "quick_links": [
+    {
+      "label": "Programs",
+      "url": "/programs",
+      "description": "Academic program information"
+    },
+    {
+      "label": "Announcements",
+      "url": "/announcements",
+      "description": "College notices and updates"
+    },
+    {
+      "label": "College events",
+      "url": "/events",
+      "description": "Dates and schedules"
+    },
+    {
+      "label": "Student portal",
+      "url": "/login",
+      "description": "Sign in to your account"
+    }
+  ],
+  "updates_heading": "Announcements & events",
+  "portal_title": "Student portal",
+  "portal_description": "Access college announcements, events, and your released grades.",
+  "portal_button": "Open student portal",
+  "dean_enabled": false,
+  "dean_heading": "Message from the dean",
+  "dean_name": "John Edgar S. Anthony",
+  "dean_position": "Dean, College of Computer Studies",
+  "dean_photo": "identity/dean.webp",
+  "dean_message": "",
+  "statistics_enabled": true,
+  "statistics_heading": "University at a glance",
+  "statistics": [
+    {
+      "label": "Staff",
+      "value": 302
+    },
+    {
+      "label": "Students",
+      "value": 10531
+    },
+    {
+      "label": "Years",
+      "value": 3
+    }
+  ],
+  "contact_address": "",
+  "contact_email": "",
+  "contact_phone": "",
+  "contact_map_url": "",
+  "navigation": [
+    {
+      "label": "Home",
+      "url": "/"
+    },
+    {
+      "label": "About CCS",
+      "url": "/about"
+    },
+    {
+      "label": "Programs",
+      "url": "/programs"
+    },
+    {
+      "label": "Faculty",
+      "url": "/faculty"
+    },
+    {
+      "label": "News & updates",
+      "url": "/news"
+    },
+    {
+      "label": "Contact",
+      "url": "/contact"
+    }
+  ],
+  "mobile_links": [
+    {
+      "label": "Announcements",
+      "url": "/announcements"
+    },
+    {
+      "label": "Events",
+      "url": "/events"
+    },
+    {
+      "label": "Gallery",
+      "url": "/gallery"
+    }
+  ],
+  "footer_description": "College information and student portal.",
+  "footer_college_heading": "College",
+  "footer_college_links": [
+    {
+      "label": "About the college",
+      "url": "/about"
+    },
+    {
+      "label": "Academic programs",
+      "url": "/programs"
+    },
+    {
+      "label": "Faculty & staff",
+      "url": "/faculty"
+    },
+    {
+      "label": "Contact",
+      "url": "/contact"
+    }
+  ],
+  "footer_updates_heading": "Updates",
+  "footer_updates_links": [
+    {
+      "label": "Announcements",
+      "url": "/announcements"
+    },
+    {
+      "label": "News",
+      "url": "/news"
+    },
+    {
+      "label": "Events",
+      "url": "/events"
+    },
+    {
+      "label": "Campus gallery",
+      "url": "/gallery"
+    }
+  ],
+  "footer_portal_description": "Grades, announcements and events for enrolled students.",
+  "copyright": "Mindoro State University – Main Campus, College of Computer Studies. Development preview.",
+  "legal_links": [
+    {
+      "label": "Privacy notice",
+      "url": "/privacy"
+    },
+    {
+      "label": "Accessibility",
+      "url": "/accessibility"
+    },
+    {
+      "label": "University website",
+      "url": "https://www.minsu.edu.ph/"
+    }
+  ]
+}

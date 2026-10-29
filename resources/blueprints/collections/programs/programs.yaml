@@ -18,6 +18,34 @@
               }
             },
             {
+              "handle": "image",
+              "field": {
+                "type": "assets",
+                "display": "Cover image",
+                "container": "ccs_media",
+                "max_files": 1,
+                "mode": "grid",
+                "allow_uploads": true,
+                "restrict": true,
+                "validate": [
+                  "nullable"
+                ],
+                "instructions": "JPG, PNG or WebP, up to 5 MB. Remove the current selection before uploading a replacement."
+              }
+            },
+            {
+              "handle": "image_alt",
+              "field": {
+                "type": "text",
+                "display": "Image description",
+                "validate": [
+                  "nullable",
+                  "string",
+                  "max:255"
+                ]
+              }
+            },
+            {
               "handle": "summary",
               "field": {
                 "type": "textarea",

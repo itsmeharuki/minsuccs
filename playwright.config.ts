@@ -13,6 +13,9 @@ Object.assign(process.env, {
     DB_CONNECTION: "sqlite",
     DB_DATABASE: resolve("storage/framework/testing/browser-testing.sqlite"),
     CCS_CONTENT_PATH: resolve("storage/framework/testing/browser-cms"),
+    CCS_GLOBALS_PATH: resolve("storage/framework/testing/browser-globals"),
+    CCS_MEDIA_ROOT: resolve("storage/app/public/browser-test-editorial"),
+    CCS_MEDIA_URL: "/storage/browser-test-editorial",
     SESSION_DRIVER: "file",
     CACHE_STORE: "array",
     QUEUE_CONNECTION: "sync",
@@ -24,8 +27,10 @@ export default defineConfig({
     testDir: "./tests/Browser",
     globalSetup: "./tests/Browser/setup.ts",
     fullyParallel: false,
-    workers: 2,
+    // Native PHP development server handles one request at a time.
+    workers: 1,
     timeout: 45000,
+    expect: { timeout: 15000 },
     reporter: [["list"]],
     use: {
         baseURL: "http://127.0.0.1:8017",

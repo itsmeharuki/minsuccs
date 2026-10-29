@@ -481,6 +481,138 @@ test("admin records a fine and only that student sees it", async ({
         fullPage: true,
     });
 });
+test("CMS creates entries from collection links without overview redirects", async ({
+    page,
+}, info) => {
+    test.setTimeout(240000);
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    page.on("response", (response) => {
+        if (response.status() >= 500)
+            errors.push(`${response.status()} ${response.url()}`);
+    });
+    await login(page, "admin");
+    let newsId = "";
+    for (const handle of [
+        "news",
+        "announcements",
+        "events",
+        "pages",
+        "programs",
+        "faculty",
+        "gallery",
+    ]) {
+        await page.goto(`/cp/collections/${handle}`);
+        await expect(
+            page.getByRole("link", {
+                name: /Configure Collection|Configure Blueprints|Scaffold Views/,
+            }),
+        ).toHaveCount(0);
+        await page
+            .getByRole("link", { name: /^Create Entry/ })
+            .or(page.getByRole("button", { name: "Create Entry", exact: true }))
+            .first()
+            .click();
+        await expect(page).toHaveURL(
+            new RegExp(`/cp/collections/${handle}/entries/create/default`),
+            { timeout: 15000 },
+        );
+        await expect(
+            page.getByRole("link", { name: /Edit Blueprint/ }),
+        ).toHaveCount(0);
+        const slug = `synthetic-create-${handle}-${info.project.name}`;
+        await page
+            .getByRole("textbox", { name: /^Title/ })
+            .fill(`Synthetic ${handle} ${info.project.name}`);
+        await page
+            .getByRole("textbox", { name: /^Short summary/ })
+            .fill("Isolated collection creation check.");
+        await page
+            .getByRole("textbox", { name: /^Body/ })
+            .fill("Synthetic content for the browser test.");
+        if (handle === "events") {
+            for (const segment of [
+                "Month",
+                "Day",
+                "Year",
+                "Hour",
+                "Minute",
+                "Second",
+            ]) {
+                await page
+                    .getByRole("spinbutton", { name: segment, exact: true })
+                    .press("ArrowUp");
+            }
+            await expect(
+                page.locator('input[type="datetime-local"]').first(),
+            ).not.toHaveValue("");
+        }
+        if (info.project.name !== "desktop")
+            await page
+                .getByRole("tab", { name: "Sidebar", exact: true })
+                .click();
+        const slugInput = page.getByRole("textbox", { name: /^Slug/ });
+        await expect(slugInput).toHaveValue(
+            `synthetic-${handle}-${info.project.name}`,
+        );
+        await slugInput.fill(slug);
+        await slugInput.press("Tab");
+        await expect(slugInput).toHaveValue(slug);
+        const saved = page.waitForResponse(
+            (response) =>
+                response.request().method() === "POST" &&
+                response
+                    .url()
+                    .endsWith(`/collections/${handle}/entries/default`),
+        );
+        await page
+            .getByRole("button", { name: "Save Draft", exact: true })
+            .click();
+        const response = await saved;
+        expect(
+            response.ok(),
+            `${handle}: ${await response.text()}`,
+        ).toBeTruthy();
+        const entryId = (await response.json()).data.id;
+        await expect(page).toHaveURL(
+            new RegExp(`/cp/collections/${handle}(?:\\?site=default)?$`),
+        );
+        await page
+            .getByRole("link", {
+                name: `Synthetic ${handle} ${info.project.name}`,
+                exact: true,
+            })
+            .click();
+        await expect(page).toHaveURL(
+            new RegExp(`/cp/collections/${handle}/entries/${entryId}`),
+        );
+        if (handle === "news") newsId = entryId;
+    }
+    await page.goto(`/cp/collections/news/entries/${newsId}`);
+    await page
+        .getByRole("textbox", { name: /^Title/ })
+        .fill(`Edited synthetic news ${info.project.name}`);
+    await page.getByRole("switch", { name: "Published", exact: true }).check();
+    const published = page.waitForResponse(
+        (response) =>
+            response.request().method() === "PATCH" &&
+            response.url().endsWith(`/entries/${newsId}`),
+    );
+    await page
+        .getByRole("button", { name: "Save & Publish", exact: true })
+        .click();
+    expect((await published).ok()).toBeTruthy();
+    await expect(page).toHaveURL(/\/cp\/collections\/news(?:\?site=default)?$/);
+    await page.goto(`/news/synthetic-create-news-${info.project.name}`);
+    await expect(
+        page.getByRole("heading", {
+            name: `Edited synthetic news ${info.project.name}`,
+            exact: true,
+        }),
+    ).toBeVisible();
+    expect(errors).toEqual([]);
+});
+
 test("native CMS renders admin tools and collections", async ({
     page,
 }, info) => {
@@ -608,9 +740,12 @@ test("native CMS renders admin tools and collections", async ({
 test("CMS dashboard links open real editors and unused configuration returns safely", async ({
     page,
 }, info) => {
-    test.setTimeout(150000);
+    test.setTimeout(240000);
     const errors: string[] = [];
-    page.on("pageerror", (error) => errors.push(error.message));
+    page.on("pageerror", (error) => {
+        errors.push(error.message);
+        console.log(`CMS navigation error: ${error.stack}`);
+    });
     page.on("response", (response) => {
         if (response.status() >= 500)
             errors.push(`${response.status()} ${response.url()}`);
@@ -841,9 +976,27 @@ test("student registration requires email OTP and administrator approval", async
         ).toContainText("Student registration approved.");
         const blocked = await reviewer.request.get(
             "/cp/utilities/administrator-accounts",
-            { headers: { Accept: "application/json" } },
+            { headers: { Accept: "application/json" }, maxRedirects: 0 },
         );
-        expect([403, 404]).toContain(blocked.status());
+        expect(blocked.status()).toBe(302);
+        expect(blocked.headers().location).toMatch(
+            /\/cp\/utilities\/college-overview$/,
+        );
+        const csrfCookie = (await reviewerContext.cookies()).find(
+            (cookie) => cookie.name === "XSRF-TOKEN",
+        );
+        expect(csrfCookie).toBeDefined();
+        expect(
+            (
+                await reviewer.request.post("/cp/users", {
+                    data: {},
+                    headers: {
+                        Accept: "application/json",
+                        "X-XSRF-TOKEN": decodeURIComponent(csrfCookie!.value),
+                    },
+                })
+            ).status(),
+        ).toBe(403);
     } finally {
         await reviewerContext.close();
     }
