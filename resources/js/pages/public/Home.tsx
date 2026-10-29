@@ -1,10 +1,4 @@
 import { Head, Link, usePage } from "@inertiajs/react";
-import {
-    CalendarDays,
-    Megaphone,
-    Newspaper,
-    type LucideIcon,
-} from "lucide-react";
 import PublicLayout from "@/layouts/PublicLayout";
 import { CcsLogo } from "@/components/brand";
 import SiteLink from "@/components/SiteLink";
@@ -26,22 +20,13 @@ type Props = {
 function SectionHeading({
     title,
     link,
-    icon: Icon,
 }: {
     title: string;
     link?: [string, string];
-    icon?: LucideIcon;
 }) {
     return (
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
-            <h2 className="flex items-center gap-3 text-2xl font-semibold sm:text-3xl">
-                {Icon && (
-                    <Icon
-                        aria-hidden="true"
-                        strokeWidth={1.5}
-                        className="size-5 shrink-0 text-ccs-green"
-                    />
-                )}
+        <div className="mb-6 flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-end">
+            <h2 className="flex items-center gap-3 text-[1.625rem] leading-tight font-semibold sm:text-3xl">
                 {title}
             </h2>
             {link && <TextLink href={link[1]}>{link[0]}</TextLink>}
@@ -169,7 +154,7 @@ export default function Home({
 
             {about && (
                 <section className="container-page grid gap-4 py-10 sm:py-20 md:grid-cols-[1fr_2fr] md:gap-12">
-                    <h2 className="text-2xl font-semibold sm:text-3xl">
+                    <h2 className="text-[1.625rem] leading-tight font-semibold sm:text-3xl">
                         {about.title}
                     </h2>
                     <div className="max-w-2xl space-y-4 text-base leading-relaxed sm:text-lg">
@@ -187,14 +172,9 @@ export default function Home({
                         title={home.updatesHeading}
                         link={["All announcements", "/announcements"]}
                     />
-                    <div className="grid gap-4 sm:gap-8 lg:grid-cols-[1.6fr_1fr]">
-                        <div className="rounded-xl border bg-white p-5 sm:p-6">
+                    <div className="grid items-start gap-5 sm:gap-8 lg:grid-cols-[1.6fr_1fr]">
+                        <div className="rounded-2xl border bg-white p-5 sm:p-7">
                             <h3 className="mb-4 flex items-center gap-2.5 text-lg font-semibold">
-                                <Megaphone
-                                    aria-hidden="true"
-                                    strokeWidth={1.5}
-                                    className="size-4 text-ccs-green"
-                                />
                                 Latest announcements
                             </h3>
                             <ContentCards
@@ -204,13 +184,8 @@ export default function Home({
                                 emptyText=""
                             />
                         </div>
-                        <div className="rounded-xl border bg-white p-5 sm:p-6">
+                        <div className="rounded-2xl border bg-white p-5 sm:p-7">
                             <h3 className="mb-4 flex items-center gap-2.5 text-lg font-semibold">
-                                <CalendarDays
-                                    aria-hidden="true"
-                                    strokeWidth={1.5}
-                                    className="size-4 text-ccs-green"
-                                />
                                 Upcoming events
                             </h3>
                             <ContentCards
@@ -255,7 +230,6 @@ export default function Home({
                 <SectionHeading
                     title={sectionPages.news?.title || "News & updates"}
                     link={["All news", "/news"]}
-                    icon={Newspaper}
                 />
                 {sectionPages.news && (
                     <p className="mb-6 max-w-2xl text-muted-foreground">

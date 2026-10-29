@@ -28,7 +28,7 @@ export default function PublicLayout({
     const active = (href: string) =>
         href === "/" ? path === "/" : path.startsWith(href);
     return (
-        <div className="flex min-h-dvh flex-col bg-background">
+        <div className="public-site flex min-h-dvh flex-col bg-background">
             <a className="skip-link" href="#main">
                 Skip to content
             </a>
@@ -143,8 +143,8 @@ export default function PublicLayout({
             </main>
             <footer className="mt-10 bg-ccs-soft sm:mt-16">
                 <div className="ccs-band" />
-                <div className="container-page grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
-                    <div className="max-w-xs">
+                <div className="container-page grid grid-cols-2 gap-x-5 gap-y-8 py-10 sm:gap-10 sm:py-12 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+                    <div className="col-span-2 max-w-sm lg:col-span-1">
                         <Brand />
                         <p className="mt-4 text-sm text-muted-foreground">
                             {site.footer.description}
@@ -167,7 +167,7 @@ export default function PublicLayout({
                             </ul>
                         </div>
                     ))}
-                    <div>
+                    <div className="col-span-2 border-t pt-6 lg:col-span-1 lg:border-0 lg:pt-0">
                         <h2 className="text-sm font-semibold">
                             {site.home.portalTitle}
                         </h2>

@@ -1,5 +1,11 @@
 # Docker development and team setup
 
+## Live development update (2026-10-29)
+
+Compose now automatically loads `compose.override.yaml`: PHP application source is bind-mounted and a Node 22 Vite service watches frontend edits using polling for Windows/WSL. Browse port 8080; port 5174 serves development assets/HMR. PHP edits apply on the next request; React/CSS edits reload automatically. Vite dependencies and its hot-file marker use separate named volumes. Application database/storage volumes remain unchanged.
+
+Run `docker compose --env-file .env.docker up -d` to enable live development on existing installations. Dependency/Dockerfile changes still require rebuilding; restart Vite after frontend dependency changes. This supersedes the older no-hot-reload statements below. For the image-only runtime, explicitly use `docker compose -f compose.yaml --env-file .env.docker up -d --build`.
+
 This setup runs Apache, PHP 8.4, Composer's locked Laravel/Statamic packages, and the built React frontend. Node 22 builds assets inside Docker. SQLite stores application identities and academic records; Statamic retains file-based editorial ownership. No local PHP, Composer, Node or MySQL installation is required.
 
 ## Windows with WSL 2

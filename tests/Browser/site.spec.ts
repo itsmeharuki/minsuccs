@@ -362,6 +362,21 @@ for (const path of routes)
             });
         }
         if (path === "/") {
+            const stats = page.locator("[data-campus-stat]");
+            if (await stats.count()) {
+                const boxes = await stats.evaluateAll((nodes) =>
+                    nodes.slice(0, 3).map((node) => {
+                        const { top, width } = node.getBoundingClientRect();
+                        return { top, width };
+                    }),
+                );
+                for (const box of boxes) {
+                    expect(Math.abs(box.top - boxes[0].top)).toBeLessThan(1);
+                    expect(Math.abs(box.width - boxes[0].width)).toBeLessThan(
+                        1,
+                    );
+                }
+            }
             const models = page.locator("img[data-hero-models]");
             await expect(models).toBeVisible();
             await expect

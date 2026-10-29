@@ -237,3 +237,18 @@ Globals/entries and their uploaded images must be preserved and moved together. 
 The owner requested the supplied public/images CCS models on the right of the homepage, framed at the waist with a seamless lower edge and professional mobile presentation. An optimized transparent WebP derivative preserves the original; a CSS alpha mask fades the crop into the existing campus background. Desktop uses two columns and narrow screens stack the photo after the introduction/buttons. Mobile spacing, touch targets and scrollable navigation are refined.
 
 The photo remains editorial content in Website settings, normalized by SiteContentReader into the existing image DTO. Clearing the selection hides it; initialization copies only a missing derivative and preserves owner assets. No roles, academic records, grade privacy, publication rules or CMS ownership boundaries change.
+
+
+## ADR 031 — Live Docker development (2026-10-29)
+
+Owner requested automatic local updates. The default Compose override bind-mounts application source and starts Node/Vite with polling for Windows/WSL. A shared named hot-file volume connects Laravel to Vite without altering native public/hot. PHP edits apply on the next request; React/CSS use hot reload. Database/storage volumes and CMS boundaries remain unchanged. Dependency/Dockerfile changes still require rebuilding. Explicit -f compose.yaml retains the image-only runtime.
+
+
+## ADR 032 â€” Public presentation and mobile statistics alignment (2026-10-29)
+
+Owner requested aligned Staff/Students/Years on mobile and improved public UI while preserving the CCS theme and avoiding excessive icons. Statistics now use three equal centered columns, consistent label/value order, responsive tabular numerals and subtle dividers. Decorative statistics and homepage heading icons are removed. Public sections use consistent heading/link placement, touch targets and a compact two-column mobile footer. CMS values, campus imagery, academic ownership and role boundaries are unchanged. Browser checks cover equal statistic alignment and public pages across mobile/tablet/desktop.
+
+
+## ADR 033 - Replay statistics counters on viewport entry (2026-10-29)
+
+Owner requested counter animation on every visit and scroll return. The existing viewport observer remains active and resets counters offscreen, replaying from zero to the CMS target when at least 35 percent visible. Reduced-motion users receive final values immediately. Existing Website settings Statistics Label/Value fields remain authoritative; no academic count queries or new CMS editor is added.

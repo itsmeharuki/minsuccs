@@ -31,6 +31,10 @@ On a narrow screen, use the three-dot menu beside the Website settings tabs to o
 
 The same cover-image control is available on the other collections. In a single-image field, remove the existing selection before uploading a replacement. Removing a selection does not delete the file. The native asset editor can manage alt text and captions; gallery captions appear under their photos.
 
+## Statistics counters
+
+Statistics labels and target numbers are editable under **Website settings → Statistics**. Enable **Show statistics**, edit each row's **Label** and **Value**, then save. Counters animate from zero to those targets whenever the section scrolls into view, including repeat visits. Reduced-motion visitors see the final values immediately. These are editorial figures, not live counts of private academic records.
+
 ## Homepage people photo
 
 The homepage people photo is managed in Website settings → Homepage. The supplied `public/images/ccs model.png` has a transparent, optimized waist-up derivative; `npm run images` rebuilds it and initialization copies it into the editorial library without replacing existing files. A CSS alpha mask softly blends its lower edge into the campus background. Use a transparent PNG/WebP framed at the waist for replacements. Clear the selection to hide it. Desktop places the photo on the right; mobile stacks it below the introduction and buttons.

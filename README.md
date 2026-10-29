@@ -159,7 +159,7 @@ Run these commands from the same project folder:
 | Action                                  | Command                                               |
 | --------------------------------------- | ----------------------------------------------------- |
 | Start an existing installation          | `docker compose --env-file .env.docker up -d`         |
-| Rebuild after PHP, React or CSS changes | `docker compose --env-file .env.docker up -d --build` |
+| Rebuild after dependency or Docker changes | `docker compose --env-file .env.docker up -d --build` |
 | Check container status                  | `docker compose --env-file .env.docker ps`            |
 | Follow application logs                 | `docker compose --env-file .env.docker logs -f app`   |
 | Restart the application                 | `docker compose --env-file .env.docker restart app`   |
@@ -168,7 +168,9 @@ Run these commands from the same project folder:
 
 After starting, open [http://127.0.0.1:8080](http://127.0.0.1:8080). Press **Ctrl+C** to leave the log viewer; the background container keeps running.
 
-Application code changes require a rebuild. Website content edited through the CMS is saved directly to mounted content files. Use `up -d` after changing `.env.docker`; a restart alone does not apply new environment values.
+Docker automatically loads `compose.override.yaml` for live development. PHP edits apply on the next request; React/CSS edits appear through Vite hot reload. Browse port **8080**; port **5174** serves development assets. Dependency/Dockerfile changes still require a rebuild. Restart the Vite service after frontend dependency changes.
+
+Website content edited through the CMS is saved directly to mounted content files. Use `up -d` after changing `.env.docker`; a restart alone does not apply new environment values.
 
 Keep `-v` out of normal shutdown commands: it deletes the database and storage volumes. To move existing data to another machine, follow [Docker backup and restore](docs/DOCKER.md#move-an-existing-docker-installation-to-another-pc).
 
