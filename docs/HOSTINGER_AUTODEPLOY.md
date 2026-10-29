@@ -108,3 +108,9 @@ Keep initial queue mode `sync`. Database backups, keys, CMS data and uploads are
 `CCS_PUBLIC_ONLY=true` permits only read-only public page requests before session/auth middleware. Configure `SESSION_DRIVER=file`, `CACHE_STORE=file` and `CCS_CONTENT_DRIVER=statamic`. Database-backed portal operations remain unavailable. Public deployment takes filesystem/editorial backups and skips database commands. Do not schedule portal jobs in this mode.
 
 To activate the portal later, provision the dedicated production MySQL database/user and working SMTP, configure the private environment, set `CCS_PUBLIC_ONLY=false` and deploy again. The standard MySQL backup, migrations and readiness checks then run before activation. Never import development users/passwords or reuse a development application key.
+
+## Live acceptance (2026-10-29)
+
+The public website is live at https://cyan-lemur-579967.hostingersite.com. HTTPS checks passed for the homepage, all public sections, health endpoint, built manifest and supplied models image. Login, registration and protected portal/CMS routes correctly return the temporary 503 availability notice. Private environment/Git/Composer paths return 403. Chromium checks at 1440px and 390px found the actual college homepage, loaded models image, no broken images, no horizontal overflow and no JavaScript errors.
+
+Hostinger serves static files with a separate permission boundary: public directories/files use 755/644. Only the ancestors leading to approved public media allow traversal (711); configuration, incoming artifacts, backups and private storage retain restrictive permissions. Private directories must never be made recursively world-readable. The deployment script applies these permissions on every release.

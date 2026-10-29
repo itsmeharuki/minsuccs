@@ -14,7 +14,8 @@ domain=${BASH_REMATCH[1]}
 site=$(dirname "$base")
 [[ -d "$site" && "$(realpath "$site")" == "$site" ]] || exit 1
 mkdir -p "$base" "$base/incoming" "$base/releases" "$base/shared" "$base/backups"
-chmod 700 "$base" "$base/incoming" "$base/backups"
+chmod 711 "$base"
+chmod 700 "$base/incoming" "$base/backups"
 exec 9>"$base/deploy.lock"
 flock -n 9 || { echo 'Another deployment is running.' >&2; exit 1; }
 [[ -x "$php" && -f "$base/shared/.env" ]] || { echo 'Production PHP and shared/.env must be configured first.' >&2; exit 1; }
@@ -79,7 +80,7 @@ for directory in blueprints fieldsets users forms; do
     ln -s "$shared/resources/$directory" "$release/resources/$directory"
 done
 # Only public files reach the document root. Mutable content never gets rsync --delete.
-rsync -a --exclude=index.php --exclude=.htaccess --exclude=hot --exclude=storage "$release/public/" "$public/"
+rsync -a --chmod=D755,F644 --exclude=index.php --exclude=.htaccess --exclude=hot --exclude=storage "$release/public/" "$public/"
 if [[ ! -L "$public/storage" ]]; then ln -s "$shared/storage/app/public" "$public/storage"; fi
 artisan config:clear
 artisan route:clear
@@ -92,6 +93,11 @@ if [[ "$mode" == portal ]]; then
     artisan ccs:check
 fi
 artisan ccs:initialize-website
+# Hostinger's static server needs traversal to approved public media only.
+# Private siblings and configuration retain their restrictive permissions.
+chmod 711 "$shared" "$shared/storage" "$shared/storage/app"
+find "$shared/storage/app/public" -type d -exec chmod 755 {} +
+find "$shared/storage/app/public" -type f -exec chmod 644 {} +
 artisan config:cache
 artisan route:cache
 artisan view:cache
