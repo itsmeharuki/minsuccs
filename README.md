@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="public/assets/images/optimized/ccs-logo-256.webp" alt="MinSU College of Computer Studies logo" width="140" height="140">
+  <img src="docs/assets/ccs-logo-circle.svg" alt="MinSU College of Computer Studies logo" width="140" height="140">
 </p>
 
 <h1 align="center">MinSU CCS</h1>
