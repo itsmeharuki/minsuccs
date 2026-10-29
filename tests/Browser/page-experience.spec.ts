@@ -57,7 +57,7 @@ test("navigation skeleton follows the pending request and clears on finish", asy
         block.className = "automatic-skeleton-proof";
         block.innerHTML =
             '<h2>New component</h2><p>New text</p><input value="Private field value" />';
-        main.append(block);
+        main.prepend(block);
     });
     let release!: () => void;
     const gate = new Promise<void>((resolve) => {
@@ -89,12 +89,23 @@ test("navigation skeleton follows the pending request and clears on finish", asy
             name: "Page content",
             exact: true,
         });
-        await expect(skeleton.locator(".automatic-skeleton-proof")).toHaveCount(
-            1,
-        );
-        await expect(
-            skeleton.locator(".automatic-skeleton-proof .ccs-real-skeleton"),
-        ).toHaveCount(3);
+        const controls = await skeleton
+            .locator('[data-skeleton-kind="control"]')
+            .evaluateAll((nodes) =>
+                nodes.map((node) => node.getBoundingClientRect().toJSON()),
+            );
+        const proof = await page
+            .locator("#app .automatic-skeleton-proof input")
+            .evaluate((node) => node.getBoundingClientRect().toJSON());
+        expect(
+            controls.some(
+                (rect) =>
+                    Math.abs(rect.left - proof.left) < 1 &&
+                    Math.abs(rect.top - proof.top) < 1 &&
+                    Math.abs(rect.width - proof.width) < 1 &&
+                    Math.abs(rect.height - proof.height) < 1,
+            ),
+        ).toBeTruthy();
         await expect(skeleton).toHaveText("");
         await expect(skeleton.locator("input")).toHaveCount(0);
     } finally {
@@ -164,3 +175,69 @@ test("scroll motion replays and respects reduced motion", async ({ page }) => {
         ),
     ).toBe(0);
 });
+
+for (const path of ["/login", "/register"]) {
+    test(`pure measured skeleton for ${path}`, async ({ page }) => {
+        await page.goto(path);
+        await expect(page.locator("#app h1")).toBeVisible();
+        await expect(page.locator("body")).not.toHaveAttribute(
+            "data-page-loading",
+        );
+        let release!: () => void;
+        const gate = new Promise<void>((resolve) => {
+            release = resolve;
+        });
+        await page.route("**/", async (route) => {
+            await gate;
+            await route.continue();
+        });
+        const click = page
+            .locator('#app a[href="/"]')
+            .filter({ visible: true })
+            .first()
+            .click();
+        try {
+            const skeleton = page.getByRole("status", {
+                name: "Page content",
+                exact: true,
+            });
+            await expect(skeleton).toBeVisible();
+            await expect(skeleton).toHaveText("");
+            await expect(
+                skeleton.locator("button,input,select,textarea,img,svg,form,a"),
+            ).toHaveCount(0);
+            expect(
+                await skeleton.locator(".ccs-real-skeleton").count(),
+            ).toBeGreaterThan(0);
+            const colors = await skeleton
+                .locator(".ccs-real-skeleton")
+                .evaluateAll((nodes) => [
+                    ...new Set(
+                        nodes.map(
+                            (node) => getComputedStyle(node).backgroundColor,
+                        ),
+                    ),
+                ]);
+            expect(colors).toEqual(["rgb(232, 234, 237)"]);
+            expect(
+                await skeleton
+                    .locator("*")
+                    .evaluateAll(
+                        (nodes) =>
+                            nodes.filter(
+                                (node) =>
+                                    getComputedStyle(node).backgroundImage !==
+                                    "none",
+                            ).length,
+                    ),
+            ).toBe(0);
+        } finally {
+            release();
+        }
+        await click;
+        await expect(page).toHaveURL("/");
+        await expect(page.locator("body")).not.toHaveAttribute(
+            "data-page-loading",
+        );
+    });
+}

@@ -3,11 +3,23 @@ import laravel from "laravel-vite-plugin";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { fileURLToPath } from "node:url";
+const appOrigin = new URL(process.env.APP_URL || "http://127.0.0.1:8080");
+const devOrigins = [appOrigin.origin];
+if (["127.0.0.1", "localhost"].includes(appOrigin.hostname)) {
+    const alias = new URL(appOrigin);
+    alias.hostname =
+        appOrigin.hostname === "localhost" ? "127.0.0.1" : "localhost";
+    devOrigins.push(alias.origin);
+}
 export default defineConfig({
     plugins: [
         laravel({
             input: ["resources/js/app.tsx"],
-            refresh: true,
+            refresh: [
+                "resources/views/**",
+                "public/assets/**",
+                "public/images/**",
+            ],
             hotFile: process.env.VITE_HOT_FILE,
         }),
         react(),
@@ -24,12 +36,17 @@ export default defineConfig({
               port: 5173,
               strictPort: true,
               origin: "http://127.0.0.1:5174",
-              cors: { origin: process.env.APP_URL || "http://127.0.0.1:8080" },
+              cors: { origin: devOrigins },
               hmr: { host: "127.0.0.1", clientPort: 5174 },
               watch: {
                   usePolling: true,
                   interval: 250,
-                  ignored: ["**/vendor/**", "**/storage/**", "**/.git/**", "**/public/build/**"],
+                  ignored: [
+                      "**/vendor/**",
+                      "**/storage/**",
+                      "**/.git/**",
+                      "**/public/build/**",
+                  ],
               },
           }
         : undefined,

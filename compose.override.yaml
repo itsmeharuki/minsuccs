@@ -26,6 +26,8 @@ services:
       - "5174:5173"
     volumes:
       - ./resources:/workspace/resources
+      - ./public/assets:/workspace/public/assets:ro
+      - ./public/images:/workspace/public/images:ro
       - ./package.json:/workspace/package.json:ro
       - ./package-lock.json:/workspace/package-lock.json:ro
       - ./vite.config.ts:/workspace/vite.config.ts:ro

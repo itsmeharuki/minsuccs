@@ -3,7 +3,7 @@
 </p>
 
 <h1 align="center">MinSU CCS</h1>
-<p align="center"><strong>College Website & Student Portal</strong><br>Mindoro State University · Main Campus</p>
+<p align="center"><strong>College Website & Student Portal</strong><br>Mindoro State University Â· Main Campus</p>
 
 ## About the project
 
@@ -11,12 +11,12 @@ MinSU CCS brings college information and student services into one responsive we
 
 Staff workspaces support website content, student approvals, student records and fines. Each account has a dedicated workspace based on its role. Academic records remain separate from public website content.
 
-| Layer              | Technology                                       |
-| ------------------ | ------------------------------------------------ |
-| Application        | Laravel 13 · PHP 8.4                             |
-| Frontend           | React · TypeScript · Inertia.js 2 · Tailwind CSS |
-| Content management | Statamic 6 Core                                  |
-| Local environment  | Docker Compose · Apache · SQLite                 |
+| Layer              | Technology                                          |
+| ------------------ | --------------------------------------------------- |
+| Application        | Laravel 13 Â· PHP 8.4                               |
+| Frontend           | React Â· TypeScript Â· Inertia.js 2 Â· Tailwind CSS |
+| Content management | Statamic 6 Core                                     |
+| Local environment  | Docker Compose Â· Apache Â· SQLite                  |
 
 ## 1. Install Docker
 
@@ -33,7 +33,7 @@ wsl --install
 wsl --update
 ```
 
-For Ubuntu or Kali terminals, enable the distribution under **Docker Desktop → Settings → Resources → WSL Integration**. See the [official WSL integration guide](https://docs.docker.com/desktop/features/wsl/).
+For Ubuntu or Kali terminals, enable the distribution under **Docker Desktop â†’ Settings â†’ Resources â†’ WSL Integration**. See the [official WSL integration guide](https://docs.docker.com/desktop/features/wsl/).
 
 ### Linux / Kali
 
@@ -102,6 +102,8 @@ The first build downloads dependencies and compiles the application. Wait for **
 
 Startup prepares SQLite, applies migrations, seeds the three staff accounts and initializes website content. The database and uploads persist across normal stops and rebuilds.
 
+> **Docker already runs the web server.** After `docker compose --env-file .env.docker up -d --build`, open **http://127.0.0.1:8080**. You do not need to run `php artisan serve` or a separate local `npm run dev`; Apache/PHP and the development frontend server run inside Docker.
+
 Check that the database is ready:
 
 ```sh
@@ -134,11 +136,13 @@ Display the initial credentials that are still valid for your Docker database:
 docker compose --env-file .env.docker exec --user www-data app php docker/credentials.php
 ```
 
-| Account     | Default email              | Workspace                                             |
-| ----------- | -------------------------- | ----------------------------------------------------- |
-| CMS admin   | `admin@minsuccs.test`      | Website content, student approvals and fines          |
-| Super admin | `superadmin@minsuccs.test` | Student administration, audit logs and staff accounts |
-| Fines staff | `fines@minsuccs.test`      | Student fines and own account settings                |
+| Account     | Default email              | Development password                    | Workspace                                             |
+| ----------- | -------------------------- | --------------------------------------- | ----------------------------------------------------- |
+| CMS admin   | `admin@minsuccs.test`      | `Ccs9!925697fdf4474470710abd568c61e731` | Website content, student approvals and fines          |
+| Super admin | `superadmin@minsuccs.test` | `Ccs9!44545f5537f5203ffe592e31d0bf4c39` | Student administration, audit logs and staff accounts |
+| Fines staff | `fines@minsuccs.test`      | `Ccs9!fb47e194dc44c2a3967ff4a33db04eb4` | Student fines and own account settings                |
+
+**These passwords are for local Docker development only**, matching `.env.docker.example` on the first startup with a fresh database. Custom environment values or previously changed passwords take precedence; rebuilding or restarting does not reset existing accounts. Use the credentials command above to check which initial credentials remain valid.
 
 A fresh database includes these three staff accounts. Students register separately. Only the CMS admin can enter `/cp`. The credentials command reports changed or unavailable accounts without resetting passwords.
 
@@ -156,15 +160,15 @@ Students verify their email, wait for admin approval, then sign in. See the [reg
 
 Run these commands from the same project folder:
 
-| Action                                  | Command                                               |
-| --------------------------------------- | ----------------------------------------------------- |
-| Start an existing installation          | `docker compose --env-file .env.docker up -d`         |
+| Action                                     | Command                                               |
+| ------------------------------------------ | ----------------------------------------------------- |
+| Start an existing installation             | `docker compose --env-file .env.docker up -d`         |
 | Rebuild after dependency or Docker changes | `docker compose --env-file .env.docker up -d --build` |
-| Check container status                  | `docker compose --env-file .env.docker ps`            |
-| Follow application logs                 | `docker compose --env-file .env.docker logs -f app`   |
-| Restart the application                 | `docker compose --env-file .env.docker restart app`   |
-| Stop the system                         | `docker compose --env-file .env.docker stop`          |
-| Remove containers while retaining data  | `docker compose --env-file .env.docker down`          |
+| Check container status                     | `docker compose --env-file .env.docker ps`            |
+| Follow application logs                    | `docker compose --env-file .env.docker logs -f app`   |
+| Restart the application                    | `docker compose --env-file .env.docker restart app`   |
+| Stop the system                            | `docker compose --env-file .env.docker stop`          |
+| Remove containers while retaining data     | `docker compose --env-file .env.docker down`          |
 
 After starting, open [http://127.0.0.1:8080](http://127.0.0.1:8080). Press **Ctrl+C** to leave the log viewer; the background container keeps running.
 

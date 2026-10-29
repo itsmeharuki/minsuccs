@@ -53,18 +53,32 @@
             ),
         );
     }
-    function revealReadyContent() {
-        requestAnimationFrame(() => {
-            for (const el of observed) {
-                const rect = el.getBoundingClientRect();
-                if (rect.bottom > 0 && rect.top < innerHeight - 64) reveal(el);
-            }
-        });
+    let motionFrame = 0;
+    function measureMotion() {
+        motionFrame = 0;
+        if (document.body.hasAttribute("data-page-loading")) return;
+        for (const el of observed) {
+            if (!el.isConnected) continue;
+            const rect = el.getBoundingClientRect();
+            if (rect.bottom < 48 || rect.top > innerHeight + 32) {
+                el.dataset.scrollState = "outside";
+                animations.get(el)?.cancel();
+            } else if (rect.bottom > 96 && rect.top < innerHeight - 96)
+                reveal(el);
+        }
     }
+    function revealReadyContent() {
+        if (!motionFrame) motionFrame = requestAnimationFrame(measureMotion);
+    }
+    window.addEventListener("scroll", revealReadyContent, {
+        passive: true,
+        capture: true,
+    });
+    window.addEventListener("resize", revealReadyContent);
     const observer = new IntersectionObserver(
         (entries) => {
             for (const entry of entries) {
-                if (entry.isIntersecting) reveal(entry.target);
+                if (entry.isIntersecting) revealReadyContent();
                 else {
                     entry.target.dataset.scrollState = "outside";
                     animations.get(entry.target)?.cancel();
@@ -90,107 +104,143 @@
         }
     }
     function captureSkeleton() {
-        const main =
-            document.querySelector("#app") ||
-            [...document.querySelectorAll("main")].find(
-                (node) => !node.closest(".ccs-page-skeleton"),
-            );
-        if (!main?.querySelector("main") && main?.id === "app") return;
+        const source = document.querySelector("#app") || realMain();
         const host = document.querySelector(".ccs-page-skeleton");
-        if (!main || !host) return;
-        const rect = main.getBoundingClientRect();
-        let clone = main.cloneNode(true);
-        const originals = [main, ...main.querySelectorAll("*")];
-        const copies = [clone, ...clone.querySelectorAll("*")];
-        originals.forEach((source, index) => {
-            let copy = copies[index];
-            if (!copy) return;
-            if (
-                source.matches(
-                    "main,header,footer,nav,section,article,h1,h2,h3,h4,h5,h6",
-                )
+        if (
+            !source ||
+            !host ||
+            (source.id === "app" && !source.querySelector("main"))
+        )
+            return;
+        // Draw only measured placeholder geometry. No original backgrounds,
+        // gradients, buttons, text or interactive DOM is copied into the overlay.
+        const fragment = document.createDocumentFragment();
+        const handled = new WeakSet();
+        const insideHandled = (node) => {
+            for (
+                let parent = node.parentElement;
+                parent && source.contains(parent);
+                parent = parent.parentElement
             ) {
-                const neutral = document.createElement("div");
-                for (const attr of [...copy.attributes])
-                    neutral.setAttribute(attr.name, attr.value);
-                const style = getComputedStyle(source);
-                for (const key of [
-                    "fontFamily",
-                    "fontSize",
-                    "fontWeight",
-                    "lineHeight",
-                    "letterSpacing",
-                    "marginTop",
-                    "marginBottom",
-                    "display",
-                ])
-                    neutral.style[key] = style[key];
-                neutral.append(...copy.childNodes);
-                copy.replaceWith(neutral);
-                copy = neutral;
-                copies[index] = copy;
-                if (index === 0) clone = copy;
+                if (handled.has(parent)) return true;
             }
-            copy.classList.remove("campus-stat-number");
-            for (const attr of [...copy.attributes]) {
-                if (
-                    attr.name === "id" ||
-                    attr.name.startsWith("on") ||
-                    attr.name.startsWith("data-") ||
-                    attr.name === "href"
-                )
-                    copy.removeAttribute(attr.name);
-            }
-            if (source.matches("script, style, iframe, video, audio")) {
-                copy.remove();
+            return false;
+        };
+        function rectangle(box, kind, radius = 4) {
+            if (
+                box.width <= 0 ||
+                box.height <= 0 ||
+                box.bottom < 0 ||
+                box.top > innerHeight ||
+                box.right < 0 ||
+                box.left > innerWidth
+            )
                 return;
-            }
-            const box = source.getBoundingClientRect();
-            if (source.matches("img, svg, input, select, textarea")) {
-                const block = document.createElement("span");
-                block.className = "ccs-real-skeleton";
-                Object.assign(block.style, {
-                    display: "inline-block",
-                    width: `${box.width}px`,
-                    height: `${box.height}px`,
-                    maxWidth: "100%",
-                });
-                copy.replaceWith(block);
-                return;
-            }
-            const sourceNodes = [...source.childNodes];
-            const copyNodes = [...copy.childNodes];
-            sourceNodes.forEach((text, position) => {
-                if (
-                    text.nodeType !== Node.TEXT_NODE ||
-                    !text.textContent.trim()
-                )
-                    return;
-                const range = document.createRange();
-                range.selectNodeContents(text);
-                const textRect = range.getBoundingClientRect();
-                const line = document.createElement("span");
-                line.className = "ccs-real-skeleton";
-                Object.assign(line.style, {
-                    display: "inline-block",
-                    width: `${textRect.width}px`,
-                    height: `${textRect.height}px`,
-                    maxWidth: "100%",
-                    verticalAlign: "middle",
-                });
-                copyNodes[position]?.replaceWith(line);
+            const block = document.createElement("span");
+            block.className =
+                kind === "outline"
+                    ? "ccs-skeleton-outline"
+                    : "ccs-real-skeleton";
+            block.dataset.skeletonKind = kind;
+            Object.assign(block.style, {
+                position: "absolute",
+                left: `${box.left}px`,
+                top: `${box.top}px`,
+                width: `${box.width}px`,
+                height: `${box.height}px`,
+                borderRadius: `${radius}px`,
             });
-        });
-        clone.setAttribute("aria-hidden", "true");
-        clone.setAttribute("inert", "");
-        Object.assign(clone.style, {
-            position: "absolute",
-            top: `${rect.top}px`,
-            left: `${rect.left}px`,
-            width: `${rect.width}px`,
-            margin: "0",
-        });
-        host.replaceChildren(clone);
+            fragment.append(block);
+        }
+        for (const node of source.querySelectorAll("*")) {
+            if (
+                node.closest("script,style,noscript,template") ||
+                insideHandled(node)
+            )
+                continue;
+            const box = node.getBoundingClientRect();
+            if (!box.width || !box.height) continue;
+            const style = getComputedStyle(node);
+            if (style.visibility === "hidden" || style.display === "none")
+                continue;
+            const control =
+                node.matches(
+                    'button,input,textarea,select,[role="button"],[role="checkbox"],a[data-slot="button"]',
+                ) ||
+                (node.matches("a") &&
+                    style.backgroundColor !== "rgba(0, 0, 0, 0)" &&
+                    style.backgroundColor !== "transparent");
+            if (control) {
+                rectangle(
+                    box,
+                    "control",
+                    Math.min(parseFloat(style.borderRadius) || 6, 12),
+                );
+                handled.add(node);
+            } else if (node.matches("img,svg,canvas,iframe,video")) {
+                const decorativePhoto =
+                    node.matches("img") &&
+                    node.alt === "" &&
+                    style.position === "absolute";
+                if (!decorativePhoto)
+                    rectangle(
+                        box,
+                        "media",
+                        Math.min(
+                            parseFloat(style.borderRadius) || 4,
+                            box.height / 2,
+                        ),
+                    );
+                handled.add(node);
+            } else if (
+                parseFloat(style.borderTopWidth) > 0 &&
+                box.width > 100 &&
+                box.height > 60
+            ) {
+                rectangle(
+                    box,
+                    "outline",
+                    Math.min(parseFloat(style.borderRadius) || 0, 16),
+                );
+            }
+        }
+        const walker = document.createTreeWalker(source, NodeFilter.SHOW_TEXT);
+        while (walker.nextNode()) {
+            const text = walker.currentNode;
+            const parent = text.parentElement;
+            if (
+                !text.textContent.trim() ||
+                !parent ||
+                handled.has(parent) ||
+                insideHandled(parent) ||
+                parent.closest("script,style,noscript,template,svg")
+            )
+                continue;
+            const style = getComputedStyle(parent);
+            if (style.visibility === "hidden" || style.display === "none")
+                continue;
+            const range = document.createRange();
+            range.selectNodeContents(text);
+            for (const box of range.getClientRects()) {
+                const height = Math.max(4, box.height * 0.68);
+                rectangle(
+                    {
+                        left: box.left,
+                        top: box.top + (box.height - height) / 2,
+                        right: box.right,
+                        bottom: box.bottom,
+                        width: box.width,
+                        height,
+                    },
+                    "text",
+                );
+            }
+        }
+        const surface = document.createElement("div");
+        surface.setAttribute("aria-hidden", "true");
+        surface.setAttribute("inert", "");
+        surface.append(fragment);
+        host.replaceChildren(surface);
         host.dataset.skeletonSource = "rendered-components";
     }
     function realMain() {
@@ -203,12 +253,17 @@
             generation += 1;
             settling = false;
             assetAbort?.abort();
+            for (const el of observed) {
+                animations.get(el)?.cancel();
+                el.dataset.scrollState = "pending";
+            }
             captureSkeleton();
         }
         document.body.toggleAttribute("data-page-loading", on);
         if (!on)
             document.querySelector(".ccs-page-skeleton")?.replaceChildren();
         realMain()?.setAttribute("aria-busy", String(on));
+        if (!on) window.dispatchEvent(new Event("ccs:content-visible"));
     }
     function ready() {
         for (const el of observed) {

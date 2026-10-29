@@ -71,6 +71,10 @@ export default function CampusStats() {
         let frame = 0;
         const measure = () => {
             frame = 0;
+            if (document.body.hasAttribute("data-page-loading")) {
+                setVisible(false);
+                return;
+            }
             const rect = node.getBoundingClientRect();
             const overlap =
                 Math.min(rect.bottom, window.innerHeight - 32) -
@@ -87,6 +91,8 @@ export default function CampusStats() {
         });
         window.addEventListener("resize", schedule);
         window.addEventListener("pageshow", schedule);
+        window.addEventListener("ccs:content-visible", schedule);
+        window.addEventListener("ccs:page-loading", schedule);
         const resize = new ResizeObserver(schedule);
         resize.observe(node);
         schedule();
@@ -96,6 +102,8 @@ export default function CampusStats() {
             window.removeEventListener("scroll", schedule, true);
             window.removeEventListener("resize", schedule);
             window.removeEventListener("pageshow", schedule);
+            window.removeEventListener("ccs:content-visible", schedule);
+            window.removeEventListener("ccs:page-loading", schedule);
         };
     }, [statistics.enabled, stats.length]);
     if (!statistics.enabled || !stats.length) return null;

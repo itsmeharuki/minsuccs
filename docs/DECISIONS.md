@@ -285,3 +285,10 @@ Owner requires skeletons to match actual components, include newly added UI auto
 ## ADR 039 - Consistent scroll motion across application content (2026-10-29)
 
 Owner requested the shared scroll motion pass after dynamic skeleton work. Content blocks use a 620ms fade/rise with transient blur and bounded 65ms sibling staggering. Parent blocks containing animated descendants do not receive a second transform. Effects replay on viewport return and resume after loading clears. Newly mounted components are discovered automatically; focused forms and reduced-motion preferences avoid movement. The bulletin uses this engine instead of duplicate viewport animation logic. Application theme, permissions and native CMS UX remain unchanged.
+
+
+## ADR 040 - Pure measured skeletons and dual-runtime motion verification (2026-10-29)
+
+Owner reported solid UI in authentication skeletons and scroll effects missing locally/in Docker. Placeholder overlays now draw neutral geometry from text ranges, foreground media, controls and existing panel borders; original DOM, colors, gradients and interactive elements are never copied. Decorative backgrounds are omitted. Scroll/resize measurement supplements viewport observation, with replay deferred until real page content is visible. Counting also waits for this readiness event.
+
+A reproduced localhost:8080 CORS failure blocked Vite modules because only 127.0.0.1 was allowed. The configured app origin and its matching loopback alias are now permitted. Public assets/images are mounted into Vite and watched for full reload, preventing old external motion scripts from remaining in open development tabs. Existing database/storage and CMS/role boundaries are unchanged. Verification covers real pending login/signup skeletons and actual animation transforms on Docker 8080/native 8000, plus localhost aliases and live script reload.
