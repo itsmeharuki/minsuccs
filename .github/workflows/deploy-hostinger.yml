@@ -53,8 +53,10 @@ jobs:
       - name: Install and verify the application
         run: |
           cp .env.example .env
+          # Statamic boots encryption during Composer's package discovery.
+          # This disposable CI key never enters the release or production env.
+          export APP_KEY="base64:$(openssl rand -base64 32)"
           composer install --no-interaction --prefer-dist
-          php artisan key:generate --force
           php artisan test --compact
           npm ci
           npm run build
