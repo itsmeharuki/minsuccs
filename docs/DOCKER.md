@@ -79,7 +79,7 @@ Set `DOCKER_UID` and `DOCKER_GID` in `.env.docker` to those numeric values so CM
 Copy-Item .env.docker.example .env.docker
 ```
 
-Keep `.env.docker` on later runs. Optional staff email/password overrides apply only during initial bootstrap. Otherwise strong passwords are generated privately. Start:
+Keep `.env.docker` on later runs. The example contains the local development seed credentials listed in [README](../README.md#docker-development-seed-credentials). These apply only during initial bootstrap. Replace them before first startup for private passwords, or leave passwords blank to generate unique values. Start:
 
 ```bash
 docker compose --env-file .env.docker up -d --build
@@ -97,13 +97,13 @@ Open <http://127.0.0.1:8080/login>. Exactly three staff accounts are seeded on a
 | Fines staff | `fines@minsuccs.test` | `/fines` |
 | Super admin | `superadmin@minsuccs.test` | `/super-admin/dashboard` |
 
-Passwords are unique per installation, not copied from the existing MySQL accounts. No students, grades, fines, sample news or demo events are seeded. Existing tracked CMS configuration/content is mounted from the checkout. One CMS admin remains enforced; Pro is disabled. The credentials command displays **initial** passwords; later password changes do not update that private bootstrap record. Keep it private and use the account settings to change passwords.
+Fresh installations using the unchanged example seed the same development passwords documented in README; native MySQL credentials remain separate. No students, grades, fines, sample news or demo events are seeded. Existing tracked CMS configuration/content is mounted from the checkout. One CMS admin remains enforced; Pro is disabled. The credentials command checks the private bootstrap passwords against the current database, prints only valid ones, and exits nonzero for changed, disabled or missing accounts. It does not reset any password. Existing installations retain their original passwords even after editing environment values, rebuilding or reseeding. Use current passwords after changing them in account settings. Never delete volumes to repair a login.
 
 Startup applies **all existing migrations**, checks schema readiness, seeds staff idempotently and warms Stache. It never runs `migrate:fresh` or imports a host database. Restarting preserves accounts/passwords and subsequent student data. Apache exposes only `public/`. SQLite uses local Linux Docker storage, WAL, foreign keys and a five-second busy timeout. This is a single-app development setup; production shared hosting retains its separate MySQL deployment guide.
 
 ## Daily development and collaboration
 
-Each teammate clones the same repository and branch, creates a private `.env.docker`, and runs the startup commands. Share source and both lock files through Git. Each developer has an independent SQLite database and generated staff passwords; do not share volumes as a concurrent database or commit `.env*`, credentials, database files, uploads or backups.
+Each teammate clones the same repository and branch, creates a private `.env.docker`, and runs the startup commands. Share source and both lock files through Git. Each developer has an independent SQLite database. The unchanged example uses the documented development passwords; custom/blank seed values use installation-specific credentials; do not share volumes as a concurrent database or commit `.env*`, credentials, database files, uploads or backups.
 
 ```bash
 git switch -c feature/your-change

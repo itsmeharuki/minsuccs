@@ -152,3 +152,12 @@ The overview's Announcements/Events links pointed at `collections.entries.index`
 - Docker became healthy after its normal Composer platform and TypeScript/Vite production build checks. Pint, Prettier and whitespace checks passed. CMS screenshots were updated; unrelated screenshots were restored from their pre-run copies.
 
 README, registration/administration operations and architecture decisions now match the simplified navigation. Existing native MySQL data, three staff roles, the single CMS identity, content ownership and institution/provider acceptance boundaries are unchanged.
+
+
+## Docker seed credential follow-up — 2026-10-29
+
+- Updated Docker environment example and README to use matching local development seed credentials; blank/custom passwords remain supported and native MySQL defaults remain unchanged.
+- Rebuilt the Docker image and verified all three documented accounts through browser sign-in on both the existing port 8080 installation and a separate fresh SQLite installation on port 8091 (six successful logins with correct role destinations).
+- Fresh-install schema verification passed: three staff accounts, exactly one CMS identity, no sample student/grade/fine records, WAL and foreign keys enabled.
+- In the disposable installation only, changed the fines password and verified the credentials helper suppresses the stale password and exits 1. Existing installation schema/seed verification still passed afterward. Removed only the disposable test project and its volumes.
+- AdministrationSeparationTest: 9 passed, 120 assertions. Pint and git diff checks passed. Existing accounts, data and passwords were preserved.

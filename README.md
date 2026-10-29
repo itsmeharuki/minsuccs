@@ -2,6 +2,17 @@
 
 Department website and student portal for the College of Computer Studies. Laravel 13, Statamic 6 Core, Inertia 2, React and TypeScript run in one application. Docker development uses SQLite; the existing native/shared-hosting setup supports MySQL.
 
+## Choose the correct login
+
+**Using Docker Compose? Open http://127.0.0.1:8080/login and use the [Docker seed credentials](#docker-development-seed-credentials).**
+
+| Running setup | Sign-in URL | Credentials |
+| --- | --- | --- |
+| Docker Compose / SQLite | http://127.0.0.1:8080/login | [Docker admin, fines and super admin](#docker-development-seed-credentials) |
+| Native PHP / MySQL, without Docker | http://127.0.0.1:8000/login | [Existing native accounts](#current-native-mysql-seeded-credentials) |
+
+These installations use separate databases. Their account emails match, but their passwords differ. Check the browser port before copying a password. If your browser saved a password for the other setup, replace the autofilled password with the matching one below. A custom `DOCKER_PORT` changes the Docker URL.
+
 ## Docker installation using Windows and WSL 2
 
 This section covers installation through the first login. Docker installs PHP, Composer, Node, Laravel, Statamic and frontend dependencies from this project's lock files. SQLite runs inside a persistent Docker volume; you do not need to install MySQL for this setup.
@@ -210,7 +221,7 @@ DOCKER_UID=1000
 DOCKER_GID=1000
 ```
 
-Save and exit Nano. Matching the Linux user's UID/GID lets the CMS write its content/blueprint bind mounts. Preserve the remaining example settings. Staff passwords can stay blank: first startup generates strong private passwords automatically.
+Save and exit Nano. Matching the Linux user's UID/GID lets the CMS write its content/blueprint bind mounts. Preserve the remaining example settings. The example includes the development passwords listed below, so a fresh clone can use the same accounts. Keep those values for the documented local setup. To use private passwords, replace them before the first startup; blank values generate unique passwords instead.
 
 Keep the existing `.env` for your native installation. Docker uses `.env.docker` and its own SQLite/storage volumes. Include `--env-file .env.docker` on the Compose commands below so the selected port and build UID/GID are applied.
 
@@ -246,7 +257,7 @@ docker compose --env-file .env.docker exec --user www-data app php docker/creden
 docker compose --env-file .env.docker exec --user www-data app php artisan ccs:check
 ```
 
-The first command prints initial staff passwords. The schema check should report **Database schema ready**. In your **Windows browser**, open:
+The first command checks the saved seed passwords against the current database and prints only valid credentials. If an account password was changed or the account is unavailable, it reports that instead of printing a stale password. The schema check should report **Database schema ready**. In your **Windows browser**, open:
 
 | Open | Address |
 | --- | --- |
@@ -258,9 +269,11 @@ The first command prints initial staff passwords. The schema check should report
 
 Fresh Docker databases seed only these staff identities:
 
-#### Current Docker seeded credentials
+#### Docker development seed credentials
 
-Verified on the existing local Docker installation on 2026-10-28. Sign in at http://127.0.0.1:8080/login.
+These credentials are configured in `.env.docker.example`. Copy it to `.env.docker` before the first startup to seed the same accounts on another PC. Sign in at http://127.0.0.1:8080/login.
+
+**Docker / port 8080 only.** The native MySQL passwords listed later are for port 8000 and will not work with the unchanged Docker seed.
 
 | Account | Email | Password | Destination |
 | --- | --- | --- | --- |
@@ -268,7 +281,11 @@ Verified on the existing local Docker installation on 2026-10-28. Sign in at htt
 | Fines staff | `fines@minsuccs.test` | `Ccs9!fb47e194dc44c2a3967ff4a33db04eb4` | `/fines` |
 | Super admin | `superadmin@minsuccs.test` | `Ccs9!44545f5537f5203ffe592e31d0bf4c39` | `/super-admin/dashboard` |
 
-These are local development credentials for the current Docker volumes, not fixed seeder defaults. A fresh installation on another PC generates its own passwords; run `docker/credentials.php` using the command above on that PC. Restoring the existing paired volumes preserves these credentials unless a password was changed. The credentials command shows bootstrap passwords; changing a password in account settings does not update that file. Only admin enters Statamic Core; fines and super admin use their Laravel areas.
+These are shared **local development** passwords; use private credentials for deployment or real student data. Only admin enters Statamic Core; fines and super admin use their Laravel areas.
+
+**Already ran Docker before this update?** Existing `.env.docker` files and volumes keep their original accounts. Rebuilding, running `db:seed`, or editing `.env.docker` does **not** reset existing passwords. Run the credentials command above to retrieve the verified passwords for that installation. If you previously changed a password in account settings, use that current password; the command reports the old seed password as invalid. Do not run `down -v` or `migrate:fresh` to fix a login.
+
+**Fresh teammate setup:** copy the updated `.env.docker.example`, set the UID/GID, then run `docker compose --env-file .env.docker up -d --build`. The three passwords in this table will work when the example seed values are unchanged. If you choose custom or blank password values before the first startup, use the credentials command for that installation instead. Restoring paired volumes preserves their original credentials.
 
 No students, fines or grades are seeded. SQLite, uploads and the app key survive container recreation in named volumes. CMS content/blueprint edits appear in the checkout. Student signup needs approved SMTP configuration; the default log mailer intentionally blocks OTP registration.
 
@@ -351,6 +368,8 @@ Keep the terminal open. Press `Ctrl+C` to stop the server.
 ### Current native MySQL seeded credentials
 
 Verified on the existing local MySQL installation on 2026-10-28. Sign in at http://127.0.0.1:8000/login. These passwords differ from the Docker installation above.
+
+**Native / port 8000 only.** If you started the app using Docker Compose, use the [Docker seed credentials](#docker-development-seed-credentials) at http://127.0.0.1:8080/login instead. This table describes the existing native database; a teammate's fresh Docker setup uses the Docker table.
 
 | Account | Email | Password | Destination |
 | --- | --- | --- | --- |

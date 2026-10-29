@@ -197,3 +197,10 @@ The normal sidebar contains Overview, seven approved website collections, studen
 Unused structural/configuration panels are removed from the sidebar. Existing links to those panels return safely to Overview; their writes are denied by application middleware. Native publish-form metadata and runtime requests remain allowed. A dormant native collection-blueprint show route references a missing controller method in the installed package; it is outside the supported workspace and now returns to Overview rather than executing that developer route. No vendor source is patched. Native personal preferences and licensing remain accessible; Pro is not enabled and single-CMS-user/license middleware is unchanged.
 
 Native collection/entry editors and shared Laravel student/fine/password services remain authoritative. Public URLs, publication rules, academic ownership and the admin/super_admin/fines/student boundaries do not change. The CP is not replaced by a second CMS, and application styling remains scoped to its own utility content.
+
+
+## ADR 026 — Reproducible local Docker seed credentials (2026-10-29)
+
+The owner requested that credentials documented in README work for teammates after Docker startup. The Docker example now explicitly supplies the three documented local development passwords for first-time seeding. This supersedes ADR 024's unique-password default for the unchanged example only. Blank values still generate random passwords; custom values remain supported. Native MySQL seeding has no new defaults.
+
+Existing accounts and volumes are preserved: bootstrap and StaffAccountSeeder never reset passwords or reactivate accounts. The credentials helper now verifies saved bootstrap passwords against current account role, sign-in eligibility and password hashes before displaying them, and returns nonzero for stale/unavailable accounts. No database resets, account privilege changes, additional CMS users or production defaults are introduced.
