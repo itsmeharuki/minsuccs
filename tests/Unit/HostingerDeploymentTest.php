@@ -31,6 +31,33 @@ class HostingerDeploymentTest extends TestCase
         return $process;
     }
 
+    public function test_configured_mysql_is_migrated_even_while_public_only_mode_is_enabled(): void
+    {
+        $root = dirname(__DIR__, 2);
+        $environment = [
+            'APP_ENV' => 'production', 'APP_DEBUG' => 'false',
+            'APP_KEY' => 'base64:'.base64_encode(random_bytes(32)),
+            'APP_CONFIG_CACHE' => $this->directory.'/absent-config.php',
+            'CCS_PUBLIC_ONLY' => 'true', 'DB_CONNECTION' => 'mysql', 'DB_URL' => '',
+            'DB_DATABASE' => 'synthetic_deployment_test', 'DB_USERNAME' => 'synthetic',
+            'DB_PASSWORD' => 'synthetic-test-only',
+        ];
+        $command = [PHP_BINARY, $root.'/deploy/hostinger/deployment-mode.php', $root, $root.'/public', 'database'];
+        $configured = new Process($command, $root, $environment);
+        $configured->run();
+        $this->assertTrue($configured->isSuccessful(), $configured->getErrorOutput());
+        $this->assertSame('mysql', $configured->getOutput());
+
+        $unconfigured = new Process($command, $root, [...$environment, 'DB_PASSWORD' => '']);
+        $unconfigured->run();
+        $this->assertTrue($unconfigured->isSuccessful(), $unconfigured->getErrorOutput());
+        $this->assertSame('none', $unconfigured->getOutput());
+
+        $portal = new Process($command, $root, [...$environment, 'CCS_PUBLIC_ONLY' => 'false', 'DB_PASSWORD' => '']);
+        $portal->run();
+        $this->assertFalse($portal->isSuccessful(), $portal->getOutput().$portal->getErrorOutput());
+    }
+
     public function test_schema_check_is_read_only_and_first_apply_initializes_the_schema(): void
     {
         file_put_contents($this->directory.'/release/resources/blueprints/site.yaml', 'version one');

@@ -46,6 +46,9 @@ cp "$release/deploy/hostinger/console.php" "$base/console.php"
 chmod 640 "$base/console.php" "$shared/.env"
 artisan() { CCS_DEPLOY_RELEASE="$release" "$php" "$base/console.php" "$@"; }
 mode=$("$php" "$release/deploy/hostinger/deployment-mode.php" "$release" "$public")
+database_mode=$("$php" "$release/deploy/hostinger/deployment-mode.php" "$release" "$public" database)
+[[ "$mode" == public || "$mode" == portal ]] || { echo 'Invalid deployment mode.' >&2; exit 1; }
+[[ "$database_mode" == mysql || "$database_mode" == none ]] || { echo 'Invalid database deployment mode.' >&2; exit 1; }
 if [[ "$mode" == public && -f "$base/deployment-mode" && "$(cat "$base/deployment-mode")" != public ]]; then
     echo 'A portal deployment cannot be downgraded to public-only without a reviewed migration.' >&2
     exit 1
@@ -67,8 +70,10 @@ artisan down --render=errors::503 --retry=60
 maintenance=1
 mkdir -m 700 "$backup"
 # Freeze writes before capturing the paired relational/editorial state.
-if [[ "$mode" == portal ]]; then
+if [[ "$database_mode" == mysql ]]; then
     "$php" "$release/deploy/hostinger/backup-database.php" "$release" "$backup/database.sql.gz" "$public"
+    [[ -s "$backup/database.sql.gz" ]] || { echo 'Database backup is missing or empty.' >&2; false; }
+    gzip -t "$backup/database.sql.gz"
 fi
 tar -czf "$backup/shared.tar.gz" -C "$shared" .
 tar -czf "$backup/public_html.tar.gz" -C "$site" public_html
@@ -88,7 +93,7 @@ artisan view:clear
 artisan event:clear
 artisan package:discover --ansi
 artisan statamic:install --no-cache-clear
-if [[ "$mode" == portal ]]; then
+if [[ "$database_mode" == mysql ]]; then
     artisan migrate --force --isolated
     artisan ccs:check
 fi

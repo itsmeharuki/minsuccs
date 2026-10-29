@@ -14,7 +14,7 @@ Until `HOSTINGER_APP_ROOT` and `HOSTINGER_URL` are configured, the deployment jo
 - Dedicated restricted SSH key authentication is verified. GitHub's encrypted `HOSTINGER_SSH_KEY` secret and `HOSTINGER_URL` variable are configured.
 - HTTPS and domain-local web PHP 8.4.27 with the checked required extensions are verified. The minimal version probe was removed. The handler follows [Hostinger's documented method](https://www.hostinger.com/support/4047803-how-to-change-the-php-version-for-subfolders-or-subdomains-in-hostinger/).
 - Private deployment directories exist at `/home/u337314102/domains/cyan-lemur-579967.hostingersite.com/ccs-deploy`.
-- The owner authorized a public-only first launch while production MySQL/SMTP remain pending. The private production environment uses `CCS_PUBLIC_ONLY=true`, file sessions/cache and the existing Statamic content; no production SQLite or development accounts are created. Login, registration, staff/CMS routes and mutations return a temporary availability notice. Deployment can be activated for this mode; successful live acceptance is recorded separately.
+- The owner authorized a public-only first launch. Production database setup is now complete; SMTP and portal activation remain pending. The private production environment uses `CCS_PUBLIC_ONLY=true`, file sessions/cache and the existing Statamic content; no production SQLite or development accounts are created. Login, registration, staff/CMS routes and mutations return a temporary availability notice. Deployment can be activated for this mode; successful live acceptance is recorded separately.
 
 ## 1. Select the website and database
 
@@ -105,7 +105,7 @@ Keep initial queue mode `sync`. Database backups, keys, CMS data and uploads are
 
 ## Public-only first launch
 
-`CCS_PUBLIC_ONLY=true` permits only read-only public page requests before session/auth middleware. Configure `SESSION_DRIVER=file`, `CACHE_STORE=file` and `CCS_CONTENT_DRIVER=statamic`. Database-backed portal operations remain unavailable. Public deployment takes filesystem/editorial backups and skips database commands. Do not schedule portal jobs in this mode.
+`CCS_PUBLIC_ONLY=true` permits only read-only public page requests before session/auth middleware. Configure `SESSION_DRIVER=file`, `CACHE_STORE=file` and `CCS_CONTENT_DRIVER=statamic`. Database-backed portal operations remain unavailable. Before database provisioning, public deployment takes filesystem/editorial backups and skips database commands. Once production MySQL credentials exist, every deployment backs up the database, applies pending migrations and checks schema even while the public-only portal restriction remains enabled. Do not schedule portal jobs in this mode.
 
 To activate the portal later, provision the dedicated production MySQL database/user and working SMTP, configure the private environment, set `CCS_PUBLIC_ONLY=false` and deploy again. The standard MySQL backup, migrations and readiness checks then run before activation. Never import development users/passwords or reuse a development application key.
 
@@ -116,3 +116,9 @@ The public website is live at https://cyan-lemur-579967.hostingersite.com. HTTPS
 Hostinger serves static files with a separate permission boundary: public directories/files use 755/644. Only the ancestors leading to approved public media allow traversal (711); configuration, incoming artifacts, backups and private storage retain restrictive permissions. Private directories must never be made recursively world-readable. The deployment script applies these permissions on every release.
 
 Production sets `CCS_CONTENT_PATH` and `CCS_GLOBALS_PATH` to the persistent shared content directories. Stache clearing and warming run in separate CLI processes so old release paths and in-memory collection objects cannot survive the reset.
+
+## Production database acceptance (2026-10-29)
+
+The owner-created dedicated database and user are both `u337314102_minsuccs`. Production connects locally using the MySQL driver at `127.0.0.1:3306`. The verified Hostinger server is MariaDB 11.8.9, compatible with the application's applied MySQL migrations. Credentials are stored only in the private server environment; the existing application key is preserved.
+
+The initial database contained zero tables. A private SQL backup and paired configuration/editorial snapshot were taken before applying all ten migrations. `ccs:check` passed and `migrate:status` reports every migration applied. No development accounts or local records were imported. The database is ready; `CCS_PUBLIC_ONLY=true` remains active while SMTP/portal setup is pending. Automatic deployments now apply database backups/migrations/schema checks whenever production MySQL credentials are configured, independently of portal availability.
