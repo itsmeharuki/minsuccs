@@ -33,7 +33,7 @@ The same cover-image control is available on the other collections. In a single-
 
 ## Statistics counters
 
-Statistics labels and target numbers are editable under **Website settings → Statistics**. Enable **Show statistics**, edit each row's **Label** and **Value**, then save. Counters animate from zero to those targets whenever the section scrolls into view, including repeat visits. Reduced-motion visitors see the final values immediately. These are editorial figures, not live counts of private academic records.
+Statistics labels and target numbers are editable under **Website settings → Statistics**. Enable **Show statistics**, edit each row's **Label** and **Value**, then save. Counters hold zero briefly, then count up to those targets over 1.8 seconds with a subtle upward entrance. Leaving the viewport resets them; scrolling back or navigating back to the homepage replays the sequence. Small figures such as 3 progress through intermediate numbers before reaching the target. Reduced-motion visitors see the final values immediately. These are editorial figures, not live counts of private academic records.
 
 ## Homepage people photo
 

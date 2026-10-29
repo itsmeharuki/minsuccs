@@ -4,6 +4,7 @@ import { CcsLogo } from "@/components/brand";
 import SiteLink from "@/components/SiteLink";
 import { Button } from "@/components/ui/button";
 import { ContentCards, TextLink } from "@/components/shared";
+import CollegeUpdates from "@/components/home/CollegeUpdates";
 import CampusStats from "@/components/home/CampusStats";
 import DeanMessage from "@/components/home/DeanMessage";
 import { cn } from "@/lib/utils";
@@ -166,41 +167,11 @@ export default function Home({
 
             <DeanMessage />
 
-            <section className="border-y bg-ccs-soft py-10 sm:py-20">
-                <div className="container-page">
-                    <SectionHeading
-                        title={home.updatesHeading}
-                        link={["All announcements", "/announcements"]}
-                    />
-                    <div className="grid items-start gap-5 sm:gap-8 lg:grid-cols-[1.6fr_1fr]">
-                        <div className="rounded-2xl border bg-white p-5 sm:p-7">
-                            <h3 className="mb-4 flex items-center gap-2.5 text-lg font-semibold">
-                                Latest announcements
-                            </h3>
-                            <ContentCards
-                                records={announcements}
-                                compact
-                                emptyTitle="No announcements yet"
-                                emptyText=""
-                            />
-                        </div>
-                        <div className="rounded-2xl border bg-white p-5 sm:p-7">
-                            <h3 className="mb-4 flex items-center gap-2.5 text-lg font-semibold">
-                                Upcoming events
-                            </h3>
-                            <ContentCards
-                                records={events}
-                                compact
-                                emptyTitle="No upcoming events"
-                                emptyText=""
-                            />
-                            <TextLink href="/events" className="mt-4">
-                                View all events
-                            </TextLink>
-                        </div>
-                    </div>
-                </div>
-            </section>
+            <CollegeUpdates
+                heading={home.updatesHeading}
+                announcements={announcements}
+                events={events}
+            />
 
             <section className="container-page py-10 sm:py-20">
                 <SectionHeading

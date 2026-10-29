@@ -252,3 +252,13 @@ Owner requested aligned Staff/Students/Years on mobile and improved public UI wh
 ## ADR 033 - Replay statistics counters on viewport entry (2026-10-29)
 
 Owner requested counter animation on every visit and scroll return. The existing viewport observer remains active and resets counters offscreen, replaying from zero to the CMS target when at least 35 percent visible. Reduced-motion users receive final values immediately. Existing Website settings Statistics Label/Value fields remain authoritative; no academic count queries or new CMS editor is added.
+
+
+## ADR 034 - Homepage bulletin presentation (2026-10-29)
+
+Owner requested a restrained announcements/events section with subtle effects and minimal icons. A focused CollegeUpdates component uses one divided surface, clear headings and short functional empty states. Viewport entry triggers a brief staggered fade/slide; reduced motion is respected. Existing ContentCards render published records and existing listing URLs remain unchanged. Section title remains CMS-authored; publication/privacy and academic boundaries are unchanged.
+
+
+## ADR 035 - Visible statistics count-up and repeat motion (2026-10-29)
+
+Owner reiterated that every viewport return must show zero-to-target counting with motion. Counters hold zero for 160ms, count for 1.8 seconds and use floor rounding so small targets keep visible intermediate steps. Numbers have a subtle 650ms upward entrance. The observer resets only after the section leaves the viewport, avoiding flicker around the entry threshold. Reduced-motion behavior and CMS labels/targets remain unchanged. Scroll replay and navigation-back behavior are checked on the running Docker application.

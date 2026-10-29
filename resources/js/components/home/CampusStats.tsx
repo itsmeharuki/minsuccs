@@ -3,7 +3,7 @@ import { usePage } from "@inertiajs/react";
 import type { Shared } from "@/types";
 const format = (n: number) => n.toLocaleString("en-PH");
 
-function useCountUp(target: number, start: boolean, duration = 1400) {
+function useCountUp(target: number, start: boolean, duration = 1800) {
     const [value, setValue] = useState(0);
     useEffect(() => {
         if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -13,10 +13,16 @@ function useCountUp(target: number, start: boolean, duration = 1400) {
         setValue(0);
         if (!start) return;
         let frame = 0;
-        const begin = performance.now();
+        // Hold zero briefly so it is visible even when scrolling quickly.
+        const begin = performance.now() + 160;
         const tick = (now: number) => {
-            const t = Math.min((now - begin) / duration, 1);
-            setValue(Math.round(target * (1 - Math.pow(1 - t, 3))));
+            const t = Math.max(0, Math.min((now - begin) / duration, 1));
+            // Floor keeps small figures (e.g. 3 years) counting until the end.
+            setValue(
+                t === 1
+                    ? target
+                    : Math.floor(target * (1 - Math.pow(1 - t, 2))),
+            );
             if (t < 1) frame = requestAnimationFrame(tick);
         };
         frame = requestAnimationFrame(tick);
@@ -45,7 +51,9 @@ function Stat({
                     className="text-[clamp(1.375rem,6vw,3rem)] leading-none font-semibold tracking-tight text-ccs-yellow tabular-nums sm:text-5xl"
                     aria-label={format(value)}
                 >
-                    <span aria-hidden>{format(current)}</span>
+                    <span className="campus-stat-number" aria-hidden>
+                        {format(current)}
+                    </span>
                 </dd>
             </dl>
         </div>
@@ -62,11 +70,11 @@ export default function CampusStats() {
         if (!node) return;
         const observer = new IntersectionObserver(
             ([entry]) => {
-                setVisible(
-                    entry.isIntersecting && entry.intersectionRatio >= 0.35,
-                );
+                if (entry.intersectionRatio >= 0.35) setVisible(true);
+                else if (!entry.isIntersecting || entry.intersectionRatio === 0)
+                    setVisible(false);
             },
-            { threshold: 0.35 },
+            { threshold: [0, 0.35] },
         );
         observer.observe(node);
         return () => observer.disconnect();
@@ -76,6 +84,7 @@ export default function CampusStats() {
         <section
             ref={ref}
             aria-label={statistics.heading}
+            data-counting={visible}
             className="relative isolate overflow-hidden"
         >
             {branding.campusImage && (
