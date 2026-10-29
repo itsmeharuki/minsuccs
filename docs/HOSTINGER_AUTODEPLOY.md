@@ -10,8 +10,11 @@ Until `HOSTINGER_APP_ROOT` and `HOSTINGER_URL` are configured, the deployment jo
 
 - SSH access and the host fingerprint are verified.
 - Server PHP 8.4, Composer, MySQL client, rsync, flock, gzip and PHP process/link functions were checked.
-- Workflow, private release deployment, backup and schema-preservation helpers are prepared locally.
-- The target domain, production database credentials, web PHP/SSL settings and GitHub Actions secret/variables must still be configured. This document is not evidence of a live deployment.
+- The owner confirmed `https://cyan-lemur-579967.hostingersite.com`; its existing public directory was backed up privately before setup.
+- Dedicated restricted SSH key authentication is verified. GitHub's encrypted `HOSTINGER_SSH_KEY` secret and `HOSTINGER_URL` variable are configured.
+- HTTPS and domain-local web PHP 8.4.27 with the checked required extensions are verified. The minimal version probe was removed. The handler follows [Hostinger's documented method](https://www.hostinger.com/support/4047803-how-to-change-the-php-version-for-subfolders-or-subdomains-in-hostinger/).
+- Private deployment directories exist at `/home/u337314102/domains/cyan-lemur-579967.hostingersite.com/ccs-deploy`.
+- Production database credentials and private application configuration remain pending. `HOSTINGER_APP_ROOT` is deliberately unset until these are ready, keeping deployment inactive. The public site still displays Hostinger's placeholder; this is not a completed live deployment.
 
 ## 1. Select the website and database
 
@@ -50,7 +53,7 @@ SSH shell access alone does not supply hPanel database-creation privileges. Data
 
 The public key is [deployment/hostinger_deploy_key.pub](deployment/hostinger_deploy_key.pub). Its private counterpart was generated at `C:\Users\escar\.ssh\minsuccs_hostinger_deploy`, outside this repository. Do not commit the private key or reuse the personal SSH identity for CI.
 
-After target setup, install the public key in the account's `~/.ssh/authorized_keys`, with a `restrict` option to disable forwarding/PTY features. Keep existing authorized keys. The deployment key has not been installed automatically while the target site is unspecified.
+The public key is installed in the account's `~/.ssh/authorized_keys`, with a `restrict` option to disable forwarding/PTY features. Existing authorized keys are preserved and were backed up privately. Dedicated-key authentication was verified.
 
 In GitHub **Settings → Secrets and variables → Actions**, add:
 

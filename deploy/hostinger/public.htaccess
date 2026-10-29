@@ -1,3 +1,9 @@
+# Hostinger domain-local PHP runtime; other websites retain their own version.
+<FilesMatch "\.(?:php|phtml)$">
+    SetHandler application/x-lsphp84
+</FilesMatch>
+DirectoryIndex index.php
+
 # Production template for public/ (or its mapped public_html equivalent).
 # Direct TLS at origin only: use the hosting HTTPS feature instead when TLS
 # terminates at a proxy. Do not trust arbitrary X-Forwarded-Proto headers.
