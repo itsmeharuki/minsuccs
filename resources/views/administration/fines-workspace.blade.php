@@ -1,7 +1,11 @@
 @php($peso = fn ($amount) => '₱'.number_format((float) $amount, 2))
 @php($fineReturnUrl = $administrationRoute('utilities.student-fines', array_filter(['status' => $status, 'q' => $search, 'page' => request('page')])))
 @php($fineCreateUrl = $administrationRoute('utilities.student-fines', array_filter(['create' => 1, 'status' => $status, 'q' => $search, 'page' => request('page')])))
+@if($history)
+@include('administration.fine-history')
+@else
 <div class="fines-workspace">
+    <nav class="fines-tabs" aria-label="Fine periods"><a href="{{ $administrationRoute('utilities.student-fines') }}" aria-current="page">Current fines</a><a href="{{ $administrationRoute('utilities.student-fines', ['view' => 'history']) }}">Previous semesters</a></nav>
     <section class="fines-intro" aria-labelledby="fines-title">
         <div><p class="fines-eyebrow">College of Computer Studies</p><h1 id="fines-title">Student fines</h1><p>Record fines and keep student balances up to date.</p></div>
         <a class="fines-primary-link" href="{{ $fineCreateUrl }}" @unless($editing) data-open-dialog="fine-dialog" @endunless>Record a fine<span aria-hidden="true">+</span></a>
@@ -55,3 +59,4 @@
         <p class="fines-entry-note">Changes are recorded in the audit log. Waive a fine to cancel it.</p>
     </dialog>
 </div>
+@endif

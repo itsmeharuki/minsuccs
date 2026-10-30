@@ -52,6 +52,14 @@ type Props = {
     record?: Content;
     grades?: Pagination<Grade>;
     fines?: Pagination<FineRow>;
+    fineView?: "current" | "history";
+    finePeriods?: Array<{
+        id: number;
+        academic_year: string;
+        semester: string;
+        closed_at: string;
+    }>;
+    finePeriod?: number | null;
     fineSummary?: StudentFineSummary;
     profile?: {
         student_number: string;
@@ -75,6 +83,9 @@ export default function Portal({
     record,
     grades,
     fines,
+    fineView = "current",
+    finePeriods = [],
+    finePeriod,
     fineSummary,
     profile,
 }: Props) {
@@ -208,10 +219,33 @@ export default function Portal({
             )}
             {section === "fines" && fines && (
                 <div className="grid gap-6">
+                    <nav
+                        className="flex flex-wrap gap-2"
+                        aria-label="Fine records"
+                    >
+                        <Link
+                            href="/student/fines"
+                            aria-current={
+                                fineView === "current" ? "page" : undefined
+                            }
+                            className={`rounded-lg border px-4 py-3 text-sm font-semibold ${fineView === "current" ? "border-amber-300 bg-amber-100 text-amber-950" : "bg-white"}`}
+                        >
+                            Current fines
+                        </Link>
+                        <Link
+                            href="/student/fines?view=history"
+                            aria-current={
+                                fineView === "history" ? "page" : undefined
+                            }
+                            className={`rounded-lg border px-4 py-3 text-sm font-semibold ${fineView === "history" ? "border-amber-300 bg-amber-100 text-amber-950" : "bg-white"}`}
+                        >
+                            Previous semesters
+                        </Link>
+                    </nav>
                     <dl className="grid grid-cols-2 divide-x overflow-hidden rounded-xl border bg-white">
                         <div className="p-4 sm:p-6">
                             <dt className="text-sm text-muted-foreground">
-                                Unpaid total
+                                Current unpaid total
                             </dt>
                             <dd className="mt-1 text-2xl font-semibold tracking-tight text-ccs-green-deep tabular-nums sm:text-3xl">
                                 {peso(fineSummary?.unpaid_total ?? 0)}
@@ -219,13 +253,62 @@ export default function Portal({
                         </div>
                         <div className="p-4 sm:p-6">
                             <dt className="text-sm text-muted-foreground">
-                                Unpaid fines
+                                Current unpaid fines
                             </dt>
                             <dd className="mt-1 text-2xl font-semibold tracking-tight text-ccs-green-deep tabular-nums sm:text-3xl">
                                 {fineSummary?.unpaid_count ?? 0}
                             </dd>
                         </div>
                     </dl>
+                    {fineView === "history" && (
+                        <div className="space-y-4">
+                            <p className="text-sm text-muted-foreground">
+                                Previous fines are preserved as they were when
+                                the semester was closed. These records are
+                                read-only; the totals above show your current
+                                fines.
+                            </p>
+                            <form
+                                method="get"
+                                action="/student/fines"
+                                className="flex flex-wrap items-end gap-3"
+                            >
+                                <input
+                                    type="hidden"
+                                    name="view"
+                                    value="history"
+                                />
+                                <label
+                                    htmlFor="fine-history-semester"
+                                    className="grid gap-2 text-sm font-medium"
+                                >
+                                    Semester
+                                    <select
+                                        id="fine-history-semester"
+                                        name="semester"
+                                        defaultValue={finePeriod ?? ""}
+                                        className="min-h-11 max-w-full rounded-md border bg-white px-3 py-2"
+                                    >
+                                        <option value="">
+                                            All previous semesters
+                                        </option>
+                                        {finePeriods.map((period) => (
+                                            <option
+                                                key={period.id}
+                                                value={period.id}
+                                            >
+                                                {period.academic_year} ·{" "}
+                                                {period.semester}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </label>
+                                <button className="min-h-11 rounded-md border bg-white px-4 text-sm font-semibold">
+                                    View semester
+                                </button>
+                            </form>
+                        </div>
+                    )}
                     {fines.data.length ? (
                         <Panel flush>
                             <ul className="divide-y">
@@ -238,6 +321,13 @@ export default function Portal({
                                             <strong className="block font-medium">
                                                 {fine.violation}
                                             </strong>
+                                            {fine.closed_at && (
+                                                <span className="mt-1 block text-xs font-medium text-amber-900">
+                                                    {fine.academic_year} ·{" "}
+                                                    {fine.semester} · Archived{" "}
+                                                    {date(fine.closed_at)}
+                                                </span>
+                                            )}
                                             <span className="mt-0.5 block text-xs text-muted-foreground">
                                                 Issued {date(fine.issued_on)}
                                                 {fine.settled_on &&
@@ -251,6 +341,11 @@ export default function Portal({
                                                 {peso(fine.amount)}
                                             </strong>
                                             <StatusBadge status={fine.status} />
+                                            {fineView === "history" && (
+                                                <span className="text-xs text-muted-foreground">
+                                                    Status at reset
+                                                </span>
+                                            )}
                                         </div>
                                     </li>
                                 ))}
@@ -261,8 +356,16 @@ export default function Portal({
                         </Panel>
                     ) : (
                         <Empty
-                            title="No fines on record"
-                            text="Fines recorded by the college will appear here."
+                            title={
+                                fineView === "history"
+                                    ? "No previous fines"
+                                    : "No fines on record"
+                            }
+                            text={
+                                fineView === "history"
+                                    ? "Your previous semester fines will appear here after an administrator closes a semester."
+                                    : "Fines recorded by the college will appear here."
+                            }
                             className="workspace-empty bg-white"
                         />
                     )}

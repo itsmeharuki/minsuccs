@@ -119,5 +119,8 @@ export type FineRow = {
     status: FineStatus;
     settled_on: string | null;
     reference: string | null;
+    academic_year?: string | null;
+    semester?: string | null;
+    closed_at?: string | null;
 };
 export type StudentFineSummary = { unpaid_total: string; unpaid_count: number };

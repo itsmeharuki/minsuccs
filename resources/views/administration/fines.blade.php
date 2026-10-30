@@ -1,7 +1,13 @@
 @include('administration._styles')
 @php($peso = fn ($amount) => '₱'.number_format((float) $amount, 2))
+@if($resetPreview)
+<section class="ccs-cms" v-pre>@include('administration.fine-reset-form')</section>
+@elseif($history)
+@include('administration.fine-history')
+@else
 <section class="ccs-cms" v-pre>
     <h1>Student fines</h1>
+    <nav class="ccs-cms-nav" aria-label="Fine periods"><a href="{{ $administrationRoute('utilities.student-fines') }}" aria-current="page">Current fines</a><a href="{{ $administrationRoute('utilities.student-fines', ['view' => 'history']) }}">Previous semesters</a><a href="{{ $administrationRoute('utilities.student-fines', ['reset' => 1]) }}">Reset semester fines</a></nav>
     <p>Record student fines and mark them paid or waived. Students see only their own fines. Fines are never deleted; mark a fine waived to cancel it.</p>
     @if(session('success'))<p role="status" class="ccs-cms-status">{{ session('success') }}</p>@endif
     @if($errors->any())<div role="alert" class="ccs-cms-error">{{ $errors->first() }}</div>@endif
@@ -36,4 +42,5 @@
     @include('administration.fine-form')
     <p>Every change is recorded in the audit log. Spreadsheet import is not enabled yet.</p>
 </section>
+@endif
 

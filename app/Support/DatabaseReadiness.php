@@ -22,7 +22,7 @@ final class DatabaseReadiness
         $tables = [
             'users', 'students', 'academic_programs', 'student_registrations', 'fines', 'academic_terms',
             'subjects', 'subject_offerings', 'enrollments', 'grades', 'grade_revisions',
-            'audit_logs', 'editorial_records', 'sessions', 'password_reset_tokens',
+            'audit_logs', 'editorial_records', 'sessions', 'password_reset_tokens', 'fine_resets',
             'jobs', 'failed_jobs', 'cache', 'cache_locks', 'role_user', 'group_user', 'webauthn',
         ];
         foreach ($tables as $table) {
@@ -34,7 +34,8 @@ final class DatabaseReadiness
             'users' => ['role', 'active', 'avatar', 'approval_status', 'email_verified_at', 'reviewed_by', 'reviewed_at', 'rejection_reason', 'cms_admin_slot'],
             'students' => ['user_id', 'student_number', 'program_id', 'year_level', 'section'],
             'academic_programs' => ['name'],
-            'fines' => ['student_id', 'violation', 'amount', 'issued_on', 'status', 'settled_on', 'reference', 'notes', 'source', 'updated_by'],
+            'fines' => ['student_id', 'violation', 'amount', 'issued_on', 'status', 'settled_on', 'reference', 'notes', 'source', 'updated_by', 'fine_reset_id'],
+            'fine_resets' => ['request_key', 'academic_year', 'semester', 'semester_key', 'unpaid_handling', 'reason', 'created_by', 'fines_count', 'amount_total', 'unpaid_total', 'closed_at'],
         ] as $table => $columns) {
             if (! Schema::hasTable($table)) {
                 continue;
@@ -51,7 +52,8 @@ final class DatabaseReadiness
             'enrollments' => ['student_id' => 'students', 'subject_offering_id' => 'subject_offerings'],
             'grades' => ['enrollment_id' => 'enrollments', 'updated_by' => 'users'],
             'grade_revisions' => ['grade_id' => 'grades', 'actor_id' => 'users'],
-            'fines' => ['student_id' => 'students', 'updated_by' => 'users'],
+            'fines' => ['student_id' => 'students', 'updated_by' => 'users', 'fine_reset_id' => 'fine_resets'],
+            'fine_resets' => ['created_by' => 'users'],
         ] as $table => $references) {
             if (! Schema::hasTable($table)) {
                 continue;
@@ -76,6 +78,7 @@ final class DatabaseReadiness
             'subject_offerings' => [['subject_id', 'academic_term_id', 'section']],
             'enrollments' => [['student_id', 'subject_offering_id']],
             'grades' => [['enrollment_id']],
+            'fine_resets' => [['request_key'], ['academic_year', 'semester_key']],
         ] as $table => $keys) {
             if (! Schema::hasTable($table)) {
                 continue;

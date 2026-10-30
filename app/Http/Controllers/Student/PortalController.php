@@ -23,7 +23,10 @@ class PortalController
 
     public function fines(Request $request, StudentFines $fines)
     {
-        return Inertia::render('student/Portal', ['section' => 'fines', 'fines' => $fines->forStudent($request->user()), 'fineSummary' => $fines->summary($request->user())]);
+        $data = $request->validate(['view' => 'nullable|in:current,history', 'semester' => 'nullable|integer|min:1']);
+        $history = ($data['view'] ?? 'current') === 'history';
+
+        return Inertia::render('student/Portal', ['section' => 'fines', 'fines' => $fines->forStudent($request->user(), $history, isset($data['semester']) ? (int) $data['semester'] : null), 'fineSummary' => $fines->summary($request->user()), 'fineView' => $history ? 'history' : 'current', 'finePeriods' => $fines->historyPeriods($request->user()), 'finePeriod' => $history ? ($data['semester'] ?? null) : null]);
     }
 
     public function grades(Request $request, ReleasedGrades $grades)

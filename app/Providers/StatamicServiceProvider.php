@@ -109,6 +109,7 @@ class StatamicServiceProvider extends ServiceProvider
             Utility::register('student_approvals')->title('Student approvals')->description('Review email-verified student registrations.')->view('administration.approvals', fn ($request) => [...app(AdministrationQueries::class)->approvals($request), ...$links()])->routes(fn ($router) => $router->post('{id}/review', [CmsStudentApprovalController::class, 'update'])->whereNumber('id')->middleware('throttle:30,1')->name('review'));
             Utility::register('student_fines')->title('Student fines')->description('Record student fines and mark them paid or waived.')->view('administration.fines', fn ($request) => [...app(FineReports::class)->page($request), ...$links()])->routes(function ($router) {
                 $router->post('/', [CmsFineController::class, 'store'])->middleware('throttle:30,1')->name('store');
+                $router->post('reset', [CmsFineController::class, 'reset'])->middleware('throttle:5,1,fine-reset:')->name('reset');
                 $router->put('{id}', [CmsFineController::class, 'update'])->whereNumber('id')->middleware('throttle:30,1')->name('update');
             });
         });
