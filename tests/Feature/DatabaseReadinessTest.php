@@ -21,6 +21,26 @@ class DatabaseReadinessTest extends TestCase
         $this->assertDatabaseCount('users', 0);
     }
 
+    public function test_missing_unique_key_is_reported_even_when_all_tables_exist(): void
+    {
+        Schema::table('academic_programs', fn ($table) => $table->dropUnique(['name']));
+        try {
+            $this->artisan('ccs:check')->expectsOutputToContain('Missing unique key: academic_programs.(name)')->assertExitCode(1);
+        } finally {
+            Schema::table('academic_programs', fn ($table) => $table->unique('name'));
+        }
+    }
+
+    public function test_missing_foreign_key_is_reported_even_when_its_column_exists(): void
+    {
+        Schema::table('sessions', fn ($table) => $table->dropForeign(['user_id']));
+        try {
+            $this->artisan('ccs:check')->expectsOutputToContain('Missing relationship: sessions.user_id -> users.id')->assertExitCode(1);
+        } finally {
+            Schema::table('sessions', fn ($table) => $table->foreign('user_id')->references('id')->on('users')->nullOnDelete());
+        }
+    }
+
     public function test_missing_fines_table_is_reported_before_accounts_are_provisioned(): void
     {
         Schema::drop('fines');
