@@ -349,3 +349,12 @@ ADR 046 index follow-up: a separate additive migration creates missing leading a
 The owner requested MinSU CCS styling and a visible CCS logo in registration OTP emails. The existing mailable now sends multipart HTML and plain text. A restrained green/gold/orange table-based layout uses inline styles, a large selectable code, configured expiry, existing approval requirements and clear unrequested-email guidance. The supplied institutional logo is resized into a compact PNG with a baked-in white background and embedded as a CID MIME part from resources, so it does not depend on remote URLs or unsupported WebP rendering. The original logo is unchanged. Text branding and OTP remain readable if a client suppresses images; no claim is made that all mail apps will display images.
 
 MIME tests verify actual inline PNG bytes, image type, size, white background, HTML/text parity, leading zeros, dynamic expiry and readable no-image fallback. Browser previews at 320px/640px verify logo rendering and no horizontal overflow. OTP generation/storage/expiry, rate limits, session binding, administrator approval, academic privacy and native CMS boundaries remain unchanged.
+
+
+## ADR 048 - Responsive student and staff workspaces (2026-10-30)
+
+The owner requested consistent, polished workspaces for students, super admins and fines staff, including mobile hamburger navigation. A shared scoped stylesheet now provides restrained CCS green/gold styling, a persistent desktop sidebar, compact header, readable dashboard summaries and mobile record cards. Students use an accessible Radix Sheet; Blade staff pages use a native modal drawer with keyboard focus containment, Escape/backdrop dismissal and focus restoration. Role-specific links remain distinct. Inter is served locally with its license.
+
+The student overview links directly to grades, account-owned fine totals and published college updates. Existing profile, grades, fines, settings and editorial services are preserved. Super-admin fines reuse the established fines workspace and validation rather than a second form implementation. Academic authorization, server-enforced grade privacy, the single native CMS administrator and editorial ownership remain unchanged; no migration or production data changes are required.
+
+Isolated browser checks cover desktop, 390px and 320px layouts, drawer keyboard behavior, navigation, financial forms, logout and role separation. Test seeding explicitly clears private staff environment values before supplying synthetic identities.

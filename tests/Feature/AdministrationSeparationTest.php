@@ -24,6 +24,10 @@ class AdministrationSeparationTest extends TestCase
     {
         parent::setUp();
         config(['statamic.editions.pro' => false]);
+        // Staff bootstrap tests must not inherit a developer's private accounts.
+        foreach (['admin', 'super_admin', 'fines'] as $role) {
+            config(['staff_accounts.'.$role => ['name' => 'Synthetic staff', 'email' => null, 'password' => null]]);
+        }
         $this->withoutVite();
         $this->initializeCmsFiles();
     }

@@ -1,6 +1,7 @@
 import { Link, usePage } from "@inertiajs/react";
 import { ArrowLeft, Info } from "lucide-react";
 import PortalLayout from "@/layouts/PortalLayout";
+import StudentOverview from "@/components/student/StudentOverview";
 import ProfileAvatarEditor from "@/components/student/ProfileAvatarEditor";
 import {
     Article,
@@ -14,11 +15,9 @@ import {
     Pager,
     peso,
     StatusBadge,
-    TextLink,
     labels,
 } from "@/components/shared";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
 import {
     Table,
     TableBody,
@@ -82,8 +81,8 @@ export default function Portal({
     const { auth } = usePage<Shared>().props;
     return (
         <PortalLayout section={section}>
-            {!record && (
-                <div className="mb-8">
+            {!record && section !== "dashboard" && (
+                <div className="workspace-heading">
                     <PageHeader
                         title={
                             section === "dashboard"
@@ -95,74 +94,11 @@ export default function Portal({
                 </div>
             )}
             {section === "dashboard" && (
-                <div className="grid gap-6">
-                    <div className="flex flex-col items-start justify-between gap-4 rounded-xl border bg-white p-5 sm:flex-row sm:items-center sm:p-6">
-                        <div>
-                            <h2 className="text-xl font-semibold">My grades</h2>
-                            <p className="mt-1 text-sm text-muted-foreground">
-                                View the grades released to your account.
-                            </p>
-                        </div>
-                        <Button asChild>
-                            <Link href="/student/grades" prefetch>
-                                View my grades
-                            </Link>
-                        </Button>
-                    </div>
-                    {fineSummary && (
-                        <div className="flex flex-col items-start justify-between gap-4 rounded-xl border bg-white p-5 sm:flex-row sm:items-center sm:p-6">
-                            <div>
-                                <h2 className="text-xl font-semibold">
-                                    My fines
-                                </h2>
-                                <p className="mt-1 text-sm text-muted-foreground">
-                                    {fineSummary.unpaid_count
-                                        ? `${fineSummary.unpaid_count} unpaid ${fineSummary.unpaid_count === 1 ? "fine" : "fines"} totaling ${peso(fineSummary.unpaid_total)}.`
-                                        : "You have no unpaid fines."}
-                                </p>
-                            </div>
-                            <Button asChild variant="outline">
-                                <Link href="/student/fines" prefetch>
-                                    View my fines
-                                </Link>
-                            </Button>
-                        </div>
-                    )}
-                    <div className="grid gap-6 lg:grid-cols-2">
-                        <Panel
-                            title="Latest announcements"
-                            action={
-                                <TextLink href="/student/announcements">
-                                    View all
-                                </TextLink>
-                            }
-                        >
-                            {announcements && (
-                                <ContentCards
-                                    records={announcements}
-                                    prefix="/student"
-                                    compact
-                                />
-                            )}
-                        </Panel>
-                        <Panel
-                            title="Upcoming events"
-                            action={
-                                <TextLink href="/student/events">
-                                    View all
-                                </TextLink>
-                            }
-                        >
-                            {events && (
-                                <ContentCards
-                                    records={events}
-                                    prefix="/student"
-                                    compact
-                                />
-                            )}
-                        </Panel>
-                    </div>
-                </div>
+                <StudentOverview
+                    announcements={announcements}
+                    events={events}
+                    fineSummary={fineSummary}
+                />
             )}
             {section === "grades" && (
                 <div className="grid gap-6">
@@ -265,7 +201,7 @@ export default function Portal({
                         <Empty
                             title="No released grades yet"
                             text="When your authorized administrator releases a grade, it will appear here."
-                            className="bg-white"
+                            className="workspace-empty bg-white"
                         />
                     )}
                 </div>
@@ -327,7 +263,7 @@ export default function Portal({
                         <Empty
                             title="No fines on record"
                             text="Fines recorded by the college will appear here."
-                            className="bg-white"
+                            className="workspace-empty bg-white"
                         />
                     )}
                     <p className="text-sm text-muted-foreground">

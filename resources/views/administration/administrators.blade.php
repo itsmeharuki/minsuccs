@@ -4,8 +4,8 @@
     <p>One admin account manages the CMS. Super admins manage the application. Fines staff manage student fines.</p>
     @if(session('success'))<p role="status">{{ session('success') }}</p>@endif
     @if($errors->any())<div role="alert" class="ccs-cms-error">{{ $errors->first() }}</div>@endif
-    <div class="ccs-cms-table"><table><thead><tr><th>Name</th><th>Email</th><th>Access</th><th>Status</th></tr></thead><tbody>
-    @foreach($administrators as $administrator)<tr><td>{{ $administrator->name }}</td><td>{{ $administrator->email }}</td><td>{{ match($administrator->role) { 'super_admin' => 'Super admin', 'fines' => 'Fines staff', default => 'CMS admin' } }}</td><td>{{ $administrator->active?'Active':'Inactive' }}</td></tr>@endforeach
+    <div class="ccs-cms-table"><table role="table"><thead><tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Access</th><th scope="col">Status</th></tr></thead><tbody>
+    @foreach($administrators as $administrator)<tr><td data-label="Name">{{ $administrator->name }}</td><td data-label="Email">{{ $administrator->email }}</td><td data-label="Access">{{ match($administrator->role) { 'super_admin' => 'Super admin', 'fines' => 'Fines staff', default => 'CMS admin' } }}</td><td data-label="Status">{{ $administrator->active?'Active':'Inactive' }}</td></tr>@endforeach
     </tbody></table></div>
     <nav class="ccs-cms-nav" aria-label="Administrator pagination">@if($administrators->previousPageUrl())<a href="{{ $administrators->previousPageUrl() }}">Previous</a>@endif<span>Page {{ $administrators->currentPage() }} of {{ $administrators->lastPage() }}</span>@if($administrators->nextPageUrl())<a href="{{ $administrators->nextPageUrl() }}">Next</a>@endif</nav>
     <h2>Create a staff account</h2>

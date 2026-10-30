@@ -10,10 +10,10 @@
     <form class="ccs-cms-search" method="get" action="{{ $administrationRoute('utilities.student-approvals') }}">
         <input type="hidden" name="status" value="{{ $status }}"><input type="search" name="q" aria-label="Search registrations" value="{{ $search }}" placeholder="Name or student ID" maxlength="120"><button type="submit">Search</button>
     </form>
-    <div class="ccs-cms-table"><table><thead><tr><th>Student</th><th>Student ID</th><th>Year / section</th><th>{{ $status==='pending' ? 'Review' : 'Result' }}</th></tr></thead><tbody>
+    <div class="ccs-cms-table"><table role="table"><thead><tr><th scope="col">Student</th><th scope="col">Student ID</th><th scope="col">Year / section</th><th scope="col">{{ $status==='pending' ? 'Review' : 'Result' }}</th></tr></thead><tbody>
     @forelse($registrations as $registration)
-        <tr><td>{{ $registration->name }}<small>{{ $registration->email }}</small></td><td>{{ $registration->student_number }}</td><td>Year {{ $registration->year_level }}<small>{{ $registration->section }}</small></td>
-        <td>@if($status==='pending')
+        <tr><td data-label="Student">{{ $registration->name }}<small>{{ $registration->email }}</small></td><td data-label="Student ID">{{ $registration->student_number }}</td><td data-label="Year / section">Year {{ $registration->year_level }}<small>{{ $registration->section }}</small></td>
+        <td data-label="Review">@if($status==='pending')
             <form method="post" action="{{ $administrationRoute('utilities.student-approvals.review',['id'=>$registration->id]) }}">@csrf<input type="hidden" name="decision" value="approved"><button type="submit">Approve {{ $registration->student_number }}</button></form>
             <details><summary>Reject registration</summary><form method="post" action="{{ $administrationRoute('utilities.student-approvals.review',['id'=>$registration->id]) }}">@csrf<input type="hidden" name="decision" value="rejected"><label>Reason<input name="reason" required maxlength="500"></label><button type="submit">Reject {{ $registration->student_number }}</button></form></details>
         @else {{ ucfirst($status) }}<small>{{ $registration->reviewed_at }}</small>@if($status==='rejected')<small>{{ $registration->rejection_reason }}</small>@endif @endif</td></tr>
