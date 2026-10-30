@@ -48,9 +48,9 @@ The number or alphabetical order of tables in phpMyAdmin is not a normalization 
 
 The normalization migration backfills shared catalog references before removing the legacy students.program column. It preserves existing labels, including case and trailing spaces; MySQL/MariaDB use the verified NO PAD binary collation utf8mb4_0900_bin and SQLite preserves the same distinctions. Rollback restores labels into the legacy column. Referenced programs cannot be deleted, and orphan program references are rejected. New code reads program labels through the relationship rather than duplicating the text on each student row.
 
-Sessions now reference users with ON DELETE SET NULL. Existing orphan references are converted to guest sessions without deleting their payloads. Account removal cannot leave new orphan user references. Core one-to-one and many-to-many relationships keep their foreign keys and unique constraints.
+Sessions now reference users with ON DELETE SET NULL. Existing orphan references are converted to guest sessions without deleting their payloads. Account removal cannot leave new orphan user references. Core one-to-one and many-to-many relationships keep their foreign keys and unique constraints. A separate additive migration supplies leading lookup indexes when an engine has not already created them; existing MySQL FK indexes are reused rather than duplicated.
 
-`php artisan ccs:check` validates pending migrations, required tables/columns, academic foreign keys and unique keys. A matching set of table names alone is insufficient. Migration upgrade/rollback tests run on isolated data, and GitHub deployment tests the suite on SQLite and a disposable MySQL 8.4 service before touching Hostinger.
+`php artisan ccs:check` validates pending migrations, required tables/columns, academic foreign keys, leading relationship indexes and unique keys. A matching set of table names alone is insufficient. Migration upgrade/rollback tests run on isolated data, and GitHub deployment tests the suite on SQLite and a disposable MySQL 8.4 service before touching Hostinger.
 
 ## Local and production synchronization
 

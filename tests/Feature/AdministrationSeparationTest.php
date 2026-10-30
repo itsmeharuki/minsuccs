@@ -79,7 +79,7 @@ class AdministrationSeparationTest extends TestCase
         $this->post('/login', ['email' => 'missing@example.test', 'password' => 'SecurePass123456'])->assertSessionHasErrors('email');
         foreach (['password_mismatch', 'account_not_allowed', 'account_not_found'] as $reason) {
             Log::shouldHaveReceived('warning')->with('Local sign-in rejected', [
-                'server' => Request::create(url('/login'))->getHttpHost(), 'database_driver' => 'sqlite', 'reason' => $reason,
+                'server' => Request::create(url('/login'))->getHttpHost(), 'database_driver' => config('database.default'), 'reason' => $reason,
             ])->once();
         }
         $this->assertGuest();

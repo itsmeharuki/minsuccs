@@ -57,9 +57,13 @@ final class DatabaseReadiness
                 continue;
             }
             $foreignKeys = Schema::getForeignKeys($table);
+            $lookupIndexes = Schema::getIndexes($table);
             foreach ($references as $column => $target) {
                 if (! collect($foreignKeys)->contains(fn ($key) => $key['columns'] === [$column] && $key['foreign_table'] === $target && $key['foreign_columns'] === ['id'])) {
                     $issues[] = "Missing relationship: {$table}.{$column} -> {$target}.id";
+                }
+                if (! collect($lookupIndexes)->contains(fn ($index) => ($index['columns'][0] ?? null) === $column)) {
+                    $issues[] = "Missing lookup index: {$table}.{$column}";
                 }
             }
         }

@@ -20,12 +20,15 @@ class DatabaseNormalizationTest extends TestCase
     public function test_upgrade_preserves_existing_program_labels_and_rollback_restores_them(): void
     {
         $migration = require database_path('migrations/2026_10_30_000001_normalize_student_programs.php');
+        $indexes = require database_path('migrations/2026_10_30_000003_index_academic_relationships.php');
+        $indexes->down();
         $migration->down();
         $expected = ['Synthetic program', 'Synthetic program', 'synthetic program', null, '', 'Synthetic program '];
         foreach ($expected as $index => $label) {
             DB::table('students')->insert(['user_id' => User::factory()->create()->id, 'student_number' => 'SYN-'.$index, 'program' => $label]);
         }
         $migration->up();
+        $indexes->up();
         $this->assertFalse(Schema::hasColumn('students', 'program'));
         $this->assertSame(4, AcademicProgram::count());
         $this->assertSame($expected, Student::orderBy('id')->get()->map(fn ($student) => $student->program)->all());
@@ -33,9 +36,11 @@ class DatabaseNormalizationTest extends TestCase
         $this->assertSame($ids[0], $ids[1]);
         $this->assertNotSame($ids[0], $ids[2]);
 
+        $indexes->down();
         $migration->down();
         $this->assertSame($expected, DB::table('students')->orderBy('id')->pluck('program')->all());
         $migration->up(); // Keep migration rollback ordering intact for teardown.
+        $indexes->up();
     }
 
     public function test_profile_and_directory_keep_their_program_label_contract(): void
@@ -77,5 +82,13 @@ class DatabaseNormalizationTest extends TestCase
         $this->assertDatabaseHas('sessions', ['id' => 'synthetic-session', 'user_id' => null]);
         $this->expectException(QueryException::class);
         DB::table('sessions')->insert(['id' => 'synthetic-orphan', 'user_id' => 999999, 'payload' => '', 'last_activity' => time()]);
+    }
+
+    public function test_academic_relationships_have_leading_indexes_without_duplicate_lookup_indexes(): void
+    {
+        foreach (['students' => 'program_id', 'subject_offerings' => 'academic_term_id', 'enrollments' => 'subject_offering_id', 'grades' => 'updated_by', 'grade_revisions' => 'grade_id', 'fines' => 'updated_by'] as $table => $column) {
+            $indexes = collect(Schema::getIndexes($table))->filter(fn ($index) => ($index['columns'][0] ?? null) === $column);
+            $this->assertCount(1, $indexes, $table.'.'.$column);
+        }
     }
 }
