@@ -19,6 +19,8 @@
     </source>
     <php>
         <env name="APP_ENV" value="testing"/>
+        <env name="APP_CONFIG_CACHE" value="storage/framework/testing/no-config-cache.php" force="true"/>
+        <env name="APP_ROUTES_CACHE" value="storage/framework/testing/no-route-cache.php" force="true"/>
         <env name="STATAMIC_PRO_ENABLED" value="false" force="true"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>

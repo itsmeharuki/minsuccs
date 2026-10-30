@@ -8,6 +8,8 @@ process.env.PHP_BINARY ||= execSync('php -r "echo PHP_BINARY;"', {
 process.env.BROWSER_TEST_PASSWORD ||= randomBytes(24).toString("hex");
 Object.assign(process.env, {
     APP_ENV: "testing",
+    APP_CONFIG_CACHE: resolve("storage/framework/testing/no-config-cache.php"),
+    APP_ROUTES_CACHE: resolve("storage/framework/testing/no-route-cache.php"),
     STATAMIC_PRO_ENABLED: "false",
     APP_URL: "http://127.0.0.1:8017",
     DB_CONNECTION: "sqlite",
