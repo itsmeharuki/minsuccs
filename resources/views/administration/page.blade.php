@@ -14,6 +14,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex,nofollow">
     <title>{{ $sections[$section] }} | MinSU CCS</title>
+    @include('partials.pwa-head')
     <link rel="stylesheet" href="{{ asset('assets/css/page-experience.css') }}?v={{ filemtime(public_path('assets/css/page-experience.css')) }}">
     <script src="{{ asset('assets/js/page-experience.js') }}?v={{ filemtime(public_path('assets/js/page-experience.js')) }}" defer></script>
     <link rel="icon" href="{{ asset('assets/images/ccslogo.png') }}">
@@ -45,6 +46,7 @@
             <a class="workspace-topbar-person" href="{{ route($navigationRoutes['settings']) }}" aria-label="Your account settings"><span><strong>{{ auth()->user()->name }}</strong><small>{{ $areaLabel }}</small></span><span class="workspace-avatar" aria-hidden="true">{{ mb_substr(auth()->user()->name, 0, 1) }}</span></a>
         </header>
         <main id="main" class="workspace-content">
+            <p><a href="/notifications">App & notifications</a></p>
             @if($section === 'dashboard')
                 <section class="workspace-welcome">
                     <div><p class="workspace-eyebrow">College administration</p><h1>Overview</h1><p>Welcome back, {{ explode(' ', auth()->user()->name)[0] }}. Manage student records, review registrations and keep your college workspace up to date.</p></div>

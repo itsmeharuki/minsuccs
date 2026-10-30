@@ -34,8 +34,9 @@ class CmsWorkspaceTest extends TestCase
         $response = $this->get('/cp/utilities/college-overview', ['X-Inertia' => 'true'])->assertOk();
         $sections = collect($response->json('props._statamic.nav'));
         $items = $sections->flatMap(fn ($section) => $section['items']);
-        $this->assertCount(13, $items);
-        $this->assertEqualsCanonicalizing(['Overview', 'About & pages', 'Programs', 'Faculty', 'Announcements', 'News', 'Events', 'Gallery', 'Website settings', 'Student approvals', 'Student directory', 'Student fines', 'Account settings'], $items->pluck('display')->all());
+        $this->assertCount(14, $items);
+        $this->assertEqualsCanonicalizing(['Overview', 'About & pages', 'Programs', 'Faculty', 'Announcements', 'News', 'Events', 'Gallery', 'Website settings', 'Student approvals', 'Student directory', 'Student fines', 'Account settings', 'App & notifications'], $items->pluck('display')->all());
+        $this->assertContains(url('/notifications'), $items->pluck('url')->all());
         foreach (array_keys(config('ccs_cms.collections')) as $handle) {
             $this->assertContains(cp_route('collections.show', $handle), $items->pluck('url')->all());
             $this->get(cp_route('collections.show', $handle), ['X-Inertia' => 'true'])->assertOk()->assertJsonPath('component', fn ($value) => in_array($value, ['collections/Show', 'collections/Empty'], true));

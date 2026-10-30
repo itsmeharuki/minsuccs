@@ -98,6 +98,7 @@ class StatamicServiceProvider extends ServiceProvider
                 $nav->create($details['label'])->section('Student records')->route('utilities.'.$handle)->icon('users');
             }
             $nav->create('Account settings')->section('Account')->route('utilities.account-security')->icon('preferences');
+            $nav->create('App & notifications')->section('Account')->url('/notifications')->icon('notifications');
         });
         $this->app->booted(fn () => $this->app['router']->prependMiddlewareToGroup('statamic.cp.authenticated', RequireCmsAdministrator::class));
         Utility::extend(function () {

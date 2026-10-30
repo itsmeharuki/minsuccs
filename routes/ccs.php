@@ -3,11 +3,21 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\FinesPortalController;
 use App\Http\Controllers\Public\SiteController;
+use App\Http\Controllers\PushController;
 use App\Http\Controllers\Student\PortalController;
 use App\Http\Controllers\StudentRegistrationController;
 use App\Http\Controllers\SuperAdminController;
 use App\Http\Middleware\ProtectRegistrationPrivacy;
 use Illuminate\Support\Facades\Route;
+
+Route::get('/pwa/sw.js', fn () => response()->file(public_path('assets/pwa/sw.js'), ['Content-Type' => 'application/javascript', 'Service-Worker-Allowed' => '/', 'Cache-Control' => 'no-cache']));
+Route::middleware(['auth', 'throttle:30,1,push-device:'])->group(function () {
+    Route::get('/notifications', [PushController::class, 'index']);
+    Route::post('/notifications/subscription', [PushController::class, 'subscribe']);
+    Route::delete('/notifications/subscription', [PushController::class, 'unsubscribe']);
+    Route::post('/notifications', [PushController::class, 'store'])->middleware('throttle:5,1,push-send:');
+    Route::post('/notifications/{id}/cancel', [PushController::class, 'cancel'])->whereNumber('id');
+});
 
 Route::get('/', [SiteController::class, 'home'])->name('home');
 foreach (['about', 'contact', 'privacy', 'accessibility'] as $slug) {

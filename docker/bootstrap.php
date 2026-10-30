@@ -33,6 +33,12 @@ try {
     $app = require dirname(__DIR__).'/bootstrap/app.php';
     $kernel = $app->make(Kernel::class);
     $kernel->bootstrap();
+    // Persist browser-push identity alongside the application key, never in Git.
+    if (! is_file(storage_path('app/private/webpush.env')) && ! config('webpush.public_key')) {
+        if ($kernel->call('ccs:push-keys') !== 0) {
+            throw new RuntimeException($kernel->output());
+        }
+    }
     foreach (['migrate' => ['--force' => true], 'ccs:check' => []] as $command => $arguments) {
         if ($kernel->call($command, $arguments) !== 0) {
             throw new RuntimeException($kernel->output());

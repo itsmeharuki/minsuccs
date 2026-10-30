@@ -16,7 +16,7 @@ class PublicWebsiteOnly
         }
 
         // Run before session/auth middleware: the public launch needs no database.
-        $public = $request->is('/', 'up', 'about', 'contact', 'privacy', 'accessibility',
+        $public = $request->is('/', 'up', 'pwa/sw.js', 'about', 'contact', 'privacy', 'accessibility',
             'programs', 'programs/*', 'faculty', 'faculty/*', 'announcements', 'announcements/*',
             'news', 'news/*', 'events', 'events/*', 'gallery', 'gallery/*');
         if (in_array($request->method(), ['GET', 'HEAD'], true) && $public) {

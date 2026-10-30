@@ -187,6 +187,7 @@ export default function PublicLayout({
                         <span>
                             © {new Date().getFullYear()} {site.footer.copyright}
                         </span>
+                        <button type="button" data-pwa-install hidden className="min-h-11 font-semibold text-ccs-green">Install app</button>
                         <div className="flex flex-wrap gap-x-5 gap-y-2">
                             {site.footer.legalLinks.map(({ label, url }) => (
                                 <SiteLink
