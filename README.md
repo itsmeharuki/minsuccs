@@ -142,9 +142,11 @@ docker compose --env-file .env.docker exec --user www-data app php docker/creden
 | Super admin | `superadmin@minsuccs.test` | `Ccs9!44545f5537f5203ffe592e31d0bf4c39` | Student administration, audit logs and staff accounts |
 | Fines staff | `fines@minsuccs.test`      | `Ccs9!fb47e194dc44c2a3967ff4a33db04eb4` | Student fines and own account settings                |
 
-**These passwords are for local Docker development only**, matching `.env.docker.example` on the first startup with a fresh database. Custom environment values or previously changed passwords take precedence; rebuilding or restarting does not reset existing accounts. Use the credentials command above to check which initial credentials remain valid.
+**The owner-authorized demo uses these same three staff accounts locally and in production.** These values match `.env.docker.example`; existing installations were aligned explicitly for the demo. Later password changes persist: rebuilding, restarting or pushing code does not reset them. Use the credentials command above to check which initial Docker credentials remain valid.
 
 A fresh database includes these three staff accounts. Students register separately. Only the CMS admin can enter `/cp`. The credentials command reports changed or unavailable accounts without resetting passwords.
+
+Local and production use the same versioned database migrations with separate data. In Docker, apply local migrations with `docker compose --env-file .env.docker exec --user www-data app php artisan migrate`; native development uses `php artisan migrate`. Pushing to GitHub `main` automatically tests the application on SQLite and MySQL, backs up production and applies pending production migrations. Running a local migration does not copy local records or change the live database. See [database structure](docs/DATABASE.md) and [deployment operations](docs/HOSTINGER_AUTODEPLOY.md).
 
 ### Student registration email setup
 

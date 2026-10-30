@@ -7,6 +7,9 @@ services:
       - ./app:/var/www/html/app
       - ./routes:/var/www/html/routes
       - ./config:/var/www/html/config
+      - ./database/migrations:/var/www/html/database/migrations:ro
+      - ./database/seeders:/var/www/html/database/seeders:ro
+      - ./bootstrap/app.php:/var/www/html/bootstrap/app.php:ro
       - ./resources:/var/www/html/resources
       - ./public/images:/var/www/html/public/images
       - ./public/assets:/var/www/html/public/assets

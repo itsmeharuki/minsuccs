@@ -45,7 +45,7 @@ foreach (['admin', 'student', 'super_admin', 'fines'] as $role) {
     $user = new User;
     $user->forceFill(['name' => 'Synthetic '.ucfirst($role), 'email' => $role.'@example.test', 'role' => $role, 'active' => true, 'password' => Hash::make(getenv('BROWSER_TEST_PASSWORD'))])->save();
     if ($role === 'student') {
-        Student::create(['user_id' => $user->id, 'student_number' => 'SYNTHETIC-BROWSER-ONLY']);
+        Student::create(['user_id' => $user->id, 'student_number' => 'SYNTHETIC-BROWSER-ONLY', 'program' => 'Synthetic Computing Program', 'year_level' => 2, 'section' => 'SYN-2A']);
     }
 }
 echo "Isolated browser fixtures ready.\n";

@@ -17,6 +17,21 @@ jobs:
     if: github.ref == 'refs/heads/main' && vars.HOSTINGER_APP_ROOT != '' && vars.HOSTINGER_URL != ''
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_DATABASE: ccs_ci
+          MYSQL_USER: ccs_ci
+          MYSQL_PASSWORD: ccs_ci_disposable
+          MYSQL_ROOT_PASSWORD: ccs_ci_root_disposable
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping --silent"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=12
     env:
       APP_ENV: testing
       DB_CONNECTION: sqlite
@@ -58,6 +73,8 @@ jobs:
           export APP_KEY="base64:$(openssl rand -base64 32)"
           composer install --no-interaction --prefer-dist
           php artisan test --compact
+          # Disposable CI database, never production credentials or records.
+          DB_CONNECTION=mysql DB_HOST=127.0.0.1 DB_PORT=3306 DB_DATABASE=ccs_ci DB_USERNAME=ccs_ci DB_PASSWORD=ccs_ci_disposable php artisan test --compact
           npm ci
           npm run build
           composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader

@@ -319,3 +319,42 @@ Live public acceptance: HTTPS/public routes, supplied media and desktop/mobile C
 The owner created the dedicated Hostinger database/user u337314102_minsuccs and supplied its password for private production configuration and migration. Authentication and database identity were verified using the local MySQL connection; the hosting server is MariaDB 11.8.9. The previous empty database was backed up privately alongside configuration/editorial state. All ten migrations applied successfully and ccs:check reports no missing schema or pending migrations. The production application key was preserved; no development accounts or local database rows were seeded/imported. Secrets remain outside Git and the public document root.
 
 Database deployment is now independent of portal availability: configured production MySQL triggers private SQL backup, migrations and readiness checks on every deployment even while CCS_PUBLIC_ONLY remains true. Missing credentials are permitted only for the public-only pre-database launch; portal deployments without MySQL credentials fail. SMTP/portal activation remains pending and existing public-only access restrictions remain in effect. Native CMS ownership, roles, academic separation and grade privacy are unchanged.
+
+
+## ADR 044 - Owner-authorized development CMS identity on production (2026-10-30)
+
+The owner explicitly requested that the production admin match the development account, superseding the earlier no-development-account bootstrap restriction for this one CMS admin only. The private Docker development configuration supplied the existing admin identity and password to the standard ProvisionStaffAccount service over verified SSH stdin. A private SQL backup preceded creation. Production now has exactly one active, verified admin; its password was verified against the supplied development configuration without printing or committing credentials. No super_admin, fines or student accounts were copied. SMTP delivery and public-only portal activation remain pending. The one-Core-admin constraint, audit trail and academic ownership boundaries remain unchanged.
+
+
+## ADR 045 - Production Gmail SMTP and portal activation (2026-10-30)
+
+The owner supplied a Gmail sender and App Password to configure production email and complete the previously requested portal setup. Gmail SMTP authentication with required STARTTLS on port 587 succeeded. A single clearly identified production setup email was submitted through the actual Laravel mailer to the owner-provided sender address and accepted by Gmail; inbox receipt is not independently confirmed. Private environment backups preceded changes and credentials remain outside Git and the public document root.
+
+CCS_PUBLIC_ONLY is now false and encrypted database sessions are enabled. Live Chromium verification confirmed native CMS administrator sign-in, announcements editor access, denial of the separate super_admin area, logout and the visible public registration form without JavaScript errors. No student or academic test record was created. OTP delivery still precedes explicit administrator approval; pending/rejected students remain unable to sign in. The one-Core-admin quota, academic privacy and editorial ownership boundaries remain unchanged.
+
+
+## ADR 046 - Academic program normalization, integrity checks and demo parity (2026-10-30)
+
+The owner requested a professional normalized database in local and production, schema deployment from main and README credential parity for a demo. Read-only production inspection found an already relational academic core plus required framework/CMS tables. Student program labels now move to a dedicated academic_programs catalog with a nullable foreign key; backfill and rollback preserve labels without inventing approved programs. A verified NO PAD binary collation preserves case/trailing spaces consistently with SQLite. Existing profile/directory contracts continue returning the label through the relationship. Session user references gain an ON DELETE SET NULL constraint after old orphan IDs are converted to guest references without discarding sessions. No academic or editorial records are reset.
+
+Database readiness now checks foreign keys and unique keys as well as tables/columns/migration history. Tests exercise populated upgrades, rollback, case/space preservation, orphan rejection, referenced-program deletion, session cleanup and schema drift. Deployment runs both SQLite and disposable MySQL 8.4 suites before production backup/migrations. Docker live development mounts migration/seed files. Native/Docker/production retain separate records and private credentials; the common versioned migrations are applied to production by the serialized main deployment, not by silently redirecting local migrate commands to the live database.
+
+The owner explicitly authorized all three README demo staff credentials on production, superseding the one-identity-only bootstrap exception in ADR 044. The existing admin identity is preserved; super_admin and fines use their separate Laravel workspaces. Staff credentials are aligned with private backups and audit entries, not copied on every deploy. The single-Core-admin constraint, grade privacy, publication rules and native CMS/editorial ownership remain unchanged.
+
+ADR 046 index follow-up: a separate additive migration creates missing leading academic relationship indexes, particularly for SQLite, while reusing existing MySQL FK indexes. Readiness validates these lookups. Upgrade/rollback tests reverse migrations in dependency order before restoring them.
+
+
+## ADR 047 - Branded, self-contained student verification emails (2026-10-30)
+
+The owner requested MinSU CCS styling and a visible CCS logo in registration OTP emails. The existing mailable now sends multipart HTML and plain text. A restrained green/gold/orange table-based layout uses inline styles, a large selectable code, configured expiry, existing approval requirements and clear unrequested-email guidance. The supplied institutional logo is resized into a compact PNG with a baked-in white background and embedded as a CID MIME part from resources, so it does not depend on remote URLs or unsupported WebP rendering. The original logo is unchanged. Text branding and OTP remain readable if a client suppresses images; no claim is made that all mail apps will display images.
+
+MIME tests verify actual inline PNG bytes, image type, size, white background, HTML/text parity, leading zeros, dynamic expiry and readable no-image fallback. Browser previews at 320px/640px verify logo rendering and no horizontal overflow. OTP generation/storage/expiry, rate limits, session binding, administrator approval, academic privacy and native CMS boundaries remain unchanged.
+
+
+## ADR 048 - Responsive student and staff workspaces (2026-10-30)
+
+The owner requested consistent, polished workspaces for students, super admins and fines staff, including mobile hamburger navigation. A shared scoped stylesheet now provides restrained CCS green/gold styling, a persistent desktop sidebar, compact header, readable dashboard summaries and mobile record cards. Students use an accessible Radix Sheet; Blade staff pages use a native modal drawer with keyboard focus containment, Escape/backdrop dismissal and focus restoration. Role-specific links remain distinct. Inter is served locally with its license.
+
+The student overview links directly to grades, account-owned fine totals and published college updates. Existing profile, grades, fines, settings and editorial services are preserved. Super-admin fines reuse the established fines workspace and validation rather than a second form implementation. Academic authorization, server-enforced grade privacy, the single native CMS administrator and editorial ownership remain unchanged; no migration or production data changes are required.
+
+Isolated browser checks cover desktop, 390px and 320px layouts, drawer keyboard behavior, navigation, financial forms, logout and role separation. Test seeding explicitly clears private staff environment values before supplying synthetic identities.

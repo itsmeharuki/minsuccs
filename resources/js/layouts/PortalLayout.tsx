@@ -1,7 +1,6 @@
 import { Head, Link, usePage } from "@inertiajs/react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
-    ArrowUpRight,
     CalendarDays,
     CircleCheck,
     GraduationCap,
@@ -12,9 +11,8 @@ import {
     ReceiptText,
     Settings,
     UserRound,
-    type LucideIcon,
 } from "lucide-react";
-import { Brand } from "@/components/brand";
+import { CcsLogo } from "@/components/brand";
 import { labels } from "@/components/shared";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -23,79 +21,98 @@ import {
     SheetContent,
     SheetDescription,
     SheetTitle,
+    SheetTrigger,
 } from "@/components/ui/sheet";
-import { cn } from "@/lib/utils";
 import type { Shared } from "@/types";
-type Item = { key: string; icon: LucideIcon };
-const studentNav: Item[] = [
-    { key: "dashboard", icon: LayoutDashboard },
-    { key: "grades", icon: GraduationCap },
-    { key: "fines", icon: ReceiptText },
-    { key: "announcements", icon: Megaphone },
-    { key: "events", icon: CalendarDays },
-    { key: "profile", icon: UserRound },
-    { key: "settings", icon: Settings },
+
+const navigation = [
+    { key: "dashboard", label: "Overview", icon: LayoutDashboard },
+    { key: "grades", label: "My grades", icon: GraduationCap },
+    { key: "fines", label: "My fines", icon: ReceiptText },
+    { key: "announcements", label: "Announcements", icon: Megaphone },
+    { key: "events", label: "Events", icon: CalendarDays },
+    { key: "profile", label: "My profile", icon: UserRound },
+    { key: "settings", label: "Account settings", icon: Settings },
 ];
+
 function SidebarContent({
-    role,
     section,
     onNavigate,
 }: {
-    role: "student";
     section: string;
     onNavigate?: () => void;
 }) {
+    const { auth, site } = usePage<Shared>().props;
+    const initials = auth.user?.name
+        .split(" ")
+        .map((s) => s[0])
+        .slice(0, 2)
+        .join("");
     return (
-        <>
-            <div className="flex h-16 items-center border-b px-4">
-                <Brand compact />
-            </div>
-            <p className="px-5 pt-5 pb-2 text-xs font-medium text-muted-foreground">
-                Student portal
-            </p>
-            <nav
-                aria-label="Portal navigation"
-                className="flex flex-1 flex-col gap-0.5 overflow-y-auto px-3"
+        <div className="workspace-sidebar">
+            <Link
+                href="/student/dashboard"
+                className="workspace-brand"
+                onClick={onNavigate}
             >
-                {studentNav.map(({ key, icon: Icon }) => (
-                    <Link
-                        key={key}
-                        href={`/${role}/${key}`}
-                        prefetch
-                        onClick={onNavigate}
-                        aria-current={section === key ? "page" : undefined}
-                        className={cn(
-                            "flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground",
-                            section === key &&
-                                "bg-secondary text-secondary-foreground shadow-[inset_3px_0_0_var(--ccs-yellow-strong)]",
+                <span className="workspace-brand-logo">
+                    <CcsLogo size={42} />
+                </span>
+                <span>
+                    <strong>
+                        {site.branding.universityShort}{" "}
+                        {site.branding.collegeShort}
+                    </strong>
+                    <small>Student workspace</small>
+                </span>
+            </Link>
+            <p className="workspace-caption">My workspace</p>
+            <nav
+                className="workspace-navigation"
+                aria-label="Portal navigation"
+            >
+                {navigation.map(({ key, label, icon: Icon }) => (
+                    <div key={key}>
+                        {key === "announcements" && (
+                            <p className="workspace-caption">College updates</p>
                         )}
-                    >
-                        <Icon className="size-[1.1rem]" aria-hidden />
-                        {labels[key]}
-                    </Link>
+                        {key === "profile" && (
+                            <p className="workspace-caption">My account</p>
+                        )}
+                        <Link
+                            href={`/student/${key}`}
+                            prefetch
+                            onClick={onNavigate}
+                            aria-current={section === key ? "page" : undefined}
+                        >
+                            <Icon aria-hidden="true" />
+                            <span>{label}</span>
+                        </Link>
+                    </div>
                 ))}
             </nav>
-            <div className="grid gap-0.5 border-t p-3">
-                <Link
-                    href="/"
-                    className="flex items-center justify-between rounded-md px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-accent-foreground"
-                >
-                    College website
-                    <ArrowUpRight className="size-4" aria-hidden />
+            <div className="workspace-sidebar-foot">
+                <div className="workspace-person">
+                    <span className="workspace-avatar" aria-hidden="true">
+                        {initials}
+                    </span>
+                    <span>
+                        <strong>{auth.user?.name}</strong>
+                        <small>Student</small>
+                    </span>
+                </div>
+                <Link href="/" onClick={onNavigate}>
+                    College website <span aria-hidden="true">↗</span>
                 </Link>
-                <Link
-                    href="/logout"
-                    method="post"
-                    as="button"
-                    className="flex items-center gap-3 rounded-md px-3 py-2.5 text-left text-sm font-medium text-muted-foreground hover:bg-accent hover:text-destructive"
-                >
-                    <LogOut className="size-4" aria-hidden />
+                <Link href="/logout" method="post" as="button">
+                    <LogOut aria-hidden="true" />
                     Sign out
                 </Link>
             </div>
-        </>
+        </div>
     );
 }
+
 export default function PortalLayout({
     section,
     children,
@@ -105,119 +122,101 @@ export default function PortalLayout({
     children: React.ReactNode;
     title?: string;
 }) {
-    const { auth, flash, site } = usePage<Shared>().props;
-    const role = "student" as const;
+    const page = usePage<Shared>();
+    const { auth, flash, site } = page.props;
     const [open, setOpen] = useState(false);
+    useEffect(() => {
+        setOpen(false);
+    }, [page.url]);
     const initials = auth.user?.name
         .split(" ")
         .map((s) => s[0])
         .slice(0, 2)
         .join("");
+    const current =
+        navigation.find((item) => item.key === section)?.label ??
+        labels[section];
     return (
-        <div className="min-h-dvh bg-ccs-soft">
-            <Head title={title || labels[section]} />
-            <a className="skip-link" href="#portal-main">
-                Skip to content
-            </a>
-            <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r bg-white lg:flex">
-                <div className="ccs-band" />
-                <SidebarContent role={role} section={section} />
-            </aside>
-            <Sheet open={open} onOpenChange={setOpen}>
-                <SheetContent
-                    side="left"
-                    className="w-[min(18rem,86vw)] gap-0 p-0"
-                >
+        <Sheet open={open} onOpenChange={setOpen}>
+            <div className="workspace-shell student-workspace">
+                <Head title={title || current} />
+                <a className="skip-link" href="#portal-main">
+                    Skip to content
+                </a>
+                <aside className="workspace-desktop-sidebar">
+                    <SidebarContent section={section} />
+                </aside>
+                <SheetContent side="left" className="workspace-mobile-sheet">
                     <SheetTitle className="sr-only">
-                        Portal navigation
+                        Student navigation
                     </SheetTitle>
                     <SheetDescription className="sr-only">
-                        Student portal sections
+                        Navigate your grades, fines, college updates and
+                        account.
                     </SheetDescription>
-                    <div className="ccs-band" />
                     <SidebarContent
-                        role={role}
                         section={section}
                         onNavigate={() => setOpen(false)}
                     />
                 </SheetContent>
-            </Sheet>
-            <div className="flex min-h-dvh flex-col lg:pl-64">
-                <header className="sticky top-0 z-20 border-b bg-white/90 backdrop-blur-md">
-                    <div className="ccs-band lg:hidden" />
-                    <div className="flex h-16 items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-                        <div className="flex min-w-0 items-center gap-2 text-sm">
-                            <Button
-                                variant="ghost"
-                                size="icon"
-                                className="-ml-2 lg:hidden"
-                                aria-label="Open portal navigation"
-                                aria-expanded={open}
-                                onClick={() => setOpen(true)}
-                            >
-                                <Menu className="size-5" />
-                            </Button>
-                            <span className="hidden text-muted-foreground sm:inline">
-                                Student portal
-                            </span>
-                            <span
-                                className="hidden text-muted-foreground sm:inline"
-                                aria-hidden
-                            >
-                                /
-                            </span>
-                            <strong className="truncate font-semibold">
-                                {labels[section]}
-                            </strong>
+                <div className="workspace-body">
+                    <header className="workspace-topbar">
+                        <div className="workspace-topbar-start">
+                            <SheetTrigger asChild>
+                                <Button
+                                    variant="ghost"
+                                    className="workspace-menu-button"
+                                    aria-label="Open portal navigation"
+                                >
+                                    <Menu aria-hidden="true" />
+                                </Button>
+                            </SheetTrigger>
+                            <div className="workspace-breadcrumb">
+                                <small>Student workspace</small>
+                                <strong>{current}</strong>
+                            </div>
                         </div>
-                        <div className="flex items-center gap-3">
-                            <span className="hidden text-right leading-tight sm:block">
-                                <span className="block text-sm font-medium">
-                                    {auth.user?.name}
-                                </span>
-                                <span className="text-xs text-muted-foreground">
-                                    Student
-                                </span>
+                        <Link
+                            href="/student/profile"
+                            className="workspace-topbar-person"
+                            aria-label="View your student profile"
+                        >
+                            <span>
+                                <strong>{auth.user?.name}</strong>
+                                <small>Student</small>
                             </span>
                             <span
-                                className="flex size-9 items-center justify-center rounded-full bg-ccs-yellow font-display text-sm font-semibold text-foreground overflow-hidden border border-border/60 shadow-xs"
-                                aria-hidden
+                                className="workspace-avatar"
+                                aria-hidden="true"
                             >
                                 {auth.user?.avatar ? (
-                                    <img
-                                        src={auth.user.avatar}
-                                        alt={auth.user.name}
-                                        className="size-full object-cover"
-                                    />
+                                    <img src={auth.user.avatar} alt="" />
                                 ) : (
                                     initials
                                 )}
                             </span>
-                        </div>
-                    </div>
-                </header>
-                <main
-                    id="portal-main"
-                    className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-8"
-                >
-                    {flash.success && (
-                        <Alert
-                            role="status"
-                            className="mb-6 border-ccs-green/30 bg-ccs-green-soft text-ccs-green-deep"
-                        >
-                            <CircleCheck className="text-ccs-green" />
-                            <AlertDescription className="text-secondary-foreground">
-                                {flash.success}
-                            </AlertDescription>
-                        </Alert>
-                    )}
-                    {children}
-                </main>
-                <footer className="border-t px-4 py-4 text-xs text-muted-foreground sm:px-6 lg:px-8">
-                    {site.branding.universityName}, {site.branding.collegeName}.{" "}
-                    {site.branding.notice}
-                </footer>
+                        </Link>
+                    </header>
+                    <main id="portal-main" className="workspace-content">
+                        {flash.success && (
+                            <Alert
+                                role="status"
+                                className="mb-6 border-ccs-green/30 bg-ccs-green-soft text-ccs-green-deep"
+                            >
+                                <CircleCheck />
+                                <AlertDescription>
+                                    {flash.success}
+                                </AlertDescription>
+                            </Alert>
+                        )}
+                        {children}
+                    </main>
+                    <footer className="workspace-footer">
+                        {site.branding.universityName} ·{" "}
+                        {site.branding.collegeName}
+                    </footer>
+                </div>
             </div>
-        </div>
+        </Sheet>
     );
 }

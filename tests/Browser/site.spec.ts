@@ -7,20 +7,23 @@ test("Laravel super admin stays separate from the single CMS admin", async ({
     await expect(
         page.getByRole("heading", { name: "Overview", exact: true }),
     ).toBeVisible();
+    const openedMenu = await openWorkspaceNavigation(page);
     await expect
         .poll(() =>
             page
-                .locator(".administration-brand img")
+                .locator(".administration-brand img:visible")
                 .evaluate(
                     (element: HTMLImageElement) =>
                         element.complete && element.naturalWidth > 0,
                 ),
         )
         .toBeTruthy();
+    if (openedMenu) await page.keyboard.press("Escape");
     await fits(page);
     await page.screenshot({
         path: `docs/screenshots/super-admin-${info.project.name}.png`,
         fullPage: true,
+        animations: "disabled",
     });
     const cp = await page.request.get("/cp");
     expect(cp.status()).toBe(403);
@@ -42,6 +45,7 @@ test("Laravel super admin stays separate from the single CMS admin", async ({
             .getByRole("combobox", { name: "Access", exact: true })
             .locator("option"),
     ).toHaveText(["Super admin — Laravel", "Fines staff — Laravel"]);
+    await openWorkspaceNavigation(page);
     await page.getByRole("button", { name: "Sign out", exact: true }).click();
     await login(page, "admin");
     expect((await page.request.get("/super-admin/dashboard")).status()).toBe(
@@ -56,11 +60,13 @@ test("fines staff records shared student fines without administrator access", as
     await login(page, "fines");
     const violation = `Synthetic fines staff ${info.project.name}`;
     const note = `Internal fines note ${info.project.name}`;
+    const openedStaffMenu = await openWorkspaceNavigation(page);
     const staffNav = page.getByRole("navigation", {
         name: "Fines staff navigation",
         exact: true,
     });
     await expect(staffNav.getByRole("link")).toHaveCount(2);
+    if (openedStaffMenu) await page.keyboard.press("Escape");
     await expect(page.locator("#fine-dialog")).toBeHidden();
     await expect(
         page.getByLabel("Student number", { exact: true }),
@@ -120,6 +126,7 @@ test("fines staff records shared student fines without administrator access", as
     await page.screenshot({
         path: `docs/screenshots/fines-staff-${info.project.name}.png`,
         fullPage: true,
+        animations: "disabled",
     });
     for (const path of [
         "/cp",
@@ -134,6 +141,7 @@ test("fines staff records shared student fines without administrator access", as
         page.getByRole("heading", { name: "Account settings", exact: true }),
     ).toBeVisible();
     await fits(page);
+    await openWorkspaceNavigation(page);
     await page.getByRole("button", { name: "Sign out", exact: true }).click();
     await login(page, "admin");
     await page.goto("/cp/utilities/student-fines");
@@ -306,6 +314,19 @@ async function fits(page: Page) {
         ),
     ).toBeTruthy();
 }
+async function openWorkspaceNavigation(page: Page) {
+    const trigger = page.getByRole("button", {
+        name: /Open (workspace|portal) navigation/,
+    });
+    if (
+        (await trigger.isVisible()) &&
+        (await trigger.getAttribute("aria-expanded")) !== "true"
+    ) {
+        await trigger.click();
+        return true;
+    }
+    return false;
+}
 async function login(page: Page, role: string) {
     await page.goto("/login");
     await page.getByLabel("Email address").fill(`${role}@example.test`);
@@ -418,12 +439,14 @@ for (const path of routes)
             await page.screenshot({
                 path: `docs/screenshots/home-${info.project.name}.png`,
                 fullPage: true,
+                animations: "disabled",
             });
         }
         if (path === "/login") {
             await page.screenshot({
                 path: `docs/screenshots/login-${info.project.name}.png`,
                 fullPage: true,
+                animations: "disabled",
             });
         }
     });
@@ -453,6 +476,7 @@ test("student portal protects grades and supports sign out", async ({
     await page.screenshot({
         path: `docs/screenshots/student-${info.project.name}.png`,
         fullPage: true,
+        animations: "disabled",
     });
     for (const path of [
         "grades",
@@ -474,6 +498,7 @@ test("student portal protects grades and supports sign out", async ({
         await page
             .getByRole("button", { name: "Open portal navigation" })
             .click();
+    await openWorkspaceNavigation(page);
     await page.getByRole("button", { name: "Sign out" }).click();
     await expect(page).toHaveURL("/");
     await page.goto("/student/grades");
@@ -505,6 +530,7 @@ test("admin records a fine and only that student sees it", async ({
     await page.screenshot({
         path: `docs/screenshots/cms-fines-${info.project.name}.png`,
         fullPage: true,
+        animations: "disabled",
     });
     await page.context().clearCookies();
     await login(page, "student");
@@ -517,6 +543,7 @@ test("admin records a fine and only that student sees it", async ({
     await page.screenshot({
         path: `docs/screenshots/student-fines-${info.project.name}.png`,
         fullPage: true,
+        animations: "disabled",
     });
 });
 test("CMS creates entries from collection links without overview redirects", async ({
@@ -665,6 +692,7 @@ test("native CMS renders admin tools and collections", async ({
     await page.screenshot({
         path: `docs/screenshots/cms-${info.project.name}.png`,
         fullPage: true,
+        animations: "disabled",
     });
     for (const path of ["student-directory", "account-security"]) {
         await page.goto(`/cp/utilities/${path}`);
@@ -703,6 +731,7 @@ test("native CMS renders admin tools and collections", async ({
     await page.screenshot({
         path: `docs/screenshots/cms-editor-${info.project.name}.png`,
         fullPage: true,
+        animations: "disabled",
     });
     const slug = `synthetic-browser-${info.project.name}`;
     await page
@@ -768,6 +797,7 @@ test("native CMS renders admin tools and collections", async ({
     await login(page, "super_admin");
     await page.goto("/super-admin/audit-log");
     await expect(page.locator(".ccs-cms")).toContainText("content.saved");
+    await openWorkspaceNavigation(page);
     await page.getByRole("button", { name: "Sign out", exact: true }).click();
     await expect(page).toHaveURL("/");
     await page.goto("/cp/utilities/college-overview");
@@ -866,6 +896,7 @@ test("CMS dashboard links open real editors and unused configuration returns saf
     await page.screenshot({
         path: `docs/screenshots/cms-${info.project.name}.png`,
         fullPage: true,
+        animations: "disabled",
     });
     await page.locator(".cms-home-website").click();
     await expect(page).toHaveURL("/");
@@ -951,6 +982,7 @@ test("student registration requires email OTP and administrator approval", async
     await page.screenshot({
         path: `docs/screenshots/registration-${info.project.name}.png`,
         fullPage: true,
+        animations: "disabled",
     });
     await page.getByRole("button", { name: "Sign up", exact: true }).click();
     await expect(

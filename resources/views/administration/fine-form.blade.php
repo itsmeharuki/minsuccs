@@ -1,5 +1,5 @@
 @php($formStatus = old('status', $editing?->status ?? 'unpaid'))
-<form method="post" action="{{ $editing ? $administrationRoute('utilities.student-fines.update', ['id' => $editing->id]) : $administrationRoute('utilities.student-fines.store') }}" class="ccs-cms-form fine-entry-form" @if($finesArea ?? false) data-fine-form @endif>
+<form method="post" action="{{ $editing ? $administrationRoute('utilities.student-fines.update', ['id' => $editing->id]) : $administrationRoute('utilities.student-fines.store') }}" class="ccs-cms-form fine-entry-form" @if(($enhancedFines ?? false) || ($finesArea ?? false)) data-fine-form @endif>
     @csrf
     @if($editing)@method('PUT')@endif
     <div class="fine-field fine-field-wide">

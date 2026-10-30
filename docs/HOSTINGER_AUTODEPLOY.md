@@ -14,7 +14,7 @@ Until `HOSTINGER_APP_ROOT` and `HOSTINGER_URL` are configured, the deployment jo
 - Dedicated restricted SSH key authentication is verified. GitHub's encrypted `HOSTINGER_SSH_KEY` secret and `HOSTINGER_URL` variable are configured.
 - HTTPS and domain-local web PHP 8.4.27 with the checked required extensions are verified. The minimal version probe was removed. The handler follows [Hostinger's documented method](https://www.hostinger.com/support/4047803-how-to-change-the-php-version-for-subfolders-or-subdomains-in-hostinger/).
 - Private deployment directories exist at `/home/u337314102/domains/cyan-lemur-579967.hostingersite.com/ccs-deploy`.
-- The owner authorized a public-only first launch. Production database setup is now complete; SMTP and portal activation remain pending. The private production environment uses `CCS_PUBLIC_ONLY=true`, file sessions/cache and the existing Statamic content; no production SQLite or development accounts are created. Login, registration, staff/CMS routes and mutations return a temporary availability notice. Deployment can be activated for this mode; successful live acceptance is recorded separately.
+- The owner authorized a public-only first launch. Production database setup, Gmail SMTP authentication and portal activation are complete. See the dated acceptance records below. The private production environment uses `CCS_PUBLIC_ONLY=true`, file sessions/cache and the existing Statamic content; no production SQLite or development accounts are created. Login, registration, staff/CMS routes and mutations return a temporary availability notice. Deployment can be activated for this mode; successful live acceptance is recorded separately.
 
 ## 1. Select the website and database
 
@@ -122,3 +122,19 @@ Production sets `CCS_CONTENT_PATH` and `CCS_GLOBALS_PATH` to the persistent shar
 The owner-created dedicated database and user are both `u337314102_minsuccs`. Production connects locally using the MySQL driver at `127.0.0.1:3306`. The verified Hostinger server is MariaDB 11.8.9, compatible with the application's applied MySQL migrations. Credentials are stored only in the private server environment; the existing application key is preserved.
 
 The initial database contained zero tables. A private SQL backup and paired configuration/editorial snapshot were taken before applying all ten migrations. `ccs:check` passed and `migrate:status` reports every migration applied. No development accounts or local records were imported. The database is ready; `CCS_PUBLIC_ONLY=true` remains active while SMTP/portal setup is pending. Automatic deployments now apply database backups/migrations/schema checks whenever production MySQL credentials are configured, independently of portal availability.
+
+## Owner-authorized administrator bootstrap (2026-10-30)
+
+At the owner's explicit request, `admin@minsuccs.test` now exists as the single active, verified production CMS admin with the password from the private development configuration. Creation used the standard staff provisioning service with a pre-change SQL backup and audit entry. No other development accounts or records were imported, and no password was added to this deployment document. The identity is a login identifier; it is not the SMTP sender mailbox. This bootstrap record preceded SMTP activation; portal access is now enabled as recorded below.
+
+## Production SMTP and portal activation (2026-10-30)
+
+Gmail SMTP is configured only in the private production environment using `smtp.gmail.com:587`, STARTTLS and the owner-provided App Password. Authentication with required TLS succeeded. The production Laravel mailer submitted one clearly identified setup email to the owner's sender address and Gmail accepted it; inbox receipt has not been independently confirmed. No SMTP credential is stored in Git.
+
+`CCS_PUBLIC_ONLY=false` now opens the portal. Sessions use the existing MySQL database with encryption and secure cookies. Live browser checks verified admin sign-in to the native CMS overview, announcements editor access (200), denial of the super-admin area (403), logout, and the visible registration form (200), with no JavaScript errors. The public site remains available and private environment paths remain blocked. No synthetic student registration or academic record was created for testing. The OTP verification and subsequent administrator-approval requirements remain unchanged.
+
+## Normalized schema and demo account parity (2026-10-30)
+
+`main` is connected to the existing production deployment. It now runs SQLite and disposable MySQL 8.4 tests, builds the exact pushed commit, backs up live data, applies pending migrations and verifies table/column/foreign-key/unique-key readiness. Native and Docker local migrations use their own databases. Pushing migrations synchronizes schema, not local records or application keys. See [database map and upgrade rules](DATABASE.md).
+
+The owner-authorized demo now uses all three staff accounts documented in README in production as well as development. Exactly one admin enters native Statamic; super_admin and fines use their separate Laravel workspaces. New production accounts were created through the existing staff provisioning service and existing credentials were deliberately aligned with an audit entry after a private SQL backup. No password was added to this deployment document, and normal deploys never reset account passwords.

@@ -17,6 +17,8 @@
 
 > Approved update (2026-10-26, ADR 016): the owner authorized public student registration with email OTP followed by admin approval, and two CMS account levels (`admin` and `super_admin`). There are now three application roles including `student`. Existing full-access admins become super admins. These requirements supersede the earlier two-role and no-registration restrictions below. Academic privacy/ownership remains unchanged.
 
+> Approved update (2026-10-30, ADR 046): academic student program labels use a relational academic_programs catalog and foreign key, independent of public CMS program pages. Schema readiness checks relationships and unique keys. Local/prod share versioned migrations through main deployment with separate records. The owner approved README staff credential parity for this demo; the one-Core-admin and academic privacy boundaries remain unchanged.
+
 ## 1. Mission and boundaries
 
 Build a responsive, accessible, secure department website for Mindoro State University College of Computer Studies, combining public department information with a protected student portal and an administrative content/academic management interface.

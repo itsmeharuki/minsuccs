@@ -32,7 +32,7 @@ final class AdministrationQueries
         $this->authorize();
         $request->validate(['q' => 'nullable|string|max:120']);
 
-        return ['search' => $request->string('q')->toString(), 'students' => DB::table('students')->join('users', 'users.id', '=', 'students.user_id')->when($request->filled('q'), fn ($q) => $q->where(fn ($q) => $q->where('users.name', 'like', '%'.$request->q.'%')->orWhere('students.student_number', 'like', '%'.$request->q.'%')))->select('students.student_number', 'students.program', 'students.year_level', 'students.section', 'users.name', 'users.email', 'users.active')->orderBy('students.student_number')->paginate(20)->withQueryString()];
+        return ['search' => $request->string('q')->toString(), 'students' => DB::table('students')->join('users', 'users.id', '=', 'students.user_id')->leftJoin('academic_programs', 'academic_programs.id', '=', 'students.program_id')->when($request->filled('q'), fn ($q) => $q->where(fn ($q) => $q->where('users.name', 'like', '%'.$request->q.'%')->orWhere('students.student_number', 'like', '%'.$request->q.'%')))->select('students.student_number', 'academic_programs.name as program', 'students.year_level', 'students.section', 'users.name', 'users.email', 'users.active')->orderBy('students.student_number')->paginate(20)->withQueryString()];
     }
 
     public function audits(Request $request): array
