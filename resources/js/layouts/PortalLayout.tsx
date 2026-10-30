@@ -2,6 +2,7 @@ import { Head, Link, usePage } from "@inertiajs/react";
 import { useEffect, useState } from "react";
 import {
     CalendarDays,
+    Bell,
     CircleCheck,
     GraduationCap,
     LayoutDashboard,
@@ -49,7 +50,7 @@ function SidebarContent({
         .slice(0, 2)
         .join("");
     return (
-        <div className="workspace-sidebar">
+        <div className="workspace-sidebar student-sidebar">
             <Link
                 href="/student/dashboard"
                 className="workspace-brand"
@@ -146,7 +147,10 @@ export default function PortalLayout({
                 <aside className="workspace-desktop-sidebar">
                     <SidebarContent section={section} />
                 </aside>
-                <SheetContent side="left" className="workspace-mobile-sheet">
+                <SheetContent
+                    side="left"
+                    className="workspace-mobile-sheet student-mobile-sheet"
+                >
                     <SheetTitle className="sr-only">
                         Student navigation
                     </SheetTitle>
@@ -176,26 +180,35 @@ export default function PortalLayout({
                                 <strong>{current}</strong>
                             </div>
                         </div>
-                        <Link
-                            href="/student/profile"
-                            className="workspace-topbar-person"
-                            aria-label="View your student profile"
-                        >
-                            <span>
-                                <strong>{auth.user?.name}</strong>
-                                <small>Student</small>
-                            </span>
-                            <span
-                                className="workspace-avatar"
-                                aria-hidden="true"
+                        <div className="student-topbar-actions">
+                            <a
+                                className="student-notifications-link"
+                                href="/notifications"
                             >
-                                {auth.user?.avatar ? (
-                                    <img src={auth.user.avatar} alt="" />
-                                ) : (
-                                    initials
-                                )}
-                            </span>
-                        </Link>
+                                <Bell aria-hidden="true" />
+                                <span>App & notifications</span>
+                            </a>
+                            <Link
+                                href="/student/profile"
+                                className="workspace-topbar-person"
+                                aria-label="View your student profile"
+                            >
+                                <span>
+                                    <strong>{auth.user?.name}</strong>
+                                    <small>Student</small>
+                                </span>
+                                <span
+                                    className="workspace-avatar"
+                                    aria-hidden="true"
+                                >
+                                    {auth.user?.avatar ? (
+                                        <img src={auth.user.avatar} alt="" />
+                                    ) : (
+                                        initials
+                                    )}
+                                </span>
+                            </Link>
+                        </div>
                     </header>
                     <main id="portal-main" className="workspace-content">
                         {flash.success && (

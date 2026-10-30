@@ -12,21 +12,30 @@ export default function StudentOverview({
     events?: ContentList;
     fineSummary?: StudentFineSummary;
 }) {
-    const { auth, site } = usePage<Shared>().props;
+    const { auth } = usePage<Shared>().props;
     return (
         <>
             <section className="workspace-welcome">
                 <div>
-                    <p className="workspace-eyebrow">Your student workspace</p>
+                    <p className="workspace-eyebrow">
+                        Welcome to your student portal
+                    </p>
                     <h1>Hello, {auth.user?.name.split(" ")[0]}.</h1>
                     <p>
                         Your academic records, student fines and college
                         updates, all in one place.
                     </p>
                 </div>
-                <div className="workspace-welcome-mark">
-                    {site.branding.universityShort}
-                    <strong>{site.branding.collegeShort}</strong>Student portal
+                <div className="student-welcome-aside">
+                    <span>Your account</span>
+                    <p>
+                        Student
+                        <br />
+                        profile
+                    </p>
+                    <Link href="/student/profile">
+                        View my profile <ArrowRight aria-hidden="true" />
+                    </Link>
                 </div>
             </section>
             <div className="workspace-quick-grid">
@@ -45,7 +54,7 @@ export default function StudentOverview({
                 </Link>
                 <Link
                     href="/student/fines"
-                    className="workspace-quick-card"
+                    className="workspace-quick-card student-fines-card"
                     aria-label="View my fines"
                     prefetch
                 >
@@ -62,7 +71,7 @@ export default function StudentOverview({
                 </Link>
                 <Link
                     href="/student/announcements"
-                    className="workspace-quick-card"
+                    className="workspace-quick-card student-announcements-card"
                     aria-label="View announcements"
                     prefetch
                 >
@@ -82,6 +91,7 @@ export default function StudentOverview({
             </div>
             <div className="workspace-update-grid">
                 <Panel
+                    className="student-updates-panel"
                     title="Latest announcements"
                     action={
                         <TextLink href="/student/announcements">
@@ -98,6 +108,7 @@ export default function StudentOverview({
                     )}
                 </Panel>
                 <Panel
+                    className="student-updates-panel"
                     title="Upcoming events"
                     action={
                         <TextLink href="/student/events">View all</TextLink>
