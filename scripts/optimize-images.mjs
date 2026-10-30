@@ -6,6 +6,14 @@ const source = "public/assets/images";
 const out = `${source}/optimized`;
 mkdirSync(out, { recursive: true });
 
+// Email clients: compact PNG with a white background, embedded via CID.
+await sharp(`${source}/ccslogo.png`)
+    .trim()
+    .resize(240, 240, { fit: "contain", background: "#ffffff" })
+    .flatten({ background: "#ffffff" })
+    .png({ compressionLevel: 9 })
+    .toFile("resources/images/ccs-email-logo.png");
+
 // Supplied homepage models: preserve transparency and frame both people at the waist.
 await sharp("public/images/ccs model.png")
     .extract({ left: 140, top: 0, width: 800, height: 790 })

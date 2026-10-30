@@ -66,3 +66,9 @@ OTP expiry and approved-content visibility work without the scheduler. The sched
 Feature tests cover OTP creation, encryption, expiry, resend, quotas, attempt exhaustion, replay, cross-session access, SMTP failure, duplicate student IDs, pending/rejected login blocking, review audit/authorization and admin escalation rejection. Browser tests exercise actual registration, a wrong code then the correct code through a private test mailbox, pending-login rejection, a separate regular-admin session approving the request, and successful student login/profile on desktop and mobile.
 
 The browser mailbox is under ignored `storage/framework/testing` and only the testing environment accepts its log transport. It is not a production delivery mechanism. Academic records and registration approvals remain relational; none are migrated into CMS collections.
+
+## Verification email presentation
+
+Verification emails include MinSU CCS HTML styling and a separate plain-text body. The supplied CCS logo is bundled as `resources/images/ccs-email-logo.png` and embedded directly as an inline CID attachment. PNG and a baked-in white background keep the logo independent of public storage links, remote image downloads and WebP support. Text branding and the selectable six-digit code remain available when a mail app hides images. Some mail clients can still suppress embedded images; inbox rendering must be confirmed in the recipient's own app.
+
+The image optimization script regenerates the email PNG from the unchanged supplied logo. Mailable tests inspect the actual MIME package rather than only a browser screenshot. The layout retains configured OTP expiry and the explicit administrator-approval step; it never places the code in a URL or changes registration authorization.

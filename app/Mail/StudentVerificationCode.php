@@ -17,6 +17,6 @@ class StudentVerificationCode extends Mailable
 
     public function content(): Content
     {
-        return new Content(text: 'mail.student-verification');
+        return new Content(view: 'mail.student-verification', text: 'mail.student-verification-text');
     }
 }

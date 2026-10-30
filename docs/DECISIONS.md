@@ -342,3 +342,10 @@ Database readiness now checks foreign keys and unique keys as well as tables/col
 The owner explicitly authorized all three README demo staff credentials on production, superseding the one-identity-only bootstrap exception in ADR 044. The existing admin identity is preserved; super_admin and fines use their separate Laravel workspaces. Staff credentials are aligned with private backups and audit entries, not copied on every deploy. The single-Core-admin constraint, grade privacy, publication rules and native CMS/editorial ownership remain unchanged.
 
 ADR 046 index follow-up: a separate additive migration creates missing leading academic relationship indexes, particularly for SQLite, while reusing existing MySQL FK indexes. Readiness validates these lookups. Upgrade/rollback tests reverse migrations in dependency order before restoring them.
+
+
+## ADR 047 - Branded, self-contained student verification emails (2026-10-30)
+
+The owner requested MinSU CCS styling and a visible CCS logo in registration OTP emails. The existing mailable now sends multipart HTML and plain text. A restrained green/gold/orange table-based layout uses inline styles, a large selectable code, configured expiry, existing approval requirements and clear unrequested-email guidance. The supplied institutional logo is resized into a compact PNG with a baked-in white background and embedded as a CID MIME part from resources, so it does not depend on remote URLs or unsupported WebP rendering. The original logo is unchanged. Text branding and OTP remain readable if a client suppresses images; no claim is made that all mail apps will display images.
+
+MIME tests verify actual inline PNG bytes, image type, size, white background, HTML/text parity, leading zeros, dynamic expiry and readable no-image fallback. Browser previews at 320px/640px verify logo rendering and no horizontal overflow. OTP generation/storage/expiry, rate limits, session binding, administrator approval, academic privacy and native CMS boundaries remain unchanged.
