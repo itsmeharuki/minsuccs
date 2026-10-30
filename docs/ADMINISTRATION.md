@@ -114,3 +114,13 @@ For a later approved removal:
 6. Re-run authentication, grade/fine ownership, OTP/approval, publication boundaries, account quotas, audit and deployment checks. Decide any future multi-admin policy explicitly; do not silently drop the current quota.
 
 The Laravel super-admin area and relational services already use application routes and services, so this later editorial migration does not require rebuilding student registration, approvals, fines or the super-admin screens.
+
+## Closing a fines semester
+
+1. Sign in as the CMS admin and open **Student fines > Reset semester fines**. This operation is unavailable to fines staff and super admins.
+2. Review the college-wide current record count, total amount and unpaid amount. Search/status filters never limit a reset.
+3. Enter the academic year being closed (consecutive YYYY-YYYY), semester and reason. Choose **Archive all** to move all current fines to history and start balances at zero, or **Carry unpaid** to archive only paid/waived fines and leave unpaid charges current. There is no preselected policy.
+4. Enter your current password and type **RESET**, then confirm. Review expires in ten minutes; changed fine records require a fresh review. Each academic-year/semester pair can close once. Reset is manual, with no scheduler or automatic semester boundary.
+5. Students open **My fines > Previous semesters** to view their own archived records and filter by semester. Staff have a read-only **Previous semesters** view. Current summaries exclude archived fines. Archiving never deletes a charge or changes its original paid/unpaid/waived status. Archived records cannot be edited; carried unpaid charges remain editable.
+
+The reset is transactional and audited. Apply the additive semester-history migration during deployment (`php artisan migrate --force`). Existing fines remain current until an admin explicitly confirms a reset. No existing application fines were reset during implementation; reset tests use isolated synthetic data.

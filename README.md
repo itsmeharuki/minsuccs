@@ -4,8 +4,11 @@
 
 <h1 align="center">MinSU CCS</h1>
 <p align="center"><strong>College Website & Student Portal</strong><br>Mindoro State University Â· Main Campus</p>
+<p align="center">Jeremie Bacay<br>BSIT III - F1</p>
 
 ## About the project
+
+Installable app and opt-in browser alerts: see [PWA & notification setup](docs/PWA_NOTIFICATIONS.md).
 
 MinSU CCS brings college information and student services into one responsive web application. Visitors can explore academic programs, faculty, announcements, news, events and campus galleries. Approved students can access their own released grades, fines and account information through a protected portal.
 

@@ -59,3 +59,7 @@ Use the same committed migration files in native MySQL, Docker SQLite and produc
 Commit the migration and dependent application changes together, then push to `main`. GitHub Actions validates the code and takes paired private production backups before running `migrate --force --isolated` and `ccs:check`. Local migrate/fresh/rollback commands must not silently target production. Already-applied migration files are not edited to update a deployed schema; add another migration instead. Local application records are not copied to production by a push.
 
 For the owner-authorized demo (ADR 046), the three staff identities/passwords documented in README were explicitly aligned in native/Docker development and production. Existing student/academic data and staff identities were preserved; account alignment is not performed on every deploy. Exactly one account retains the CMS-admin role.
+
+## Semester fine history (ADR 056)
+
+The additive 2026_10_30_000005 migration creates fine_resets (unique request key and academic-year/normalized-semester pair, admin foreign key, policy, reason, counts, decimal totals and close timestamp). The nullable fines.fine_reset_id foreign key groups archived charges without deleting/recreating records. Null denotes the current ledger. Indexed current-status/date and student/period/date lookups support staff and student history. Database readiness checks the new table, fields, foreign keys, lookup indexes and unique keys. Records remain relational and independent of Statamic content.

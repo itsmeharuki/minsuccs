@@ -402,3 +402,11 @@ Read AGENTS.md and docs/CCS_WEBSITE_MASTER_SPEC.md in full. Treat them as projec
 
 Read `docs/CCS_WEBSITE_MASTER_SPEC.md` at the beginning of every task. This is the project-wide source of truth. Read `docs/DECISIONS.md` before architectural changes. Enforce exactly two authenticated roles (`admin`, `student`); public visitors need no account. Treat grade confidentiality, ownership, publication state, and academic audit trails as critical invariants. Keep CMS/editorial content separate from academic records. Preserve approved MinSU branding and the yellow/orange/green design direction. Implement only requested scope, update relevant tests and documentation, and report verification results. Never invent official data, student grades, institutional approval, or security compliance.
 ```
+
+## Owner-approved PWA and notifications extension (2026-10-30, ADR 049)
+
+The application supports installation and a generic offline screen without offline academic/CMS data. Approved students opt in per browser to generic college alerts. Admin/super_admin can queue important updates and timed reminders linking to authorized portal pages; actual editorial information remains CMS-owned. Delivery uses persistent VAPID identity and a minute scheduler. See docs/PWA_NOTIFICATIONS.md for setup and platform limits.
+
+### Manual semester fines closing (ADR 056)
+
+Only the active native CMS admin manually closes current fines through Student fines > Reset semester fines. The admin selects an academic year/semester and explicitly chooses to archive all charges (zero current balances) or archive paid/waived charges while carrying unpaid balances forward. No automatic reset runs. Password confirmation, reason, explicit RESET confirmation, fresh review, audit logging and duplicate-semester protection are required. Archived amounts/statuses/dates are retained as read-only relational history; all staff update paths reject archived records. Students view only their own current fines and previous-semester history. Academic/editorial ownership and grade privacy remain unchanged.
