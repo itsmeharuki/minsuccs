@@ -140,16 +140,22 @@ export default function Login({
                                     <Button
                                         type="button"
                                         variant="ghost"
-                                        size="icon-sm"
-                                        className="absolute top-1/2 right-1.5 -translate-y-1/2 text-muted-foreground"
+                                        size="icon"
+                                        className="absolute top-0 right-0 size-11 text-muted-foreground"
                                         aria-label={
                                             show
                                                 ? "Hide password"
                                                 : "Show password"
                                         }
+                                        aria-controls="password"
+                                        aria-pressed={show}
                                         onClick={() => setShow(!show)}
                                     >
-                                        {show ? <EyeOff /> : <Eye />}
+                                        {show ? (
+                                            <EyeOff aria-hidden="true" />
+                                        ) : (
+                                            <Eye aria-hidden="true" />
+                                        )}
                                     </Button>
                                 </div>
                             </Field>

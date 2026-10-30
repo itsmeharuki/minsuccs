@@ -1,5 +1,8 @@
 import { Link, useForm } from "@inertiajs/react";
+import { useState } from "react";
 import {
+    Eye,
+    EyeOff,
     GraduationCap,
     IdCard,
     KeyRound,
@@ -98,6 +101,10 @@ const fields: Array<{
 ];
 
 export default function Register() {
+    const [visiblePasswords, setVisiblePasswords] = useState({
+        password: false,
+        password_confirmation: false,
+    });
     const form = useForm({
         student_number: "",
         first_name: "",
@@ -114,6 +121,9 @@ export default function Register() {
         const { icon: Icon, ...field } = fields.find(
             (field) => field.key === key,
         )!;
+        const passwordKey =
+            key === "password" || key === "password_confirmation" ? key : null;
+        const visible = passwordKey ? visiblePasswords[passwordKey] : false;
         return (
             <div key={key} className="min-w-0">
                 <Field id={key} label={field.label} error={form.errors[key]}>
@@ -161,11 +171,11 @@ export default function Register() {
                             <Input
                                 id={key}
                                 name={key}
-                                type={field.type || "text"}
+                                type={visible ? "text" : field.type || "text"}
                                 placeholder={field.placeholder}
                                 autoComplete={field.autoComplete || "off"}
                                 required={!field.optional}
-                                className="h-11 pl-9"
+                                className={`h-11 pl-9${passwordKey ? " pr-12" : ""}`}
                                 maxLength={
                                     field.type === "password" || key === "email"
                                         ? 255
@@ -187,6 +197,29 @@ export default function Register() {
                                     )
                                 }
                             />
+                        )}
+                        {passwordKey && (
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                className="absolute top-0 right-0 size-11 text-muted-foreground"
+                                aria-label={`${visible ? "Hide" : "Show"} ${passwordKey === "password" ? "password" : "password confirmation"}`}
+                                aria-controls={key}
+                                aria-pressed={visible}
+                                onClick={() =>
+                                    setVisiblePasswords((current) => ({
+                                        ...current,
+                                        [passwordKey]: !current[passwordKey],
+                                    }))
+                                }
+                            >
+                                {visible ? (
+                                    <EyeOff aria-hidden="true" />
+                                ) : (
+                                    <Eye aria-hidden="true" />
+                                )}
+                            </Button>
                         )}
                     </div>
                 </Field>
