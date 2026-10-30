@@ -4,11 +4,26 @@ import { createInertiaApp, router } from "@inertiajs/react";
 import { createRoot } from "react-dom/client";
 import { useEffect } from "react";
 
+const pageVisits = new Set<object>();
 router.on("start", (event) => {
-    if (event.detail.visit.method === "get")
-        window.dispatchEvent(new Event("ccs:page-loading"));
+    const visit = event.detail.visit;
+    if (
+        visit.method !== "get" ||
+        visit.async ||
+        visit.prefetch ||
+        visit.only.length ||
+        visit.except.length ||
+        visit.url.pathname === window.location.pathname
+    )
+        return;
+    pageVisits.add(visit);
+    window.dispatchEvent(new Event("ccs:page-loading"));
 });
-router.on("finish", () => window.dispatchEvent(new Event("ccs:page-ready")));
+router.on("finish", (event) => {
+    // An unrelated prefetch or refresh must not clear a pending navigation.
+    if (pageVisits.delete(event.detail.visit) && pageVisits.size === 0)
+        window.dispatchEvent(new Event("ccs:page-ready"));
+});
 
 function PageReady() {
     useEffect(() => {

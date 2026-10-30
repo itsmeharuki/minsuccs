@@ -2,6 +2,203 @@ import { test, expect } from "@playwright/test";
 
 test.use({ reducedMotion: "no-preference" });
 
+for (const view of [
+    { label: "My grades", path: "grades", surface: '[role="alert"]' },
+    { label: "Account settings", path: "settings", surface: "form" },
+]) {
+    test(`student navigation animates borders and contents together on ${view.path}`, async ({
+        page,
+    }) => {
+        await page.addInitScript(() => {
+            const animate = Element.prototype.animate;
+            Element.prototype.animate = function (...args) {
+                const animation = animate.apply(this, args);
+                // Freeze panel entrances mid-transition so border ownership can be inspected.
+                if (
+                    this.matches(
+                        'main section, main form, main [role="alert"]',
+                    ) &&
+                    parseFloat(getComputedStyle(this).borderTopWidth) > 0
+                ) {
+                    animation.pause();
+                    animation.currentTime = 120;
+                }
+                return animation;
+            };
+        });
+        await page.goto("/login");
+        await page
+            .getByLabel("Email address", { exact: true })
+            .fill("student@example.test");
+        await page
+            .getByLabel("Password", { exact: true })
+            .fill(process.env.BROWSER_TEST_PASSWORD!);
+        await page
+            .getByRole("button", { name: "Sign in", exact: true })
+            .click();
+        await expect(page).toHaveURL("/student/dashboard");
+        if (
+            await page
+                .getByRole("button", { name: "Open portal navigation" })
+                .isVisible()
+        )
+            await page
+                .getByRole("button", { name: "Open portal navigation" })
+                .click();
+        await page
+            .getByRole("link", { name: view.label, exact: true })
+            .filter({ visible: true })
+            .click();
+        await expect(page).toHaveURL("/student/" + view.path);
+        const panel = page
+            .locator("#portal-main")
+            .locator(view.surface)
+            .first();
+        await expect(panel).toHaveCSS("border-top-width", "1px");
+        await expect
+            .poll(() => panel.evaluate((node) => node.getAnimations().length))
+            .toBe(1);
+        expect(
+            await panel.evaluate(
+                (node) =>
+                    node
+                        .getAnimations({ subtree: true })
+                        .filter(
+                            (animation) =>
+                                (animation.effect as KeyframeEffect).target !==
+                                node,
+                        ).length,
+            ),
+        ).toBe(0);
+        await page.emulateMedia({ reducedMotion: "reduce" });
+        await expect
+            .poll(() =>
+                panel.evaluate(
+                    (node) => node.getAnimations({ subtree: true }).length,
+                ),
+            )
+            .toBe(0);
+    });
+}
+
+test("slow student link prefetch does not show a page skeleton", async ({
+    page,
+}) => {
+    await page.goto("/login");
+    await page
+        .getByLabel("Email address", { exact: true })
+        .fill("student@example.test");
+    await page
+        .getByLabel("Password", { exact: true })
+        .fill(process.env.BROWSER_TEST_PASSWORD!);
+    await page.getByRole("button", { name: "Sign in", exact: true }).click();
+    await expect(page).toHaveURL("/student/dashboard");
+    await expect(page.locator("body")).not.toHaveAttribute("data-page-loading");
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => {
+        release = resolve;
+    });
+    await page.route("**/student/grades", async (route) => {
+        await gate;
+        await route.continue();
+    });
+    if (
+        await page
+            .getByRole("button", { name: "Open portal navigation" })
+            .isVisible()
+    )
+        await page
+            .getByRole("button", { name: "Open portal navigation" })
+            .click();
+    const request = page.waitForRequest(
+        (request) =>
+            request.url().endsWith("/student/grades") &&
+            request.headers().purpose === "prefetch",
+    );
+    await page
+        .getByRole("link", { name: "My grades", exact: true })
+        .filter({ visible: true })
+        .hover();
+    try {
+        await request;
+        // Hold longer than the skeleton delay to reproduce the original hover flash.
+        await page.waitForTimeout(450);
+        await expect(
+            page.getByRole("status", { name: "Page content", exact: true }),
+        ).toBeHidden();
+        await expect(page.locator("body")).not.toHaveAttribute(
+            "data-page-loading",
+        );
+        await expect(page).toHaveURL("/student/dashboard");
+    } finally {
+        release();
+    }
+});
+
+test("fast navigation and password buttons do not flash a skeleton", async ({
+    page,
+}) => {
+    // Warm both page components so this checks a genuinely fast visit,
+    // independently of initial font/image loading or cold module downloads.
+    await page.goto("/register");
+    await expect(page.locator("main")).toHaveAttribute("aria-busy", "false");
+    await page.getByRole("link", { name: "Sign in", exact: true }).click();
+    await expect(page).toHaveURL("/login");
+    await expect(page.locator("main")).toHaveAttribute("aria-busy", "false");
+    await expect(page.locator("body")).not.toHaveAttribute("data-page-loading");
+    // Prepare a real Inertia response before measuring a fast navigation.
+    const version = await page
+        .locator("#app")
+        .evaluate(
+            (node) => JSON.parse(node.getAttribute("data-page")!).version,
+        );
+    const response = await page.request.get("/register", {
+        headers: { "X-Inertia": "true", "X-Inertia-Version": version },
+    });
+    expect(response.status()).toBe(200);
+    await page.route("**/register", (route) => route.fulfill({ response }));
+    await page.evaluate(() => {
+        const state = window as Window & { skeletonChanges: unknown[] };
+        state.skeletonChanges = [];
+        new MutationObserver((records) => {
+            state.skeletonChanges.push(
+                ...records.map((record) => ({
+                    previous: record.oldValue,
+                    current: document.body.getAttribute("data-page-loading"),
+                })),
+            );
+        }).observe(document.body, {
+            attributes: true,
+            attributeFilter: ["data-page-loading"],
+            attributeOldValue: true,
+        });
+    });
+    await page
+        .getByLabel("Password", { exact: true })
+        .fill("SyntheticPassword123");
+    await page
+        .getByRole("button", { name: "Show password", exact: true })
+        .click();
+    await page
+        .getByRole("button", { name: "Hide password", exact: true })
+        .click();
+    await page.getByRole("link", { name: "Sign up", exact: true }).click();
+    await expect(page).toHaveURL("/register");
+    await expect(
+        page.getByRole("heading", { name: "Sign up", exact: true }),
+    ).toBeVisible();
+    await expect(page.locator("main")).toHaveAttribute("aria-busy", "false");
+    // A completed navigation must also cancel any delayed overlay timer.
+    await page.waitForTimeout(400);
+    expect(
+        await page.evaluate(
+            () =>
+                (window as Window & { skeletonChanges: unknown[] })
+                    .skeletonChanges,
+        ),
+    ).toEqual([]);
+});
+
 test("statistics replay after actual wheel scrolling", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("[data-campus-stat]").first()).toBeAttached();

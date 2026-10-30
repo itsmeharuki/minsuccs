@@ -14,7 +14,7 @@
     @vite('resources/js/app.tsx')
     @inertiaHead
 </head>
-<body data-page-loading>
+<body>
     @include('partials.page-skeleton')
     @inertia
     <noscript><style>.ccs-page-skeleton{display:none!important}</style></noscript>

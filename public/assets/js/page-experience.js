@@ -1,14 +1,39 @@
 (() => {
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     const selector =
-        "main section:not(.home-hero):not(.college-updates):not([data-counting]), main > div, main article, main .prose-plain, main .grid > a, main .grid > div, main .divide-y > li, main [data-scroll-reveal], footer > div:not(.ccs-band)";
+        "main section:not(.home-hero):not(.college-updates):not([data-counting]), main > div, main article, main .prose-plain, main .grid > a, main .grid > div, main .divide-y > li, main form, main [role=alert], main [data-scroll-reveal], footer > div:not(.ccs-band)";
     const known = new WeakSet();
     const observed = new Set();
     let bootPending = true;
     let settling = false;
     let generation = 0;
     let assetAbort;
+    let pending = false;
+    let showTimer;
+    const skeletonDelay = 300;
     const animations = new WeakMap();
+    function isSurface(el) {
+        const style = getComputedStyle(el);
+        return (
+            parseFloat(style.borderTopLeftRadius) > 0 &&
+            [
+                style.borderTopWidth,
+                style.borderRightWidth,
+                style.borderBottomWidth,
+                style.borderLeftWidth,
+            ].every((width) => parseFloat(width) > 0)
+        );
+    }
+    function hasSurfaceParent(el) {
+        for (
+            let parent = el.parentElement;
+            parent && !parent.matches("main,footer");
+            parent = parent.parentElement
+        ) {
+            if (observed.has(parent) && isSurface(parent)) return true;
+        }
+        return false;
+    }
     function reveal(el) {
         if (el.dataset.scrollState === "visible") return;
         if (document.body.hasAttribute("data-page-loading")) {
@@ -16,11 +41,13 @@
             return;
         }
         el.dataset.scrollState = "visible";
-        // Animate the content blocks rather than a second moving parent around them.
+        // A bordered surface owns its contents so its frame, background and text
+        // move together. Unframed layout wrappers still defer to inner blocks.
         if (
             reduced.matches ||
             el.contains(document.activeElement) ||
-            el.querySelector(selector)
+            hasSurfaceParent(el) ||
+            (!isSurface(el) && el.querySelector(selector))
         )
             return;
         const siblings = [...(el.parentElement?.children || [])].filter(
@@ -95,6 +122,7 @@
         for (const el of nodes) {
             if (
                 known.has(el) ||
+                (el.matches("form") && !isSurface(el)) ||
                 el.closest('[role="dialog"], .ccs-page-skeleton')
             )
                 continue;
@@ -249,21 +277,41 @@
         );
     }
     function loading(on) {
+        clearTimeout(showTimer);
         if (on) {
             generation += 1;
+            pending = true;
             settling = false;
             assetAbort?.abort();
+            // Keep usable content visible for fast navigation and cached assets.
+            showTimer = setTimeout(() => {
+                if (!pending) return;
+                showSkeleton();
+            }, skeletonDelay);
+            return;
+        }
+        pending = false;
+        const wasVisible = document.body.hasAttribute("data-page-loading");
+        if (wasVisible) document.body.removeAttribute("data-page-loading");
+        document.querySelector(".ccs-page-skeleton")?.replaceChildren();
+        realMain()?.setAttribute("aria-busy", "false");
+        if (wasVisible || !bootPending)
+            window.dispatchEvent(new Event("ccs:content-visible"));
+    }
+    function showSkeleton() {
+        if (!realMain() || !document.querySelector(".ccs-page-skeleton"))
+            return;
+        if (!document.body.hasAttribute("data-page-loading")) {
             for (const el of observed) {
                 animations.get(el)?.cancel();
                 el.dataset.scrollState = "pending";
             }
-            captureSkeleton();
         }
-        document.body.toggleAttribute("data-page-loading", on);
-        if (!on)
-            document.querySelector(".ccs-page-skeleton")?.replaceChildren();
-        realMain()?.setAttribute("aria-busy", String(on));
-        if (!on) window.dispatchEvent(new Event("ccs:content-visible"));
+        captureSkeleton();
+        if (!document.querySelector(".ccs-page-skeleton")?.childElementCount)
+            return;
+        document.body.setAttribute("data-page-loading", "");
+        realMain()?.setAttribute("aria-busy", "true");
     }
     function ready() {
         for (const el of observed) {
@@ -273,7 +321,7 @@
             }
         }
         if (settling) return;
-        if (!bootPending && !document.body.hasAttribute("data-page-loading")) {
+        if (!bootPending && !pending) {
             scan(document);
             return;
         }
@@ -286,20 +334,23 @@
                 settling = false;
                 return;
             }
-            captureSkeleton();
-            document.body.setAttribute("data-page-loading", "");
-            main.setAttribute("aria-busy", "true");
+            if (document.body.hasAttribute("data-page-loading"))
+                captureSkeleton();
             assetAbort = new AbortController();
             const signal = assetAbort.signal;
-            const images = [...main.querySelectorAll("img")].filter((img) => {
-                const box = img.getBoundingClientRect();
-                return (
-                    img.loading !== "lazy" &&
-                    !img.complete &&
-                    box.bottom > 0 &&
-                    box.top < innerHeight
-                );
-            });
+            // After navigation the new page is already usable: let its images
+            // load in place instead of covering the page a second time.
+            const images = bootPending
+                ? [...main.querySelectorAll("img")].filter((img) => {
+                      const box = img.getBoundingClientRect();
+                      return (
+                          img.loading !== "lazy" &&
+                          !img.complete &&
+                          box.bottom > 0 &&
+                          box.top < innerHeight
+                      );
+                  })
+                : [];
             const waits = images.map(
                 (img) =>
                     new Promise((resolve) => {
@@ -315,7 +366,7 @@
                         if (img.complete || signal.aborted) done();
                     }),
             );
-            if (document.fonts) waits.push(document.fonts.ready);
+            if (bootPending && document.fonts) waits.push(document.fonts.ready);
             Promise.allSettled(waits).then(() => {
                 if (version !== generation) return;
                 bootPending = false;
@@ -329,7 +380,15 @@
     window.addEventListener("ccs:page-loading", () => loading(true));
     window.addEventListener("ccs:page-ready", ready);
     window.addEventListener("pageshow", (event) => {
-        if (event.persisted) ready();
+        if (event.persisted) {
+            generation += 1;
+            assetAbort?.abort();
+            bootPending = false;
+            settling = false;
+            loading(false);
+            scan(document);
+            revealReadyContent();
+        }
     });
     reduced.addEventListener("change", () => {
         if (reduced.matches) {
@@ -347,7 +406,11 @@
         )
             return;
         queueMicrotask(() => {
-            if (!event.defaultPrevented) loading(true);
+            if (
+                !event.defaultPrevented &&
+                new URL(form.action).pathname !== location.pathname
+            )
+                loading(true);
         });
     });
     // Full-document Laravel pages use the same feedback as Inertia navigation.
@@ -368,8 +431,7 @@
         const url = new URL(a.href);
         if (
             url.origin !== location.origin ||
-            (url.pathname === location.pathname &&
-                url.search === location.search)
+            url.pathname === location.pathname
         )
             return;
         queueMicrotask(() => {
@@ -382,6 +444,7 @@
         if (bootPending && document.querySelector("#app main")) ready();
     });
     function start() {
+        loading(true);
         scan(document);
         mutations.observe(document.body, { childList: true, subtree: true });
         if (
