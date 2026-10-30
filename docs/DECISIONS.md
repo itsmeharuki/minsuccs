@@ -324,3 +324,10 @@ Database deployment is now independent of portal availability: configured produc
 ## ADR 044 - Owner-authorized development CMS identity on production (2026-10-30)
 
 The owner explicitly requested that the production admin match the development account, superseding the earlier no-development-account bootstrap restriction for this one CMS admin only. The private Docker development configuration supplied the existing admin identity and password to the standard ProvisionStaffAccount service over verified SSH stdin. A private SQL backup preceded creation. Production now has exactly one active, verified admin; its password was verified against the supplied development configuration without printing or committing credentials. No super_admin, fines or student accounts were copied. SMTP delivery and public-only portal activation remain pending. The one-Core-admin constraint, audit trail and academic ownership boundaries remain unchanged.
+
+
+## ADR 045 - Production Gmail SMTP and portal activation (2026-10-30)
+
+The owner supplied a Gmail sender and App Password to configure production email and complete the previously requested portal setup. Gmail SMTP authentication with required STARTTLS on port 587 succeeded. A single clearly identified production setup email was submitted through the actual Laravel mailer to the owner-provided sender address and accepted by Gmail; inbox receipt is not independently confirmed. Private environment backups preceded changes and credentials remain outside Git and the public document root.
+
+CCS_PUBLIC_ONLY is now false and encrypted database sessions are enabled. Live Chromium verification confirmed native CMS administrator sign-in, announcements editor access, denial of the separate super_admin area, logout and the visible public registration form without JavaScript errors. No student or academic test record was created. OTP delivery still precedes explicit administrator approval; pending/rejected students remain unable to sign in. The one-Core-admin quota, academic privacy and editorial ownership boundaries remain unchanged.

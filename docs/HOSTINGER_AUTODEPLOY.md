@@ -14,7 +14,7 @@ Until `HOSTINGER_APP_ROOT` and `HOSTINGER_URL` are configured, the deployment jo
 - Dedicated restricted SSH key authentication is verified. GitHub's encrypted `HOSTINGER_SSH_KEY` secret and `HOSTINGER_URL` variable are configured.
 - HTTPS and domain-local web PHP 8.4.27 with the checked required extensions are verified. The minimal version probe was removed. The handler follows [Hostinger's documented method](https://www.hostinger.com/support/4047803-how-to-change-the-php-version-for-subfolders-or-subdomains-in-hostinger/).
 - Private deployment directories exist at `/home/u337314102/domains/cyan-lemur-579967.hostingersite.com/ccs-deploy`.
-- The owner authorized a public-only first launch. Production database setup is now complete; SMTP and portal activation remain pending. The private production environment uses `CCS_PUBLIC_ONLY=true`, file sessions/cache and the existing Statamic content; no production SQLite or development accounts are created. Login, registration, staff/CMS routes and mutations return a temporary availability notice. Deployment can be activated for this mode; successful live acceptance is recorded separately.
+- The owner authorized a public-only first launch. Production database setup, Gmail SMTP authentication and portal activation are complete. See the dated acceptance records below. The private production environment uses `CCS_PUBLIC_ONLY=true`, file sessions/cache and the existing Statamic content; no production SQLite or development accounts are created. Login, registration, staff/CMS routes and mutations return a temporary availability notice. Deployment can be activated for this mode; successful live acceptance is recorded separately.
 
 ## 1. Select the website and database
 
@@ -125,4 +125,10 @@ The initial database contained zero tables. A private SQL backup and paired conf
 
 ## Owner-authorized administrator bootstrap (2026-10-30)
 
-At the owner's explicit request, `admin@minsuccs.test` now exists as the single active, verified production CMS admin with the password from the private development configuration. Creation used the standard staff provisioning service with a pre-change SQL backup and audit entry. No other development accounts or records were imported, and no password was added to this deployment document. The identity is a login identifier; it is not the SMTP sender mailbox. Portal access remains temporarily restricted until production SMTP delivery is configured and verified.
+At the owner's explicit request, `admin@minsuccs.test` now exists as the single active, verified production CMS admin with the password from the private development configuration. Creation used the standard staff provisioning service with a pre-change SQL backup and audit entry. No other development accounts or records were imported, and no password was added to this deployment document. The identity is a login identifier; it is not the SMTP sender mailbox. This bootstrap record preceded SMTP activation; portal access is now enabled as recorded below.
+
+## Production SMTP and portal activation (2026-10-30)
+
+Gmail SMTP is configured only in the private production environment using `smtp.gmail.com:587`, STARTTLS and the owner-provided App Password. Authentication with required TLS succeeded. The production Laravel mailer submitted one clearly identified setup email to the owner's sender address and Gmail accepted it; inbox receipt has not been independently confirmed. No SMTP credential is stored in Git.
+
+`CCS_PUBLIC_ONLY=false` now opens the portal. Sessions use the existing MySQL database with encryption and secure cookies. Live browser checks verified admin sign-in to the native CMS overview, announcements editor access (200), denial of the super-admin area (403), logout, and the visible registration form (200), with no JavaScript errors. The public site remains available and private environment paths remain blocked. No synthetic student registration or academic record was created for testing. The OTP verification and subsequent administrator-approval requirements remain unchanged.
