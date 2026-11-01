@@ -33,7 +33,7 @@ class StudentRegistrationTest extends TestCase
 
     private function data(array $changes = []): array
     {
-        return [...['student_number' => 'QA-2026-001', 'first_name' => 'Ana', 'last_name' => 'Dela Cruz', 'middle_name' => 'Maria', 'email' => 'ana@example.test', 'year_level' => 2, 'section' => 'BSIT-2A', 'password' => 'SecurePass123456', 'password_confirmation' => 'SecurePass123456'], ...$changes];
+        return [...['student_number' => 'QA-2026-001', 'first_name' => 'Ana', 'last_name' => 'Dela Cruz', 'middle_name' => 'Maria', 'email' => 'ana@minsu.edu.ph', 'year_level' => 2, 'section' => 'BSIT-2A', 'password' => 'SecurePass123456', 'password_confirmation' => 'SecurePass123456'], ...$changes];
     }
 
     private function begin(array $changes = []): array
@@ -50,7 +50,44 @@ class StudentRegistrationTest extends TestCase
         [, $code] = $this->begin($changes);
         $this->post('/register/verify', ['code' => $code])->assertRedirect('/register/verify');
 
-        return User::where('email', $changes['email'] ?? 'ana@example.test')->firstOrFail();
+        return User::where('email', $changes['email'] ?? 'ana@minsu.edu.ph')->firstOrFail();
+    }
+
+    public function test_registration_rejects_other_domains_before_sending_otp(): void
+    {
+        foreach (['ana@gmail.com', 'ana@yahoo.com', 'ana@students.minsu.edu.ph', 'ana@minsu.edu.ph.evil.test', 'ana@notminsu.edu.ph'] as $email) {
+            $this->post('/register', $this->data(['email' => $email]))
+                ->assertSessionHasErrors(['email' => 'Use your @minsu.edu.ph email address.']);
+        }
+
+        Mail::assertNothingSent();
+        $this->assertDatabaseCount('student_registrations', 0);
+        $this->assertDatabaseCount('users', 0);
+        $this->assertDatabaseCount('students', 0);
+    }
+
+    public function test_school_email_is_normalized_before_otp_delivery(): void
+    {
+        [$draft] = $this->begin(['email' => '  Ana@MinSU.EDU.PH  ']);
+
+        $this->assertSame('ana@minsu.edu.ph', $draft->payload['email']);
+        Mail::assertSent(StudentVerificationCode::class, fn ($mail) => $mail->hasTo('ana@minsu.edu.ph'));
+    }
+
+    public function test_legacy_non_school_draft_cannot_resend_or_finish_registration(): void
+    {
+        [$draft, $code] = $this->begin();
+        $draft->update(['payload' => [...$draft->payload, 'email' => 'legacy@gmail.com']]);
+        $this->travel(61)->seconds();
+
+        $this->post('/register/resend')->assertSessionHasErrors('email');
+        $this->post('/register/verify', ['code' => $code])->assertSessionHasErrors('code');
+
+        Mail::assertSent(StudentVerificationCode::class, 1);
+        $this->assertDatabaseCount('users', 0);
+        $this->assertDatabaseCount('students', 0);
+        $this->assertNull($draft->fresh()->verified_at);
+        $this->assertGuest();
     }
 
     public function test_registration_rejects_years_outside_first_through_fourth(): void
@@ -77,9 +114,9 @@ class StudentRegistrationTest extends TestCase
         $this->assertDatabaseCount('students', 0);
         $this->assertTrue(Hash::check($code, $draft->otp_hash));
         $raw = DB::table('student_registrations')->value('payload');
-        $this->assertStringNotContainsString('ana@example.test', $raw);
+        $this->assertStringNotContainsString('ana@minsu.edu.ph', $raw);
         $this->assertStringNotContainsString('SecurePass123456', $raw);
-        $this->get('/register/verify')->assertInertia(fn (Assert $p) => $p->where('email', 'a***@example.test')->missing('code')->missing('payload'));
+        $this->get('/register/verify')->assertInertia(fn (Assert $p) => $p->where('email', 'a***@minsu.edu.ph')->missing('code')->missing('payload'));
         Mail::assertSent(StudentVerificationCode::class, 1);
         $this->assertSame('MinSU CCS email verification', Mail::sent(StudentVerificationCode::class)->first()->envelope()->subject);
     }
@@ -186,7 +223,7 @@ class StudentRegistrationTest extends TestCase
     {
         [$first,$firstCode] = $this->begin();
         $this->flushSession();
-        [$second,$secondCode] = $this->begin(['email' => 'other@example.test']);
+        [$second,$secondCode] = $this->begin(['email' => 'other@minsu.edu.ph']);
         $this->withSession(['registration_id' => $first->id])->post('/register/verify', ['code' => $firstCode])->assertRedirect();
         $this->withSession(['registration_id' => $second->id])->post('/register/verify', ['code' => $secondCode])->assertSessionHasErrors('code');
         $this->assertDatabaseCount('users', 1);

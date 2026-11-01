@@ -87,6 +87,34 @@ Review pending migrations before pushing: a committed migration's `up()` method 
 
 ## Operations
 
+### Brevo SMTP and school email registration (2026-11-02)
+
+Production mail credentials belong in `ccs-deploy/shared/.env`, not local `.env.docker`, the public directory, or the GitHub release. Preserve the existing application key and database settings. Back up the private environment before changing only the mail values:
+
+```dotenv
+MAIL_MAILER=smtp
+MAIL_SCHEME=smtp
+MAIL_HOST=smtp-relay.brevo.com
+MAIL_PORT=587
+MAIL_USERNAME="YOUR_BREVO_SMTP_LOGIN"
+MAIL_PASSWORD="YOUR_NEW_BREVO_SMTP_KEY"
+MAIL_FROM_ADDRESS="YOUR_VERIFIED_SENDER_EMAIL"
+MAIL_FROM_NAME="MinSU CCS"
+```
+
+Use the SMTP key rather than an API key; replace any exposed key privately. Remove an old `MAIL_URL` if present, since it can override individual SMTP settings. The verified sender is separate from the student address restriction and need not use the school domain. Authenticate a domain you control before adopting a sender on that domain.
+
+After editing the production environment, refresh configuration with the installed PHP 8.4 wrapper from the `ccs-deploy` directory:
+
+```sh
+/opt/alt/php84/usr/bin/php console.php config:clear
+/opt/alt/php84/usr/bin/php console.php config:cache
+```
+
+Push the reviewed application changes to `main` to build and deploy the new registration UI and backend rules. The existing pipeline preserves `shared/.env` and refreshes caches; committing local credentials will not configure production. Existing production Gmail SMTP remains in use until an operator explicitly switches the private environment to Brevo. No production Brevo delivery has been verified by this change.
+
+Acceptance: Gmail and lookalike domains show a red email field/instruction and disable Sign up; an exact `@minsu.edu.ph` address clears the warning. The server independently rejects other domains before sending OTP. Legacy unverified drafts with other domains cannot resend or complete verification and must restart with a school address. Existing accounts and staff sign-in remain valid. Verify actual inbox delivery using an authorized school mailbox, then confirm that verification leaves the student pending administrator approval. SMTP acceptance alone does not confirm inbox receipt.
+
 Use the wrapper rather than the release's bare Artisan entry point, so CLI and HTTP agree on `public_path()`:
 
 ```sh

@@ -77,7 +77,7 @@ const fields: Array<{
     {
         key: "email",
         label: "Email address",
-        placeholder: "you@example.com",
+        placeholder: "you@minsu.edu.ph",
         icon: Mail,
         type: "email",
         autoComplete: "email",
@@ -117,6 +117,10 @@ export default function Register() {
         password_confirmation: "",
         website: "",
     });
+    const normalizedEmail = form.data.email.trim().toLowerCase();
+    const schoolEmailValid = /^[^\s@]+@minsu\.edu\.ph$/.test(normalizedEmail);
+    const emailDomainInvalid =
+        normalizedEmail.includes("@") && !schoolEmailValid;
     const renderField = (key: TextField | "year_level") => {
         const { icon: Icon, ...field } = fields.find(
             (field) => field.key === key,
@@ -189,13 +193,24 @@ export default function Register() {
                                     field.type === "password" ? 12 : undefined
                                 }
                                 value={form.data[key]}
-                                aria-invalid={!!form.errors[key] || undefined}
-                                onChange={(event) =>
+                                aria-invalid={
+                                    !!form.errors[key] ||
+                                    (key === "email" && emailDomainInvalid) ||
+                                    undefined
+                                }
+                                aria-describedby={
+                                    key === "email"
+                                        ? "email-domain-hint"
+                                        : undefined
+                                }
+                                onChange={(event) => {
+                                    if (key === "email")
+                                        form.clearErrors("email");
                                     form.setData(
                                         key as TextField,
                                         event.target.value,
-                                    )
-                                }
+                                    );
+                                }}
                             />
                         )}
                         {passwordKey && (
@@ -222,6 +237,15 @@ export default function Register() {
                             </Button>
                         )}
                     </div>
+                    {key === "email" && (
+                        <p
+                            id="email-domain-hint"
+                            className={`mt-2 text-xs ${emailDomainInvalid ? "font-medium text-destructive" : "text-muted-foreground"}`}
+                            role={emailDomainInvalid ? "alert" : undefined}
+                        >
+                            Use your @minsu.edu.ph email address.
+                        </p>
+                    )}
                 </Field>
             </div>
         );
@@ -237,6 +261,7 @@ export default function Register() {
                 data-registration-form
                 onSubmit={(event) => {
                     event.preventDefault();
+                    if (!schoolEmailValid) return;
                     form.post("/register", {
                         onFinish: () =>
                             form.reset("password", "password_confirmation"),
@@ -296,7 +321,7 @@ export default function Register() {
                 <div className="space-y-3 pt-1">
                     <Button
                         type="submit"
-                        disabled={form.processing}
+                        disabled={form.processing || !schoolEmailValid}
                         className="h-11 w-full"
                     >
                         {form.processing ? "Signing up…" : "Sign up"}

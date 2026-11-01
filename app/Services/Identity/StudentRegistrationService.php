@@ -70,6 +70,7 @@ final class StudentRegistrationService
                     return 'The verification code is incorrect.';
                 }
                 $data = $registration->payload;
+                $this->requireSchoolEmail($data['email'], 'code');
                 if (User::where('email', $data['email'])->exists() || Student::where('student_number', $data['student_number'])->exists()) {
                     return 'An account with this email or student ID already exists. Contact the college administrator.';
                 }
@@ -96,6 +97,7 @@ final class StudentRegistrationService
 
     private function sendCode(StudentRegistration $registration, string $email): void
     {
+        $this->requireSchoolEmail($email);
         do {
             $code = (string) random_int(100000, 999999);
         } while ($registration->otp_hash && Hash::check($code, $registration->otp_hash));
@@ -110,6 +112,13 @@ final class StudentRegistrationService
         $registration->sent_at = now();
         $registration->attempts = 0;
         $registration->save();
+    }
+
+    private function requireSchoolEmail(string $email, string $field = 'email'): void
+    {
+        if (! Str::endsWith(strtolower(trim($email)), '@minsu.edu.ph')) {
+            throw ValidationException::withMessages([$field => 'Use your @minsu.edu.ph email address. Start a new registration with your school email.']);
+        }
     }
 
     private function limitEmails(string $hash): void
