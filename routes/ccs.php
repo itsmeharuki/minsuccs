@@ -44,8 +44,8 @@ Route::middleware(['auth', 'role:student'])->prefix('student')->group(function (
     Route::get('/grades', [PortalController::class, 'grades']);
     Route::get('/fines', [PortalController::class, 'fines']);
     Route::get('/profile', [PortalController::class, 'profile']);
-    Route::post('/profile/avatar', [PortalController::class, 'updateAvatar']);
-    Route::delete('/profile/avatar', [PortalController::class, 'destroyAvatar']);
+    Route::post('/profile/avatar', [PortalController::class, 'updateAvatar'])->middleware('throttle:10,1,avatar:');
+    Route::delete('/profile/avatar', [PortalController::class, 'destroyAvatar'])->middleware('throttle:10,1,avatar:');
     Route::get('/settings', [PortalController::class, 'settings']);
     Route::get('/{kind}', [PortalController::class, 'content'])->where('kind', 'announcements|events');
     Route::get('/{kind}/{slug}', [PortalController::class, 'detail'])->where('kind', 'announcements|events');

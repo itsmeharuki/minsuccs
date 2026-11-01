@@ -44,6 +44,7 @@ class AuthController
         }
         RateLimiter::clear($key);
         $request->session()->regenerate();
+        $request->session()->put('password_hash_'.Auth::getDefaultDriver(), Auth::guard()->hashPasswordForCookie($request->user()->getAuthPassword()));
 
         return $request->user()->role === 'student' ? redirect($request->user()->homePath()) : Inertia::location($request->user()->homePath());
     }

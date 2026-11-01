@@ -10,6 +10,7 @@ use App\Domain\Content\Contracts\PageReader;
 use App\Domain\Fines\StudentFines;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 
 class PortalController
@@ -55,22 +56,27 @@ class PortalController
     public function updateAvatar(Request $request)
     {
         $request->validate([
-            'avatar' => ['required', 'image', 'mimes:jpeg,png,webp,jpg', 'max:5120'],
+            'avatar' => ['required', 'image', 'mimes:jpeg,png,webp,jpg', 'extensions:jpeg,png,webp,jpg', 'max:5120', 'dimensions:max_width=2048,max_height=2048'],
         ]);
 
         $user = $request->user();
 
-        if ($user->avatar && Storage::disk('public')->exists($user->avatar)) {
-            Storage::disk('public')->delete($user->avatar);
-        }
-
+        $previous = $user->avatar;
         $file = $request->file('avatar');
-        $ext = $file->getClientOriginalExtension() ?: 'webp';
-        $filename = $user->id.'_'.time().'.'.$ext;
+        // Derive the extension from validated bytes, never the client filename.
+        $filename = Str::uuid().'.'.$file->extension();
+        $path = Storage::disk('public')->putFileAs('avatars', $file, $filename);
+        abort_unless($path, 503, 'Unable to save your profile picture. Please try again.');
 
-        Storage::disk('public')->putFileAs('avatars', $file, $filename);
-
-        $user->forceFill(['avatar' => 'avatars/'.$filename])->save();
+        try {
+            $user->forceFill(['avatar' => $path])->saveOrFail();
+        } catch (\Throwable $exception) {
+            Storage::disk('public')->delete($path);
+            throw $exception;
+        }
+        if ($previous && $previous !== $path) {
+            Storage::disk('public')->delete($previous);
+        }
 
         return back()->with('success', 'Profile picture updated successfully.');
     }

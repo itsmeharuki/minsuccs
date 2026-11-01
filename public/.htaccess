@@ -8,6 +8,8 @@
     # Uploaded image metadata and hidden files are not public downloads.
     RewriteRule (^|/)\.(?!well-known/) - [F,L]
     RewriteRule \.(?:ya?ml|md|log|env)$ - [F,L,NC]
+    # Public uploads must never be executed as scripts, including legacy files.
+    RewriteRule ^storage/.*\.(?:php[0-9]*|phtml|phar|cgi|pl|py|sh|shtml)(?:[./]|$) - [F,L,NC]
 
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .

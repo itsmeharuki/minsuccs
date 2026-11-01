@@ -2,10 +2,23 @@
 
 namespace Tests;
 
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 
 abstract class TestCase extends BaseTestCase
 {
+    public function actingAs(Authenticatable $user, $guard = null)
+    {
+        $guard ??= config('auth.defaults.guard');
+        // Switching synthetic identities represents a fresh browser login.
+        // Same-user calls retain the hash so stale-session tests remain meaningful.
+        if (auth()->guard($guard)->id() !== $user->getAuthIdentifier()) {
+            $this->app['session.store']->forget('password_hash_'.$guard);
+        }
+
+        return parent::actingAs($user, $guard);
+    }
+
     public function createApplication()
     {
         $app = parent::createApplication();
