@@ -136,4 +136,10 @@ printf '%s\n' "$sha" > "$base/deployed-commit"
 printf '%s\n' "$mode" > "$base/deployment-mode"
 maintenance=0
 trap - ERR
+# Compaction takes the same lock independently, after all live checks pass.
+flock -u 9
+if ! bash "$release/deploy/hostinger/compact-releases.sh" "$base" --apply; then
+    echo 'Release compaction needs review; the verified deployment remains active.' >&2
+fi
+
 echo "Deployed $sha to $url ($mode mode). Deployment backups are private."
