@@ -96,7 +96,15 @@ function SidebarContent({
             <div className="workspace-sidebar-foot">
                 <div className="workspace-person">
                     <span className="workspace-avatar" aria-hidden="true">
-                        {initials}
+                        {auth.user?.avatar ? (
+                            <img
+                                src={auth.user.avatar}
+                                alt=""
+                                className="size-full rounded-full object-cover"
+                            />
+                        ) : (
+                            initials
+                        )}
                     </span>
                     <span>
                         <strong>{auth.user?.name}</strong>

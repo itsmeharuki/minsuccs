@@ -418,3 +418,6 @@ ADR 057 production follow-up: enforce the school domain again before OTP sends a
 The owner requested explicit public-site return links on mobile sign-in and registration/OTP/status pages, overview/public-site links in the student workspace, and a school email sign-in example. Existing authorized staff credentials remain accepted.
 
 The owner clarified that My grades and My fines must display "This page is under construction" in the UI only. The React student page renders a construction panel with return navigation for those two sections. Backend controllers, services, record props, authorization, database records and Statamic ownership remain unchanged. This is a visual placeholder, not a backend access restriction. No environment flags are required. Earlier uncommitted backend maintenance flags and their tests were removed.
+
+
+ADR 058 avatar follow-up: the shared student sidebar footer now renders the current authenticated user's uploaded avatar, matching the header, and falls back to initials when no avatar is set. The same component serves desktop navigation and the mobile drawer. This is a UI-only correction; upload handling, authorization, academic privacy and Statamic boundaries are unchanged.
