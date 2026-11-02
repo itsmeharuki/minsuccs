@@ -83,7 +83,8 @@ function SidebarContent({
                         )}
                         <Link
                             href={`/student/${key}`}
-                            prefetch
+                            prefetch={["hover", "click"]}
+                            cacheFor="10s"
                             onClick={onNavigate}
                             aria-current={section === key ? "page" : undefined}
                         >
@@ -199,6 +200,8 @@ export default function PortalLayout({
                             </a>
                             <Link
                                 href="/student/profile"
+                                prefetch={["hover", "click"]}
+                                cacheFor="10s"
                                 className="workspace-topbar-person"
                                 aria-label="View your student profile"
                             >

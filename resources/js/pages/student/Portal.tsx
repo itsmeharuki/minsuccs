@@ -128,7 +128,9 @@ export default function Portal({
     return (
         <PortalLayout section={section}>
             {!record && section !== "dashboard" && (
-                <div className="workspace-heading">
+                <div
+                    className={`workspace-heading${section === "profile" ? " student-profile-heading" : ""}`}
+                >
                     <PageHeader
                         title={
                             section === "dashboard"
@@ -432,9 +434,9 @@ export default function Portal({
                 </Panel>
             )}
             {section === "profile" && (
-                <Panel className="max-w-2xl">
+                <Panel className="student-profile-panel mx-auto w-full max-w-3xl">
                     <ProfileAvatarEditor user={auth.user} />
-                    <dl className="mt-6 divide-y border-y">
+                    <dl className="student-profile-details mt-8 grid gap-3 sm:grid-cols-2">
                         {[
                             ["Student number", profile?.student_number],
                             ["Program", profile?.program],
@@ -443,7 +445,7 @@ export default function Portal({
                         ].map(([term, value]) => (
                             <div
                                 key={String(term)}
-                                className="grid gap-1 py-3 sm:grid-cols-[10rem_1fr]"
+                                className="grid gap-2 rounded-xl border bg-stone-50/60 px-4 py-5 text-center"
                             >
                                 <dt className="text-sm text-muted-foreground">
                                     {term}
@@ -454,7 +456,7 @@ export default function Portal({
                             </div>
                         ))}
                     </dl>
-                    <p className="mt-4 text-sm text-muted-foreground">
+                    <p className="mx-auto mt-6 max-w-lg text-center text-xs leading-relaxed text-muted-foreground">
                         For corrections to your institutional details, contact
                         your authorized college administrator.
                     </p>

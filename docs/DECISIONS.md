@@ -421,3 +421,16 @@ The owner clarified that My grades and My fines must display "This page is under
 
 
 ADR 058 avatar follow-up: the shared student sidebar footer now renders the current authenticated user's uploaded avatar, matching the header, and falls back to initials when no avatar is set. The same component serves desktop navigation and the mobile drawer. This is a UI-only correction; upload handling, authorization, academic privacy and Statamic boundaries are unchanged.
+
+
+## ADR 059 - Refined student interface and mobile navigation (2026-11-02)
+
+The owner requested a cleaner, modern student-only interface preserving the yellow/orange theme. Scoped student CSS refines neutral surfaces, card hierarchy, spacing, navigation, avatars and responsive layouts without affecting public/staff/CMS styling. Dashboard grades/fines cards now accurately advertise their UI construction state rather than promise available records. Mobile bottom navigation provides Overview, Updates, Events and Profile, while the existing accessible drawer retains all destinations. Bottom padding accounts for the navigation and device safe area; reduced-motion settings suppress optional motion. No authorization, database, OTP, academic ownership or Statamic boundary changes are made.
+
+
+ADR 059 owner refinement: remove the mobile bottom navigation and its reserved space; the existing hamburger drawer remains the sole mobile menu. Center the profile card, enlarged avatar, name, role, email and upload controls; institutional details use centered responsive cards. Additional scoped spacing, touch targets and focus styles preserve the clean orange/yellow direction. This supersedes the earlier bottom-navigation choice. Avatar upload logic, backend records, authorization and Statamic boundaries remain unchanged.
+
+
+## ADR 060 - Faster student navigation feedback (2026-11-02)
+
+The owner requested smoother navigation throughout the student portal. Existing scroll/surface entrances now use a student-scoped 200ms, 6px, no-blur animation with no stagger instead of the shared 620ms treatment. Public and staff motion timing is unchanged; reduced-motion, complete-surface ownership and slow-request loading behavior remain intact. Student menu/dashboard links prefetch on hover or touch with a short ten-second in-memory lifetime; no mount-time bulk fetch or persistent academic cache is introduced. Pending menu links use Inertia's data-loading state for immediate feedback. The grades motion regression follows the owner-approved construction panel and checks the shorter duration. Backend authorization, records, OTP and Statamic ownership remain unchanged.

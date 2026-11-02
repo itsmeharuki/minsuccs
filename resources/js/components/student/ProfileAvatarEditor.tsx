@@ -25,7 +25,9 @@ export default function ProfileAvatarEditor({ user }: { user: User | null }) {
 
     const processFile = async (file: File) => {
         if (!file.type.startsWith("image/")) {
-            setErrorMessage("Please select a valid image file (PNG, JPG, or WebP).");
+            setErrorMessage(
+                "Please select a valid image file (PNG, JPG, or WebP).",
+            );
             return;
         }
 
@@ -114,7 +116,7 @@ export default function ProfileAvatarEditor({ user }: { user: User | null }) {
     };
 
     return (
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+        <div className="student-profile-identity flex flex-col items-center gap-5 text-center">
             {/* Avatar container with drag-and-drop & camera action */}
             <div className="relative group shrink-0">
                 <div
@@ -126,7 +128,7 @@ export default function ProfileAvatarEditor({ user }: { user: User | null }) {
                     onDrop={handleDrop}
                     onClick={() => !isUploading && inputRef.current?.click()}
                     className={cn(
-                        "relative flex size-20 sm:size-24 cursor-pointer items-center justify-center overflow-hidden rounded-full border-2 transition-all shadow-sm select-none",
+                        "relative flex size-28 cursor-pointer items-center justify-center overflow-hidden rounded-full border-2 transition-all shadow-sm select-none sm:size-32",
                         isDragging
                             ? "border-ccs-green bg-ccs-green-soft ring-4 ring-ccs-green/20"
                             : "border-border hover:border-ccs-green/60 hover:ring-3 hover:ring-ccs-green/15",
@@ -196,21 +198,21 @@ export default function ProfileAvatarEditor({ user }: { user: User | null }) {
             </div>
 
             {/* Profile info & action controls */}
-            <div className="flex-1 min-w-0">
-                <div className="flex flex-wrap items-baseline gap-2">
-                    <h2 className="truncate text-xl font-semibold">
+            <div className="w-full min-w-0">
+                <div className="flex flex-col items-center gap-2">
+                    <h2 className="break-words text-2xl font-semibold tracking-tight">
                         {user?.name}
                     </h2>
-                    <span className="rounded-full bg-ccs-green-soft px-2.5 py-0.5 text-xs font-medium text-ccs-green-deep">
+                    <span className="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-medium text-amber-800">
                         Student
                     </span>
                 </div>
-                <p className="truncate text-sm text-muted-foreground">
+                <p className="mt-3 break-words text-sm text-muted-foreground">
                     {user?.email}
                 </p>
 
                 {/* Optimization status & actions */}
-                <div className="mt-3 flex flex-wrap items-center gap-2">
+                <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
                     {optimizedResult ? (
                         <>
                             <div className="flex items-center gap-1.5 text-xs font-medium text-ccs-green-deep bg-ccs-green-soft px-2.5 py-1 rounded-md border border-ccs-green/20">
@@ -222,7 +224,7 @@ export default function ProfileAvatarEditor({ user }: { user: User | null }) {
                                 </span>
                             </div>
 
-                            <div className="flex items-center gap-2 w-full sm:w-auto mt-1 sm:mt-0">
+                            <div className="mt-1 flex w-full items-center justify-center gap-2 sm:mt-0 sm:w-auto">
                                 <Button
                                     variant="green"
                                     size="sm"
@@ -255,7 +257,7 @@ export default function ProfileAvatarEditor({ user }: { user: User | null }) {
                             </div>
                         </>
                     ) : (
-                        <div className="flex flex-wrap items-center gap-2">
+                        <div className="flex flex-wrap items-center justify-center gap-2">
                             <Button
                                 variant="outline"
                                 size="sm"

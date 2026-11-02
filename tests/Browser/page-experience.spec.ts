@@ -3,7 +3,11 @@ import { test, expect } from "@playwright/test";
 test.use({ reducedMotion: "no-preference" });
 
 for (const view of [
-    { label: "My grades", path: "grades", surface: '[role="alert"]' },
+    {
+        label: "My grades",
+        path: "grades",
+        surface: 'section[aria-labelledby="maintenance-title"]',
+    },
     { label: "Account settings", path: "settings", surface: "form" },
 ]) {
     test(`student navigation animates borders and contents together on ${view.path}`, async ({
@@ -59,17 +63,24 @@ for (const view of [
             .poll(() => panel.evaluate((node) => node.getAnimations().length))
             .toBe(1);
         expect(
-            await panel.evaluate(
-                (node) =>
-                    node
-                        .getAnimations({ subtree: true })
-                        .filter(
-                            (animation) =>
-                                (animation.effect as KeyframeEffect).target !==
-                                node,
-                        ).length,
+            await panel.evaluate((node) =>
+                Number(node.getAnimations()[0].effect?.getTiming().duration),
             ),
-        ).toBe(0);
+        ).toBe(200);
+        await expect
+            .poll(() =>
+                panel.evaluate(
+                    (node) =>
+                        node
+                            .getAnimations({ subtree: true })
+                            .filter(
+                                (animation) =>
+                                    (animation.effect as KeyframeEffect)
+                                        .target !== node,
+                            ).length,
+                ),
+            )
+            .toBe(0);
         await page.emulateMedia({ reducedMotion: "reduce" });
         await expect
             .poll(() =>

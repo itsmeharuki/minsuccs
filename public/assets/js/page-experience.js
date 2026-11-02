@@ -53,6 +53,7 @@
         const siblings = [...(el.parentElement?.children || [])].filter(
             (node) => node.matches(selector),
         );
+        const student = Boolean(el.closest(".student-workspace"));
         const stagger =
             siblings.length > 1 ? Math.min(siblings.indexOf(el), 3) * 65 : 0;
         animations.get(el)?.cancel();
@@ -61,19 +62,19 @@
             el.animate(
                 [
                     {
-                        opacity: 0.15,
-                        transform: `translateY(${innerWidth < 640 ? 18 : 26}px)`,
-                        filter: "blur(2px)",
+                        opacity: student ? 0.8 : 0.15,
+                        transform: `translateY(${student ? 6 : innerWidth < 640 ? 18 : 26}px)`,
+                        filter: student ? "none" : "blur(2px)",
                     },
                     {
                         opacity: 1,
                         transform: "translateY(0)",
-                        filter: "blur(0)",
+                        filter: student ? "none" : "blur(0)",
                     },
                 ],
                 {
-                    duration: 620,
-                    delay: Math.max(0, stagger),
+                    duration: student ? 200 : 620,
+                    delay: student ? 0 : Math.max(0, stagger),
                     easing: "cubic-bezier(.22,1,.36,1)",
                     fill: "backwards",
                 },

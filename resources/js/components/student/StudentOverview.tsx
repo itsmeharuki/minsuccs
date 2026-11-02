@@ -1,12 +1,16 @@
 import { Link, usePage } from "@inertiajs/react";
-import { ArrowRight } from "lucide-react";
-import { ContentCards, Panel, TextLink, peso } from "@/components/shared";
+import {
+    ArrowRight,
+    GraduationCap,
+    ReceiptText,
+    Megaphone,
+} from "lucide-react";
+import { ContentCards, Panel, TextLink } from "@/components/shared";
 import type { ContentList, Shared, StudentFineSummary } from "@/types";
 
 export default function StudentOverview({
     announcements,
     events,
-    fineSummary,
 }: {
     announcements?: ContentList;
     events?: ContentList;
@@ -22,8 +26,8 @@ export default function StudentOverview({
                     </p>
                     <h1>Hello, {auth.user?.name.split(" ")[0]}.</h1>
                     <p>
-                        Your academic records, student fines and college
-                        updates, all in one place.
+                        Stay connected with your college. Find the latest
+                        updates and manage your student profile here.
                     </p>
                 </div>
                 <div className="student-welcome-aside">
@@ -43,11 +47,16 @@ export default function StudentOverview({
                     href="/student/grades"
                     className="workspace-quick-card workspace-quick-primary"
                     aria-label="View my grades"
-                    prefetch
+                    prefetch={["hover", "click"]}
+                    cacheFor="10s"
                 >
+                    <div className="student-card-top">
+                        <GraduationCap aria-hidden="true" />
+                        <span>Coming soon</span>
+                    </div>
                     <small>Academic records</small>
                     <strong>My grades</strong>
-                    <p>Review the grades released to your account.</p>
+                    <p>Your grades page is under construction.</p>
                     <span>
                         View my grades <ArrowRight aria-hidden="true" />
                     </span>
@@ -56,15 +65,16 @@ export default function StudentOverview({
                     href="/student/fines"
                     className="workspace-quick-card student-fines-card"
                     aria-label="View my fines"
-                    prefetch
+                    prefetch={["hover", "click"]}
+                    cacheFor="10s"
                 >
-                    <small>Outstanding fines</small>
-                    <strong>{peso(fineSummary?.unpaid_total ?? 0)}</strong>
-                    <p>
-                        {fineSummary?.unpaid_count
-                            ? `${fineSummary.unpaid_count} unpaid ${fineSummary.unpaid_count === 1 ? "record" : "records"}`
-                            : "No unpaid fines on your account."}
-                    </p>
+                    <div className="student-card-top">
+                        <ReceiptText aria-hidden="true" />
+                        <span>Coming soon</span>
+                    </div>
+                    <small>Student charges</small>
+                    <strong>My fines</strong>
+                    <p>Your fines page is under construction.</p>
                     <span>
                         View my fines <ArrowRight aria-hidden="true" />
                     </span>
@@ -73,8 +83,13 @@ export default function StudentOverview({
                     href="/student/announcements"
                     className="workspace-quick-card student-announcements-card"
                     aria-label="View announcements"
-                    prefetch
+                    prefetch={["hover", "click"]}
+                    cacheFor="10s"
                 >
+                    <div className="student-card-top">
+                        <Megaphone aria-hidden="true" />
+                        <span>College updates</span>
+                    </div>
                     <small>College announcements</small>
                     <strong>{announcements?.total ?? 0}</strong>
                     <p>Published updates available to you.</p>
