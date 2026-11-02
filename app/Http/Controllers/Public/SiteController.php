@@ -17,7 +17,7 @@ class SiteController
 
     public function home(): Response
     {
-        return Inertia::render('public/Home', [
+        return $this->render('public/Home', [
             'announcements' => $this->announcements->announcements(),
             'news' => $this->news->news(),
             'events' => $this->events->events(),
@@ -32,7 +32,7 @@ class SiteController
     {
         $request->validate(['q' => ['nullable', 'string', 'max:120'], 'page' => ['nullable', 'integer', 'min:1']]);
 
-        return Inertia::render('public/Listing', ['kind' => $kind, 'records' => $pages->listing($kind, search: $request->string('q')->toString(), page: $request->integer('page', 1)), 'search' => $request->string('q')->toString(), 'introPage' => $pages->find('pages', $kind)]);
+        return $this->render('public/Listing', ['kind' => $kind, 'records' => $pages->listing($kind, search: $request->string('q')->toString(), page: $request->integer('page', 1)), 'search' => $request->string('q')->toString(), 'introPage' => $pages->find('pages', $kind)]);
     }
 
     public function detail(PageReader $pages, string $kind, string $slug): Response
@@ -40,11 +40,28 @@ class SiteController
         $record = $pages->find($kind, $slug);
         abort_unless($record, 404);
 
-        return Inertia::render('public/Detail', ['record' => $record]);
+        return $this->render('public/Detail', ['record' => $record]);
     }
 
     public function page(PageReader $pages, string $slug): Response
     {
-        return Inertia::render('public/Information', ['slug' => $slug, 'record' => $pages->find('pages', $slug)]);
+        return $this->render('public/Information', ['slug' => $slug, 'record' => $pages->find('pages', $slug)]);
+    }
+
+    private function render(string $component, array $props): Response
+    {
+        return Inertia::render($component, [
+            ...$props,
+            'publicUpdates' => function () use ($props) {
+                $announcement = ($props['announcements'] ?? $this->announcements->announcements())['items'][0] ?? null;
+                $event = ($props['events'] ?? $this->events->events())['items'][0] ?? null;
+
+                return collect([$announcement, $event])->filter()->map(fn ($item) => [
+                    'kind' => $item->kind,
+                    'title' => $item->title,
+                    'url' => '/'.$item->kind.'/'.rawurlencode($item->slug),
+                ])->values()->all();
+            },
+        ]);
     }
 }
