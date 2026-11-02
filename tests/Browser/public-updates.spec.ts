@@ -59,6 +59,31 @@ test("public update banner links to CMS content above navigation without a foote
             (element) => getComputedStyle(element).backgroundImage,
         ),
     ).toContain("linear-gradient");
+    expect(
+        await banner.evaluate((element) => ({
+            loop: getComputedStyle(element).animationIterationCount,
+            sheen: getComputedStyle(element, "::before")
+                .animationIterationCount,
+        })),
+    ).toEqual({ loop: "infinite", sheen: "infinite" });
+    const updateLink = banner.getByRole("link").first();
+    await updateLink.hover();
+    await expect(updateLink).toHaveCSS("color", "rgb(50, 27, 8)");
+    await expect
+        .poll(() =>
+            updateLink.evaluate(
+                (element) => getComputedStyle(element, "::before").opacity,
+            ),
+        )
+        .toBe("1");
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect(banner).toHaveCSS("animation-name", "none");
+    expect(
+        await banner.evaluate(
+            (element) => getComputedStyle(element, "::before").animationName,
+        ),
+    ).toBe("none");
+    await page.emulateMedia({ reducedMotion: "no-preference" });
     const bannerBounds = await banner.boundingBox();
     const navbarTop = await page
         .locator("header nav")

@@ -36,7 +36,7 @@ export default function PublicLayout({
                 {publicUpdates.length ? (
                     <aside
                         aria-label="College updates"
-                        className="border-b border-orange-400/30 bg-linear-to-r from-orange-400 to-yellow-300 text-orange-950"
+                        className="public-updates-banner border-b border-orange-400/30"
                     >
                         <div className="container-page grid divide-y divide-orange-950/10 sm:flex sm:divide-x sm:divide-y-0">
                             {publicUpdates.map(({ kind, title, url }) => {
@@ -48,7 +48,7 @@ export default function PublicLayout({
                                     <Link
                                         key={kind}
                                         href={url}
-                                        className="group flex min-h-11 min-w-0 flex-1 items-center gap-2.5 py-2 text-xs transition-colors hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-orange-950 sm:px-4 sm:first:pl-0 sm:last:pr-0 sm:text-sm"
+                                        className="public-updates-link group flex min-h-11 min-w-0 flex-1 items-center gap-2.5 py-2 text-xs focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-orange-950 sm:px-4 sm:first:pl-0 sm:last:pr-0 sm:text-sm"
                                     >
                                         <Icon
                                             aria-hidden="true"
@@ -64,7 +64,7 @@ export default function PublicLayout({
                                         </span>
                                         <ArrowUpRight
                                             aria-hidden="true"
-                                            className="size-4 shrink-0 transition-transform group-hover:translate-x-0.5"
+                                            className="size-4 shrink-0 transition-transform duration-500 ease-out group-hover:translate-x-0.5 group-focus-visible:translate-x-0.5"
                                         />
                                     </Link>
                                 );
