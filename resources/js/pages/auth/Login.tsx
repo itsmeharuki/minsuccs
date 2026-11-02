@@ -55,6 +55,13 @@ export default function Login({
                 </section>
 
                 <section className="flex flex-col px-4 py-8 sm:px-10 lg:px-16">
+                    <Link
+                        href="/"
+                        className="mb-5 inline-flex min-h-11 w-fit items-center gap-2 text-sm font-medium text-ccs-green-deep lg:hidden"
+                    >
+                        <ArrowLeft aria-hidden="true" className="size-4" />
+                        Back to college website
+                    </Link>
                     <div className="flex items-center justify-between gap-4 lg:hidden">
                         <Link
                             href="/"
@@ -103,7 +110,7 @@ export default function Login({
                                     id="email"
                                     type="email"
                                     autoComplete="username"
-                                    placeholder="you@example.com"
+                                    placeholder="you@minsu.edu.ph"
                                     required
                                     autoFocus
                                     className="h-11"

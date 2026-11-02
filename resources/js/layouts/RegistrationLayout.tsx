@@ -2,6 +2,7 @@ import { Head, Link, usePage } from "@inertiajs/react";
 import type { Shared } from "@/types";
 import type { ReactNode } from "react";
 import { CcsLogo, SchoolSeal } from "@/components/brand";
+import { ArrowLeft } from "lucide-react";
 
 export default function RegistrationLayout({
     title,
@@ -52,6 +53,13 @@ export default function RegistrationLayout({
                     </div>
                 </section>
                 <section className="flex flex-col px-4 py-8 sm:px-10 lg:px-14">
+                    <Link
+                        href="/"
+                        className="mb-4 inline-flex min-h-11 w-fit items-center gap-2 text-sm font-medium text-ccs-green-deep"
+                    >
+                        <ArrowLeft aria-hidden="true" className="size-4" />
+                        Back to college website
+                    </Link>
                     <Link
                         href="/"
                         className="mb-5 flex items-center gap-3 lg:hidden"

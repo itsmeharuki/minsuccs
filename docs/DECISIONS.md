@@ -411,3 +411,10 @@ ADR 057 UI follow-up: registration now checks the school email while typing. A n
 
 
 ADR 057 production follow-up: enforce the school domain again before OTP sends and account creation so pre-deployment drafts cannot bypass the policy. A regression test exercises an old non-school draft. Browser coverage verifies live invalid-state feedback, correction and blocked submission on desktop/mobile. The production environment template includes credential-free Brevo settings; the Hostinger runbook uses persistent shared/.env and the installed PHP 8.4 console wrapper. Production credentials and delivery are not changed or verified by this local source preparation. Academic privacy, existing accounts, roles and Statamic separation remain unchanged.
+
+
+## ADR 058 - Mobile return navigation and student construction screens (2026-11-02)
+
+The owner requested explicit public-site return links on mobile sign-in and registration/OTP/status pages, overview/public-site links in the student workspace, and a school email sign-in example. Existing authorized staff credentials remain accepted.
+
+The owner clarified that My grades and My fines must display "This page is under construction" in the UI only. The React student page renders a construction panel with return navigation for those two sections. Backend controllers, services, record props, authorization, database records and Statamic ownership remain unchanged. This is a visual placeholder, not a backend access restriction. No environment flags are required. Earlier uncommitted backend maintenance flags and their tests were removed.

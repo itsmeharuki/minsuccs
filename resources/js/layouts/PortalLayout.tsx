@@ -12,6 +12,7 @@ import {
     ReceiptText,
     Settings,
     UserRound,
+    ArrowLeft,
 } from "lucide-react";
 import { CcsLogo } from "@/components/brand";
 import { labels } from "@/components/shared";
@@ -211,6 +212,30 @@ export default function PortalLayout({
                         </div>
                     </header>
                     <main id="portal-main" className="workspace-content">
+                        <nav
+                            aria-label="Page shortcuts"
+                            className="mb-5 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm font-medium text-orange-800"
+                        >
+                            {section !== "dashboard" && (
+                                <Link
+                                    href="/student/dashboard"
+                                    className="inline-flex min-h-11 items-center gap-2 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4"
+                                >
+                                    <ArrowLeft
+                                        aria-hidden="true"
+                                        className="size-4"
+                                    />
+                                    Back to overview
+                                </Link>
+                            )}
+                            <Link
+                                href="/"
+                                className="inline-flex min-h-11 items-center gap-2 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4"
+                            >
+                                College website
+                                <span aria-hidden="true">↗</span>
+                            </Link>
+                        </nav>
                         {flash.success && (
                             <Alert
                                 role="status"

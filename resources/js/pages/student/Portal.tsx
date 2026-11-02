@@ -1,5 +1,5 @@
 import { Link, usePage } from "@inertiajs/react";
-import { ArrowLeft, Info } from "lucide-react";
+import { ArrowLeft, Info, Wrench } from "lucide-react";
 import PortalLayout from "@/layouts/PortalLayout";
 import StudentOverview from "@/components/student/StudentOverview";
 import ProfileAvatarEditor from "@/components/student/ProfileAvatarEditor";
@@ -90,6 +90,41 @@ export default function Portal({
     profile,
 }: Props) {
     const { auth } = usePage<Shared>().props;
+    if (section === "grades" || section === "fines") {
+        return (
+            <PortalLayout section={section}>
+                <section
+                    className="mx-auto max-w-xl rounded-2xl border border-orange-200 bg-white p-6 text-center sm:p-10"
+                    aria-labelledby="maintenance-title"
+                >
+                    <div className="mx-auto flex size-16 items-center justify-center rounded-2xl bg-amber-100 text-orange-700">
+                        <Wrench aria-hidden="true" className="size-7" />
+                    </div>
+                    <p className="mt-6 text-sm font-medium text-orange-700">
+                        {labels[section]}
+                    </p>
+                    <h1
+                        id="maintenance-title"
+                        className="mt-2 text-2xl font-semibold"
+                    >
+                        This page is under construction
+                    </h1>
+                    <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                        We are preparing this page. Please check back later. You
+                        can continue browsing the student portal or college
+                        website.
+                    </p>
+                    <Link
+                        href="/student/dashboard"
+                        className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-lg bg-orange-700 px-5 text-sm font-medium text-white hover:bg-orange-800"
+                    >
+                        <ArrowLeft aria-hidden="true" className="size-4" />
+                        Back to overview
+                    </Link>
+                </section>
+            </PortalLayout>
+        );
+    }
     return (
         <PortalLayout section={section}>
             {!record && section !== "dashboard" && (
