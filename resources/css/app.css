@@ -4,6 +4,15 @@
 @source "../js";
 @source "../views";
 
+@font-face {
+    font-family: "Manrope Variable";
+    font-style: normal;
+    font-weight: 200 800;
+    font-display: swap;
+    src: url("@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2")
+        format("woff2");
+}
+
 @custom-variant dark (&:is(.dark *));
 
 /* CCS identity tokens (master spec §7, ADR 012). Yellow leads; yellow surfaces always carry dark text. */
@@ -142,7 +151,7 @@
     isolation: isolate;
     overflow: hidden;
     color: #512607;
-    background: linear-gradient(110deg, #f6a13d, #ffd96a, #ffea98, #f6a13d);
+    background: linear-gradient(110deg, #f4c542, #ffe58a, #fff0b5, #f5ca52);
     background-size: 300% 100%;
     animation: public-updates-glow 16s ease-in-out infinite;
 }
@@ -234,6 +243,8 @@
     min-height: 100%;
     object-fit: cover;
     object-position: center top;
+    transform: scale(1.08);
+    transform-origin: center top;
 }
 @media (min-width: 768px) {
     .home-hero-with-photo {
@@ -306,12 +317,13 @@
 .public-site h2 {
     line-height: 1.2;
 }
-.public-site .ccs-band {
+.public-site .ccs-band,
+.auth-band {
     background: linear-gradient(
         90deg,
-        #e88b24 0 32%,
-        #f4c542 32% 92%,
-        #176b46 92%
+        #f4c542 0 82%,
+        #e88b24 82% 96%,
+        #176b46 96%
     );
 }
 .public-site > header {
@@ -339,7 +351,7 @@
     width: 2.5rem;
     height: 3px;
     border-radius: 2px;
-    background: #e88b24;
+    background: #e9bd32;
 }
 .public-eyebrow {
     font-size: 0.68rem;
@@ -409,11 +421,11 @@
 }
 .login-card {
     border: 1px solid #efdfbf;
-    border-top: 2px solid #e88b24;
-    border-radius: 0;
+    border-top: 3px solid #f4c542;
+    border-radius: 0.875rem;
     padding: 2rem;
     background: white;
-    box-shadow: none;
+    box-shadow: 0 20px 60px #5949130a;
     margin-block: 2rem;
     max-width: 28rem;
 }
@@ -559,7 +571,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem 1rem;
-    border-top: 2px solid #d39425;
+    border-top: 2px solid #e6c14b;
     padding-top: 1rem;
     margin-bottom: 1rem;
 }
@@ -631,7 +643,7 @@
     background: transparent;
 }
 .public-login :is(input, button, a.rounded-md) {
-    border-radius: 0;
+    border-radius: 0.5rem;
 }
 .public-login .login-card {
     padding: clamp(1.5rem, 4vw, 2.75rem);
@@ -673,5 +685,186 @@
     .public-site .home-hero-portrait {
         width: min(100%, 26rem);
         margin-top: 0;
+    }
+}
+
+/* Owner-approved yellow-led public identity and restrained rounding. */
+.public-site,
+.public-login,
+.public-auth,
+.public-mobile-menu {
+    --font-sans: "Manrope Variable", "Segoe UI", sans-serif;
+    --font-display: "Manrope Variable", "Segoe UI", sans-serif;
+    font-family: var(--font-sans);
+}
+.public-site {
+    --ring: #c29b1e;
+}
+.public-navbar {
+    height: 5rem;
+}
+.public-site .brand-department-logo {
+    width: 3.5rem;
+    height: 3.5rem;
+}
+.public-site .brand-school-seal {
+    width: 1.75rem;
+    height: 1.75rem;
+}
+.public-update-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.875rem;
+    height: 1.875rem;
+    flex-shrink: 0;
+    border-radius: 0.5rem;
+    border: 1px solid #9e7b1d26;
+    background: #fff9df80;
+}
+.public-update-icon svg {
+    width: 1rem;
+    height: 1rem;
+}
+.public-login {
+    background: #fffcf2;
+}
+.login-identity {
+    border-right: 1px solid #eddfac;
+}
+.login-panel {
+    gap: 1.5rem;
+}
+.public-login .login-card {
+    margin-block: auto;
+}
+.login-card .public-eyebrow {
+    color: #89701e;
+    letter-spacing: 0.16em;
+}
+.public-login .login-card h1 {
+    font-size: clamp(2rem, 4vw, 2.5rem);
+    letter-spacing: -0.045em;
+}
+.public-login .login-card input {
+    border-color: #ded8c6;
+    box-shadow: 0 1px 2px #55451505;
+}
+.public-login .login-card input:focus-visible {
+    outline-color: #bd981d;
+    --ring: #d3ac31;
+    border-color: #ba961f;
+}
+.login-field-icon {
+    position: absolute;
+    left: 1rem;
+    top: 1.5rem;
+    transform: translateY(-50%);
+    width: 1.125rem;
+    height: 1.125rem;
+    color: #9a8543;
+    pointer-events: none;
+}
+.public-login .login-card button[type="submit"] {
+    background: #f4c542;
+    color: #302712;
+    font-weight: 700;
+}
+.public-login .login-card button[type="submit"]:hover {
+    background: #edbc32;
+}
+.public-login .login-card [data-slot="checkbox"] {
+    border-radius: 0.25rem;
+}
+.public-mobile-menu nav a[aria-current="page"] {
+    box-shadow: inset 3px 0 #e1b52c;
+}
+.public-site .college-updates {
+    background: #fffdf5;
+}
+@media (max-width: 767px) {
+    .public-site .container-page {
+        padding-inline: 1.5rem;
+    }
+    .public-site .public-navbar {
+        height: 4.5rem;
+        padding-inline: 1rem;
+    }
+    .public-site .brand-department-logo {
+        width: 3rem;
+        height: 3rem;
+    }
+    .public-site .brand-school-seal {
+        width: 1.5rem;
+        height: 1.5rem;
+    }
+    .public-site .home-hero .hero-rise {
+        padding-block: 2rem 1.5rem;
+        max-width: 34rem;
+        width: 100%;
+        text-align: center;
+        margin-inline: auto;
+    }
+    .public-site .hero-department-logo {
+        margin-inline: auto;
+    }
+    .public-site .home-hero h1 {
+        max-width: 15ch;
+        margin-inline: auto;
+        font-size: clamp(2rem, 8.2vw, 3.25rem);
+        line-height: 1.1;
+    }
+    .public-site .hero-rise > p {
+        max-width: 30ch;
+        margin-inline: auto;
+        line-height: 1.65;
+    }
+    .public-site .hero-rise > div > p {
+        margin-inline: auto;
+        max-width: 31ch;
+        font-size: 1rem;
+    }
+    .hero-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.625rem;
+    }
+    .hero-actions a {
+        padding-inline: 0.75rem;
+        font-size: 0.875rem;
+        border-radius: 0.5rem;
+    }
+    .public-site .home-hero-portrait {
+        width: min(100%, 28rem);
+        margin: 0 auto;
+    }
+    .public-site nav[aria-label="Quick links"] ul {
+        padding: 0;
+    }
+    .public-site nav[aria-label="Quick links"] a {
+        padding: 1.25rem 1.5rem;
+    }
+    .updates-panel-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 0.25rem;
+    }
+    .updates-panel-heading h3 {
+        line-height: 1.35;
+    }
+    .public-site footer {
+        margin-top: 2.5rem;
+    }
+    .public-login .login-panel {
+        padding: 1.5rem 1rem;
+        gap: 2rem;
+    }
+    .public-login .login-card {
+        padding: 1.75rem 1.25rem;
+    }
+    .public-login .login-panel > p:last-child {
+        line-height: 1.6;
+        max-width: 30ch;
+        margin-inline: auto;
     }
 }

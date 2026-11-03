@@ -1,6 +1,13 @@
 import { Head, Link, useForm, usePage } from "@inertiajs/react";
 import { useState } from "react";
-import { ArrowLeft, Eye, EyeOff } from "lucide-react";
+import {
+    ArrowLeft,
+    ArrowRight,
+    Eye,
+    EyeOff,
+    Mail,
+    LockKeyhole,
+} from "lucide-react";
 import { CcsLogo, SchoolSeal } from "@/components/brand";
 import { Field } from "@/components/shared";
 import { Button } from "@/components/ui/button";
@@ -15,9 +22,9 @@ export default function Login() {
     return (
         <>
             <Head title="Sign in" />
-            <div className="ccs-band" />
+            <div className="ccs-band auth-band" />
             <main className="public-login grid min-h-[calc(100dvh-4px)] lg:grid-cols-[1.1fr_1fr]">
-                <section className="relative isolate hidden overflow-hidden lg:flex lg:flex-col lg:justify-between lg:p-12">
+                <section className="login-identity relative isolate hidden overflow-hidden lg:flex lg:flex-col lg:justify-between lg:p-12">
                     {branding.campusImage && (
                         <img
                             src={branding.campusImage.url}
@@ -34,7 +41,7 @@ export default function Login() {
                         College website
                     </Link>
                     <div>
-                        <CcsLogo className="size-28" size={112} />
+                        <CcsLogo className="size-32" size={128} />
                         <h2 className="mt-6 text-5xl leading-[1.05] font-semibold tracking-[-0.035em]">
                             {branding.collegeName}
                         </h2>
@@ -57,8 +64,8 @@ export default function Login() {
                             className="flex items-center gap-2.5"
                             aria-label={`${branding.collegeShort} home`}
                         >
-                            <CcsLogo className="size-11" size={44} />
-                            <SchoolSeal className="size-9" size={36} />
+                            <CcsLogo className="size-16 shrink-0" size={64} />
+                            <SchoolSeal className="size-7 shrink-0" size={28} />
                             <span className="leading-tight">
                                 <span className="block text-xs text-muted-foreground">
                                     {branding.universityName}
@@ -70,7 +77,7 @@ export default function Login() {
                         </Link>
                     </div>
                     <div className="login-card mx-auto my-auto w-full max-w-sm py-10">
-                        <p className="public-eyebrow mb-3">Account access</p>
+                        <p className="public-eyebrow mb-3">CCS Portal</p>
                         <h1 className="text-3xl font-semibold">Sign in</h1>
                         <p className="mt-2 text-muted-foreground">
                             Enter your account email and password.
@@ -89,33 +96,48 @@ export default function Login() {
                                 label="Email address"
                                 error={f.errors.email}
                             >
-                                <Input
-                                    id="email"
-                                    type="email"
-                                    autoComplete="username"
-                                    placeholder="you@example.com"
-                                    required
-                                    autoFocus
-                                    className="h-11"
-                                    value={f.data.email}
-                                    aria-invalid={!!f.errors.email || undefined}
-                                    onChange={(e) =>
-                                        f.setData("email", e.target.value)
-                                    }
-                                />
+                                <div className="login-field relative">
+                                    <Mail
+                                        className="login-field-icon"
+                                        strokeWidth={1.6}
+                                        aria-hidden="true"
+                                    />
+                                    <Input
+                                        id="email"
+                                        type="email"
+                                        autoComplete="username"
+                                        placeholder="you@example.com"
+                                        required
+                                        autoFocus
+                                        className="h-12 pl-12"
+                                        value={f.data.email}
+                                        aria-invalid={
+                                            !!f.errors.email || undefined
+                                        }
+                                        onChange={(e) =>
+                                            f.setData("email", e.target.value)
+                                        }
+                                    />
+                                </div>
                             </Field>
                             <Field
                                 id="password"
                                 label="Password"
                                 error={f.errors.password}
                             >
-                                <div className="relative">
+                                <div className="login-field relative">
+                                    <LockKeyhole
+                                        className="login-field-icon"
+                                        strokeWidth={1.6}
+                                        aria-hidden="true"
+                                    />
                                     <Input
                                         id="password"
                                         type={show ? "text" : "password"}
                                         autoComplete="current-password"
+                                        placeholder="Enter your password"
                                         required
-                                        className="h-11 pr-11"
+                                        className="h-12 pr-12 pl-12"
                                         value={f.data.password}
                                         aria-invalid={
                                             !!f.errors.password || undefined
@@ -131,7 +153,7 @@ export default function Login() {
                                         type="button"
                                         variant="ghost"
                                         size="icon"
-                                        className="absolute top-0 right-0 size-11 text-muted-foreground"
+                                        className="absolute top-0 right-0 size-12 text-muted-foreground"
                                         aria-label={
                                             show
                                                 ? "Hide password"

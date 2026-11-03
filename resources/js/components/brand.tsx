@@ -58,8 +58,8 @@ export function Brand({
             aria-label={`${b.collegeShort} home`}
         >
             <span className="flex shrink-0 items-center gap-1.5">
-                <CcsLogo className="size-10" size={40} />
-                <SchoolSeal className="size-8" size={32} />
+                <CcsLogo className="brand-department-logo size-10" size={40} />
+                <SchoolSeal className="brand-school-seal size-8" size={32} />
             </span>
             <span className="flex min-w-0 flex-col leading-tight">
                 <span className="truncate text-[0.7rem] text-muted-foreground sm:overflow-visible sm:text-xs sm:whitespace-normal">

@@ -70,8 +70,8 @@ export default function Home({
                 >
                     <div className="hero-rise min-w-0 max-w-xl py-9 sm:py-12 lg:py-16">
                         <CcsLogo
-                            className="size-14 sm:size-16 lg:size-20"
-                            size={80}
+                            className="hero-department-logo size-20 sm:size-24 lg:size-28"
+                            size={112}
                         />
                         <p className="mt-5 text-xs font-semibold tracking-wide text-ccs-green sm:text-sm">
                             {branding.universityName}
@@ -83,7 +83,7 @@ export default function Home({
                             <p className="mt-4 max-w-md text-base leading-relaxed text-foreground/80 sm:text-lg">
                                 {home.description}
                             </p>
-                            <div className="mt-6 flex flex-col gap-3 min-[400px]:flex-row min-[400px]:flex-wrap sm:mt-8">
+                            <div className="hero-actions mt-6 flex flex-col gap-3 sm:flex-row sm:mt-8">
                                 <Button
                                     asChild
                                     size="lg"

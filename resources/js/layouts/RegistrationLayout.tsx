@@ -18,9 +18,9 @@ export default function RegistrationLayout({
     return (
         <>
             <Head title={title} />
-            <div className="ccs-band" />
+            <div className="ccs-band auth-band" />
             <main
-                className={`grid min-h-[calc(100dvh-4px)] ${wide ? "lg:grid-cols-[.85fr_1.15fr]" : "lg:grid-cols-[.8fr_1.2fr]"}`}
+                className={`public-auth grid min-h-[calc(100dvh-4px)] ${wide ? "lg:grid-cols-[.85fr_1.15fr]" : "lg:grid-cols-[.8fr_1.2fr]"}`}
             >
                 <section className="relative isolate hidden overflow-hidden bg-ccs-yellow-soft lg:flex lg:flex-col lg:justify-between lg:p-12">
                     <img

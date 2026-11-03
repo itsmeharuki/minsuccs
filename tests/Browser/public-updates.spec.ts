@@ -72,7 +72,7 @@ test("public update banner links to CMS content above navigation without a foote
     await expect(banner.getByRole("link")).toHaveCount(2);
     await expect(
         banner.locator("svg.lucide-megaphone, svg.lucide-calendar-days"),
-    ).toHaveCount(0);
+    ).toHaveCount(2);
     expect(
         await banner.evaluate(
             (element) => getComputedStyle(element).backgroundImage,

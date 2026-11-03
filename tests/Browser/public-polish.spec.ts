@@ -21,6 +21,11 @@ test("public pages, empty states and sign in fit the viewport", async ({
     ]) {
         await page.goto(path);
         await expect(page.locator("main h1")).toBeVisible();
+        await expect(
+            page.getByText(
+                /development preview|local development|development setup/i,
+            ),
+        ).toHaveCount(0);
         expect(
             await page.evaluate(
                 () => document.documentElement.scrollWidth <= innerWidth,
@@ -41,11 +46,16 @@ test("public pages, empty states and sign in fit the viewport", async ({
     await expect(
         page.getByText(/development preview|student (and|&) staff portal/i),
     ).toHaveCount(0);
-    await expect(page.locator(".login-card")).toHaveCSS("border-radius", "0px");
+    await expect(page.locator(".login-card")).toHaveCSS(
+        "border-radius",
+        "14px",
+    );
     await expect(page.getByLabel("Email address")).toHaveCSS(
         "border-radius",
-        "0px",
+        "8px",
     );
+    await expect(page.locator(".login-field-icon")).toHaveCount(2);
+    await expect(page.locator("main")).toHaveCSS("font-family", /Manrope/);
     await page.getByLabel("Password", { exact: true }).fill("PreviewOnly123");
     await page
         .getByRole("button", { name: "Show password", exact: true })
@@ -66,6 +76,10 @@ test("public pages, empty states and sign in fit the viewport", async ({
     await expect(portrait).toBeVisible();
     {
         await expect(portrait).toHaveCSS("overflow", "hidden");
+        await expect(portrait.locator("img")).toHaveCSS(
+            "transform",
+            "matrix(1.08, 0, 0, 1.08, 0, 0)",
+        );
         const image = portrait.locator("img");
         const frame = await portrait.boundingBox();
         expect(frame!.width / frame!.height).toBeGreaterThanOrEqual(1);
@@ -100,6 +114,9 @@ test("public pages, empty states and sign in fit the viewport", async ({
         await menu.click();
         const drawer = page.getByRole("dialog");
         await expect(drawer).toBeVisible();
+        await expect(
+            drawer.getByRole("link", { name: "Portal", exact: true }),
+        ).toBeVisible();
         const box = await drawer.boundingBox();
         expect(box!.width).toBeLessThanOrEqual(
             Math.min(304, page.viewportSize()!.width * 0.86) + 1,
