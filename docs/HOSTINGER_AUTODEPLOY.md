@@ -101,7 +101,15 @@ Configure the Hostinger scheduler with the same PHP binary and wrapper:
 * * * * * cd /home/u337314102/domains/YOUR_DOMAIN/ccs-deploy && /usr/bin/flock -n scheduler.lock /opt/alt/php84/usr/bin/php console.php schedule:run >> shared/storage/logs/scheduler-cron.log 2>&1
 ```
 
-Keep initial queue mode `sync`. Database backups, keys, CMS data and uploads are private. Backup/release retention is manual in this first setup; monitor storage and retain a verified paired restore point before removing older snapshots. Code rollback does not automatically undo migrations. Use [the shared-hosting runbook](SHARED_HOSTING_DEPLOYMENT.md) for recovery and production acceptance.
+Keep initial queue mode `sync`. Database backups, keys, CMS data and uploads are private. After successful live checks, older inactive code releases are compacted into private release-archives/*.tar.gz. Active and immediately previous releases stay extracted. Compaction shares the deployment lock and verifies archive contents before removing inactive directories, without following shared-data symlinks. Newer failed releases remain for review. Database/filesystem backups and incoming artifacts remain preserved; their disk retention remains manual. Code rollback does not automatically undo migrations. Use [the shared-hosting runbook](SHARED_HOSTING_DEPLOYMENT.md) for recovery and production acceptance.
+
+To preview compaction, run the helper from a reviewed checkout:
+
+```sh
+bash deploy/hostinger/compact-releases.sh /home/u337314102/domains/YOUR_DOMAIN/ccs-deploy --dry-run
+```
+
+Use `--apply` after reviewing the preview. To recover archived code, extract its private archive under `releases` before a reviewed rollback. Preserve the matching database/editorial restore point. The helper never changes the active symlink, database, content, uploads, sessions or caches.
 
 ## Public-only first launch
 

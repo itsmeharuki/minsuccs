@@ -1,5 +1,5 @@
 import { Link, usePage } from "@inertiajs/react";
-import { Menu } from "lucide-react";
+import { ArrowUpRight, CalendarDays, Megaphone, Menu } from "lucide-react";
 import { useState } from "react";
 import { Brand } from "@/components/brand";
 import SiteLink from "@/components/SiteLink";
@@ -20,7 +20,7 @@ export default function PublicLayout({
     children: React.ReactNode;
 }) {
     const [open, setOpen] = useState(false);
-    const { auth, site } = usePage<Shared>().props;
+    const { auth, site, publicUpdates = [] } = usePage<Shared>().props;
     const nav = site.navigation.main;
     const footerLinks = site.footer.groups;
     const path = usePage().url.split("?")[0];
@@ -33,7 +33,47 @@ export default function PublicLayout({
                 Skip to content
             </a>
             <header className="sticky top-0 z-40 border-b bg-white/90 backdrop-blur-md supports-[backdrop-filter]:bg-white/80">
-                <div className="ccs-band" />
+                {publicUpdates.length ? (
+                    <aside
+                        aria-label="College updates"
+                        className="public-updates-banner border-b border-orange-400/30"
+                    >
+                        <div className="container-page grid divide-y divide-orange-950/10 sm:flex sm:divide-x sm:divide-y-0">
+                            {publicUpdates.map(({ kind, title, url }) => {
+                                const Icon =
+                                    kind === "announcements"
+                                        ? Megaphone
+                                        : CalendarDays;
+                                return (
+                                    <Link
+                                        key={kind}
+                                        href={url}
+                                        className="public-updates-link group flex min-h-11 min-w-0 flex-1 items-center gap-2.5 py-2 text-xs focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-orange-950 sm:px-4 sm:first:pl-0 sm:last:pr-0 sm:text-sm"
+                                    >
+                                        <Icon
+                                            aria-hidden="true"
+                                            className="size-4 shrink-0"
+                                        />
+                                        <span className="min-w-0 flex-1 truncate">
+                                            <span className="mr-2 font-bold">
+                                                {kind === "announcements"
+                                                    ? "Announcement"
+                                                    : "Upcoming event"}
+                                            </span>
+                                            {title}
+                                        </span>
+                                        <ArrowUpRight
+                                            aria-hidden="true"
+                                            className="size-4 shrink-0 transition-transform duration-500 ease-out group-hover:translate-x-0.5 group-focus-visible:translate-x-0.5"
+                                        />
+                                    </Link>
+                                );
+                            })}
+                        </div>
+                    </aside>
+                ) : (
+                    <div className="ccs-band" />
+                )}
                 <div className="container-page flex h-16 items-center justify-between gap-2 sm:gap-4">
                     <Brand />
                     <nav
@@ -187,7 +227,6 @@ export default function PublicLayout({
                         <span>
                             © {new Date().getFullYear()} {site.footer.copyright}
                         </span>
-                        <button type="button" data-pwa-install hidden className="min-h-11 font-semibold text-ccs-green">Install app</button>
                         <div className="flex flex-wrap gap-x-5 gap-y-2">
                             {site.footer.legalLinks.map(({ label, url }) => (
                                 <SiteLink

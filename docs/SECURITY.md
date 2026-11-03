@@ -10,7 +10,7 @@ Academic records, approval history and registration drafts never become CMS entr
 
 Outstanding production acceptance: configure and verify the real email provider, production Statamic license, HTTPS/cookies, recovery/mail processes, institutional record policies, backups/restore and deployment. Automated test results are in MODULE_TEST_REPORT.md; registration operations are in REGISTRATION.md.
 
-## Application hardening (2026-11-02, ADR 057)
+## Application hardening (2026-11-02, ADR 060)
 
 - Login immediately binds the current password hash to the session. Laravel session authentication checks protect public/student/staff web requests; native Statamic keeps its existing session checks. A changed password rejects stale bound sessions on their next request. The password-changing browser stays signed in with a regenerated session ID, and remember tokens rotate. Legacy sessions created before this release acquire the hash on their first subsequent request; this is not a remote wipe of previously downloaded data.
 - Session data defaults to encrypted storage. Cookies default to Secure in production, HttpOnly and SameSite=Lax. Local HTTP development remains usable. Explicit environment overrides take precedence; production must use HTTPS, APP_DEBUG=false, SESSION_ENCRYPT=true and SESSION_SECURE_COOKIE=true. Preserve APP_KEY during deployment. Configure trusted proxies explicitly if TLS terminates upstream; arbitrary forwarded HTTPS headers are not trusted.

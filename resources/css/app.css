@@ -136,6 +136,84 @@
     }
 }
 
+/* Quiet, continuous light across the banner; titles stay still and readable. */
+.public-updates-banner {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    color: #512607;
+    background: linear-gradient(110deg, #f6a13d, #ffd96a, #ffea98, #f6a13d);
+    background-size: 300% 100%;
+    animation: public-updates-glow 16s ease-in-out infinite;
+}
+.public-updates-banner::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+        110deg,
+        transparent 35%,
+        rgb(255 255 255 / 25%) 50%,
+        transparent 65%
+    );
+    transform: translateX(-100%);
+    animation: public-updates-sheen 10s ease-in-out infinite;
+}
+.public-updates-link {
+    position: relative;
+    isolation: isolate;
+    transition: color 450ms ease;
+}
+.public-updates-link::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0 -1rem;
+    pointer-events: none;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgb(255 251 235 / 45%) 25%,
+        rgb(255 251 235 / 45%) 75%,
+        transparent
+    );
+    opacity: 0;
+    transition: opacity 450ms ease;
+}
+.public-updates-link:is(:hover, :focus-visible) {
+    color: #321b08;
+}
+.public-updates-link:is(:hover, :focus-visible)::before {
+    opacity: 1;
+}
+@keyframes public-updates-glow {
+    0%,
+    100% {
+        background-position: 0% 50%;
+    }
+    50% {
+        background-position: 100% 50%;
+    }
+}
+@keyframes public-updates-sheen {
+    0%,
+    15% {
+        transform: translateX(-100%);
+    }
+    75%,
+    100% {
+        transform: translateX(100%);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .public-updates-banner,
+    .public-updates-banner::before {
+        animation: none;
+    }
+}
+
 /* The alpha mask blends the supplied cutout into the campus photo, including at its cropped waist. */
 .home-hero-grid {
     display: grid;
