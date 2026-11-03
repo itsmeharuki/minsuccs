@@ -942,7 +942,13 @@ test("student registration requires email OTP and administrator approval", async
             (row) =>
                 getComputedStyle(row).gridTemplateColumns.split(" ").length,
         );
-    expect(nameColumns).toBe(info.project.name === "desktop" ? 3 : 1);
+    expect(nameColumns).toBe(
+        info.project.name === "desktop"
+            ? 3
+            : info.project.name === "mobile"
+              ? 2
+              : 1,
+    );
     for (const row of ["academic", "password"]) {
         expect(
             await page
@@ -952,7 +958,12 @@ test("student registration requires email OTP and administrator approval", async
                         getComputedStyle(el).gridTemplateColumns.split(" ")
                             .length,
                 ),
-        ).toBe(info.project.name === "desktop" ? 2 : 1);
+        ).toBe(
+            info.project.name === "desktop" ||
+                (info.project.name === "mobile" && row === "academic")
+                ? 2
+                : 1,
+        );
     }
     await expect(
         page.getByLabel("Year level", { exact: true }).locator("option"),

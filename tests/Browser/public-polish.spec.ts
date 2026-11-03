@@ -78,7 +78,7 @@ test("public pages, empty states and sign in fit the viewport", async ({
         await expect(portrait).toHaveCSS("overflow", "hidden");
         await expect(portrait.locator("img")).toHaveCSS(
             "transform",
-            "matrix(1.08, 0, 0, 1.08, 0, 0)",
+            "matrix(1.12, 0, 0, 1.12, 0, 0)",
         );
         const image = portrait.locator("img");
         const frame = await portrait.boundingBox();

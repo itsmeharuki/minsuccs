@@ -123,7 +123,7 @@
             if (
                 known.has(el) ||
                 (el.matches("form") && !isSurface(el)) ||
-                el.closest('[role="dialog"], .ccs-page-skeleton')
+                el.closest('[role="dialog"], .ccs-page-skeleton, .auth-shell')
             )
                 continue;
             known.add(el);

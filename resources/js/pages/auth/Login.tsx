@@ -1,4 +1,5 @@
-import { Link, useForm } from "@inertiajs/react";
+import { useForm } from "@inertiajs/react";
+import AuthLink from "@/components/AuthLink";
 import { useState } from "react";
 import { ArrowRight, Eye, EyeOff, Mail, LockKeyhole } from "lucide-react";
 import RegistrationLayout from "@/layouts/RegistrationLayout";
@@ -112,12 +113,12 @@ export default function Login() {
             </form>
             <p className="mt-8 border-t pt-6 text-sm text-muted-foreground">
                 New student?{" "}
-                <Link
+                <AuthLink
                     href="/register"
                     className="inline-flex min-h-11 items-center font-semibold text-ccs-green-deep underline underline-offset-4"
                 >
                     Sign up
-                </Link>
+                </AuthLink>
                 .
             </p>
         </RegistrationLayout>

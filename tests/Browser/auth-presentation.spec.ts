@@ -10,6 +10,20 @@ test("account forms remain readable and usable on narrow screens", async ({
     await expect(
         page.getByRole("heading", { name: "Sign in", exact: true }),
     ).toBeVisible();
+    const ccs = await page.locator(".auth-ccs-logo").boundingBox();
+    const school = await page.locator(".auth-school-seal").boundingBox();
+    expect(school!.x - (ccs!.x + ccs!.width)).toBeGreaterThanOrEqual(12);
+    expect(
+        Math.abs(ccs!.y + ccs!.height / 2 - school!.y - school!.height / 2),
+    ).toBeLessThan(1);
+    if (info.project.name !== "desktop") {
+        const back = await page.locator(".auth-back").boundingBox();
+        expect(back!.x + back!.width).toBeLessThan(ccs!.x - 12);
+        const university = await page.locator(".auth-university").boundingBox();
+        const college = await page.locator(".auth-college h2").boundingBox();
+        expect(university!.x).toBe(college!.x);
+        expect(university!.y).toBeGreaterThan(back!.y + back!.height);
+    }
     await expect(page.locator(".auth-form-card")).toHaveCSS("zoom", "0.86");
     await expect(page.locator(".auth-college h2")).toHaveCSS(
         "color",
@@ -35,6 +49,17 @@ test("account forms remain readable and usable on narrow screens", async ({
         )
         .toBeTruthy();
     await page.getByLabel("Email address").fill("student@example.test");
+    await expect(page.getByLabel("Email address")).toHaveCSS(
+        "border-color",
+        "rgb(183, 128, 22)",
+    );
+    await expect
+        .poll(() =>
+            page
+                .getByLabel("Email address")
+                .evaluate((el) => getComputedStyle(el).boxShadow),
+        )
+        .toContain("4px");
     await page.keyboard.press("Tab");
     await expect(page.getByLabel("Password", { exact: true })).toBeFocused();
     await page
@@ -61,6 +86,15 @@ test("account forms remain readable and usable on narrow screens", async ({
         page.getByRole("heading", { name: "Sign up", exact: true }),
     ).toBeVisible();
     await expect(
+        page.getByText(
+            "Email verification and college approval are required before signing in.",
+        ),
+    ).toHaveCount(0);
+    if (info.project.name === "mobile") {
+        const form = await page.locator(".auth-form-card").boundingBox();
+        expect(form!.height).toBeLessThan(1300);
+    }
+    await expect(
         page.getByRole("group", { name: "01 Student information" }),
     ).toBeVisible();
     await expect(
@@ -75,7 +109,7 @@ test("account forms remain readable and usable on narrow screens", async ({
             info.project.name === "desktop" ? 40 : 47,
         );
         expect(box!.width).toBeGreaterThanOrEqual(
-            info.project.name === "desktop" ? 100 : 200,
+            info.project.name === "desktop" ? 100 : 95,
         );
         expect(
             await field.evaluate((el) =>
@@ -131,9 +165,9 @@ test("homepage hero keeps its composition with larger readable text and photo", 
         "none",
     );
     expect(
-        await hero
-            .locator(".home-hero-portrait")
-            .evaluate((el) => getComputedStyle(el, "::after").backgroundImage),
+        await hero.evaluate(
+            (el) => getComputedStyle(el, "::after").backgroundImage,
+        ),
     ).toContain("linear-gradient");
     if (info.project.name === "desktop") {
         expect(photo!.x).toBeGreaterThanOrEqual(text!.x + text!.width);

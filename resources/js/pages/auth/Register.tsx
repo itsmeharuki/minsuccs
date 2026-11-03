@@ -1,4 +1,5 @@
-import { Link, useForm } from "@inertiajs/react";
+import { useForm } from "@inertiajs/react";
+import AuthLink from "@/components/AuthLink";
 import { useState } from "react";
 import {
     ArrowRight,
@@ -252,9 +253,6 @@ export default function Register() {
                     <legend>
                         <span>01</span> Student information
                     </legend>
-                    <p className="auth-group-description">
-                        Use the details on your student record.
-                    </p>
                     <div
                         className="grid gap-4 sm:grid-cols-3"
                         data-registration-row="name"
@@ -318,20 +316,16 @@ export default function Register() {
                         {form.processing ? "Signing up…" : "Sign up"}
                         <ArrowRight className="size-4" aria-hidden="true" />
                     </Button>
-                    <p className="text-center text-xs leading-relaxed text-muted-foreground">
-                        Email verification and college approval are required
-                        before signing in.
-                    </p>
                 </div>
             </form>
             <p className="mt-6 text-center text-sm text-muted-foreground">
                 Already have an account?{" "}
-                <Link
+                <AuthLink
                     href="/login"
                     className="inline-flex min-h-11 items-center font-semibold text-ccs-green-deep underline underline-offset-4"
                 >
                     Sign in
-                </Link>
+                </AuthLink>
             </p>
         </RegistrationLayout>
     );

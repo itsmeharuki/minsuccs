@@ -45,13 +45,15 @@ export default function RegistrationLayout({
                                 size={56}
                             />
                         </div>
-                        <p className="auth-university">
-                            {branding.universityName}
-                        </p>
-                        <h2>{branding.collegeName}</h2>
-                        <p className="auth-identity-note">
-                            Your connection to the college.
-                        </p>
+                        <div className="auth-identity-copy">
+                            <p className="auth-university">
+                                {branding.universityName}
+                            </p>
+                            <h2>{branding.collegeName}</h2>
+                            <p className="auth-identity-note">
+                                Your connection to the college.
+                            </p>
+                        </div>
                     </div>
                     <span className="auth-identity-footer">
                         {branding.collegeShort} · Portal
@@ -65,7 +67,7 @@ export default function RegistrationLayout({
                             <p className="public-eyebrow">
                                 {signIn ? "CCS Portal" : "Student portal"}
                             </p>
-                            <h1>{title}</h1>
+                            <h1 tabIndex={-1}>{title}</h1>
                             <p className="auth-description">{description}</p>
                         </div>
                         {children}
