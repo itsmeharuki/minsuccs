@@ -10,6 +10,18 @@ test("account forms remain readable and usable on narrow screens", async ({
     await expect(
         page.getByRole("heading", { name: "Sign in", exact: true }),
     ).toBeVisible();
+    await expect(page.locator(".auth-form-card")).toHaveCSS("zoom", "0.86");
+    await expect(page.locator(".auth-college h2")).toHaveCSS(
+        "color",
+        "rgb(36, 65, 50)",
+    );
+    if (info.project.name === "desktop") {
+        const identity = await page.locator(".auth-identity").boundingBox();
+        expect(identity!.width / page.viewportSize()!.width).toBeCloseTo(
+            0.536,
+            2,
+        );
+    }
     expect(await page.locator("input:focus").count()).toBe(0);
     await expect(page.locator(".auth-campus")).toBeVisible();
     await expect
@@ -59,9 +71,11 @@ test("account forms remain readable and usable on narrow screens", async ({
     );
     for (const field of await fields.all()) {
         const box = await field.boundingBox();
-        expect(box!.height).toBeGreaterThanOrEqual(48);
+        expect(box!.height).toBeGreaterThanOrEqual(
+            info.project.name === "desktop" ? 40 : 47,
+        );
         expect(box!.width).toBeGreaterThanOrEqual(
-            info.project.name === "desktop" ? 100 : 220,
+            info.project.name === "desktop" ? 100 : 200,
         );
         expect(
             await field.evaluate((el) =>
@@ -112,6 +126,15 @@ test("homepage hero keeps its composition with larger readable text and photo", 
     ).toBeGreaterThanOrEqual(38);
     const text = await hero.locator(".hero-rise").boundingBox();
     const photo = await hero.locator(".home-hero-portrait").boundingBox();
+    await expect(hero.locator(".home-hero-portrait")).toHaveCSS(
+        "mask-image",
+        "none",
+    );
+    expect(
+        await hero
+            .locator(".home-hero-portrait")
+            .evaluate((el) => getComputedStyle(el, "::after").backgroundImage),
+    ).toContain("linear-gradient");
     if (info.project.name === "desktop") {
         expect(photo!.x).toBeGreaterThanOrEqual(text!.x + text!.width);
         expect(photo!.width).toBeGreaterThan(500);

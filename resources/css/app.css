@@ -223,18 +223,35 @@
     }
 }
 
-/* The alpha mask blends the supplied cutout into the campus photo, including at its cropped waist. */
+/* A warm background and foreground gradient finish the portrait without an alpha mask. */
 .home-hero-grid {
     display: grid;
     align-items: center;
 }
 .home-hero-portrait {
+    position: relative;
     align-self: end;
     width: min(100%, 26rem);
     margin: -0.5rem auto 0;
     aspect-ratio: 1.15;
     overflow: hidden;
-    mask-image: linear-gradient(to bottom, #000 0%, #000 82%, transparent 100%);
+}
+.home-hero-portrait::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 18%;
+    background: linear-gradient(to bottom, #fffbeb00, #fffbeb 94%);
+    pointer-events: none;
+}
+.home-hero::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 12rem;
+    z-index: -1;
+    background: linear-gradient(to bottom, #fffbeb00, #fffbeb 92%);
+    pointer-events: none;
 }
 .home-hero-models {
     display: block;
@@ -871,6 +888,7 @@
 
 /* Campus-led account pages: shared by sign in, sign up and email verification. */
 .auth-shell {
+    --auth-form-scale: 0.86;
     display: grid;
     min-height: calc(100dvh - 4px);
     background: #faf8f1;
@@ -883,8 +901,8 @@
     justify-content: space-between;
     overflow: hidden;
     padding: 2.5rem;
-    color: #fff;
-    background: #163e32;
+    color: #304335;
+    background: #fff4d6;
 }
 .auth-campus {
     position: absolute;
@@ -902,9 +920,10 @@
     z-index: -1;
     background: linear-gradient(
         180deg,
-        #102d2850,
-        #102d282b 25%,
-        #102d28ed 85%
+        #ffffff66,
+        #fffaf09c 30%,
+        #ffe2a8ed 66%,
+        #fff1b8 100%
     );
 }
 .auth-back {
@@ -914,15 +933,15 @@
     width: fit-content;
     min-height: 2.75rem;
     padding: 0.5rem 0.875rem;
-    border: 1px solid #ffffff55;
+    border: 1px solid #d8ba784d;
     border-radius: 0.5rem;
-    background: #102d2866;
-    color: #fff;
+    background: #fffffff0;
+    color: #304335;
     font-size: 0.875rem;
     font-weight: 600;
 }
 .auth-back:hover {
-    background: #102d28b3;
+    background: #fff3cb;
 }
 .auth-logos {
     display: flex;
@@ -940,7 +959,7 @@
 }
 .auth-university {
     max-width: 30rem;
-    color: #f9dd83;
+    color: #805017;
     font-size: 1rem;
     font-weight: 600;
     line-height: 1.7;
@@ -948,7 +967,7 @@
 .public-auth .auth-college h2 {
     max-width: 13ch;
     margin-top: 0.75rem;
-    color: #fff;
+    color: #244132;
     font-size: clamp(2.25rem, 3.5vw, 3.75rem);
     font-weight: 600;
     letter-spacing: -0.045em;
@@ -956,12 +975,12 @@
 }
 .auth-identity-note {
     margin-top: 1.25rem;
-    color: #e5ede6;
+    color: #485243;
     font-size: 1rem;
 }
 .auth-identity-footer {
     margin-top: 3rem;
-    color: #e5ede6;
+    color: #485243;
     font-size: 0.8125rem;
 }
 .auth-form-panel {
@@ -979,6 +998,7 @@
     );
 }
 .public-auth .auth-form-card {
+    zoom: var(--auth-form-scale);
     width: 100%;
     max-width: 30rem;
     margin-block: auto;
@@ -1098,10 +1118,10 @@
 }
 @media (min-width: 1024px) {
     .auth-shell {
-        grid-template-columns: minmax(0, 0.95fr) minmax(0, 1fr);
+        grid-template-columns: minmax(0, 53.6fr) minmax(0, 46.4fr);
     }
     .auth-shell.auth-wide {
-        grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+        grid-template-columns: minmax(0, 44fr) minmax(0, 56fr);
     }
     .auth-college {
         margin-top: 12rem;
@@ -1112,15 +1132,32 @@
     }
 }
 @media (max-width: 1023px) {
+    .public-auth .auth-form-card :is(input, select) {
+        min-height: calc(3rem / var(--auth-form-scale));
+        font-size: calc(1rem / var(--auth-form-scale));
+    }
+    .public-auth .auth-form-card button[type="submit"],
+    .auth-form-card button[aria-controls] {
+        min-height: calc(3rem / var(--auth-form-scale));
+    }
+    .auth-form-card button[aria-controls] {
+        min-width: calc(2.75rem / var(--auth-form-scale));
+    }
+    .auth-form-card a {
+        min-height: calc(2.75rem / var(--auth-form-scale));
+    }
+    .auth-form-card .login-field-icon {
+        top: 50%;
+    }
     .auth-identity {
         padding: 1rem 1.5rem 3rem;
     }
     .auth-identity::before {
         background: linear-gradient(
             110deg,
-            #102d28ed,
-            #102d28b3 65%,
-            #102d284d
+            #fffaf5f5,
+            #fff0c7ed 65%,
+            #ffd793b3
         );
     }
     .auth-back {
