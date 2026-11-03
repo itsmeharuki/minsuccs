@@ -263,23 +263,8 @@
     outline-offset: 4px;
 }
 
-@keyframes stat-number-enter {
-    from {
-        opacity: 0.5;
-        transform: translateY(6px);
-        filter: blur(3px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-        filter: blur(0);
-    }
-}
 .campus-stat-number {
     display: inline-block;
-}
-[data-counting="true"] .campus-stat-number {
-    animation: stat-number-enter 220ms ease-out both;
 }
 
 /* Homepage hero entrance. */
@@ -310,5 +295,196 @@
         animation-delay: 0ms !important;
         transition-duration: 0.01ms !important;
         scroll-behavior: auto !important;
+    }
+}
+/* Public presentation is isolated from authenticated workspace tokens. */
+.public-site h1,
+.public-site h2,
+.public-site h3,
+.public-login h1,
+.public-login h2 {
+    color: #29271f;
+}
+.public-site h2 {
+    line-height: 1.2;
+}
+.public-site .ccs-band {
+    background: linear-gradient(
+        90deg,
+        #e88b24 0 32%,
+        #f4c542 32% 92%,
+        #176b46 92%
+    );
+}
+.public-site > header {
+    box-shadow: 0 3px 18px #75400f06;
+}
+.public-site .home-hero h1 {
+    max-width: 12ch;
+}
+.public-site .hero-rise > p {
+    color: #995014;
+}
+.public-site main > section.container-page > h2,
+.public-site main > section.container-page > div:first-child > h2,
+.college-updates h2 {
+    position: relative;
+    padding-top: 1rem;
+}
+.public-site main > section.container-page > h2::before,
+.public-site main > section.container-page > div:first-child > h2::before,
+.college-updates h2::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 2.5rem;
+    height: 3px;
+    border-radius: 2px;
+    background: #e88b24;
+}
+.public-eyebrow {
+    font-size: 0.68rem;
+    line-height: 1.5;
+    letter-spacing: 0.14em;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #995014;
+}
+.public-page-heading {
+    background: linear-gradient(110deg, #fff8e5, #fffcf5);
+    border-bottom-color: #efd6a4;
+}
+.public-page-heading h1 {
+    font-size: clamp(2rem, 4vw, 3.25rem);
+    letter-spacing: -0.04em;
+}
+.public-site .content-empty {
+    background: #fffcf5;
+    border-color: #efdfbf;
+    padding: 2.5rem 1.5rem;
+    box-shadow: 0 3px 0 #f4c54218;
+}
+.public-site .content-empty h3 {
+    font-size: 1.0625rem;
+}
+.public-site .content-empty p {
+    max-width: 22rem;
+    line-height: 1.7;
+    margin-top: 0.5rem;
+}
+.public-site .content-card {
+    border: 1px solid #efe4cf;
+    border-top: 3px solid #f4c542;
+    border-radius: 1rem;
+    padding: 1.25rem;
+    margin: 0.5rem 0;
+    background: white;
+}
+.public-site .content-card:hover {
+    border-color: #e88b24;
+    background: #fffdf8;
+}
+.public-site .college-updates {
+    background: #fffaf0;
+}
+.public-site footer {
+    background: #fff8e8;
+}
+.public-mobile-menu {
+    border-left-color: #f0d296;
+    box-shadow: -12px 0 50px #41290c20;
+}
+.public-mobile-menu h2 {
+    color: #352e21;
+    font-size: 1rem;
+    line-height: 1.5;
+}
+.public-mobile-menu nav a[aria-current="page"] {
+    box-shadow: inset 3px 0 #e88b24;
+}
+.public-login {
+    background: #fffbf1;
+}
+.login-panel {
+    justify-content: space-between;
+}
+.login-card {
+    border: 1px solid #efdfbf;
+    border-top: 4px solid #e88b24;
+    border-radius: 1.25rem;
+    padding: 2rem;
+    background: white;
+    box-shadow: 0 12px 50px #78441109;
+    margin-block: 2rem;
+    max-width: 28rem;
+}
+.login-card input {
+    background: #fffefa;
+}
+.login-card button[type="submit"] {
+    background: #f4c542;
+    box-shadow: 0 3px 0 #d8a82a;
+}
+.login-card button[type="submit"]:hover {
+    background: #edb936;
+}
+@media (min-width: 1024px) {
+    .login-card {
+        margin-block: auto;
+    }
+}
+@media (max-width: 639px) {
+    .public-site .home-hero h1 {
+        font-size: clamp(2.2rem, 9.3vw, 3.3rem);
+        line-height: 1.08;
+    }
+    .public-site .hero-rise {
+        padding-top: 2rem;
+        padding-bottom: 1.75rem;
+    }
+    .public-site .home-hero-portrait {
+        width: min(82%, 22rem);
+        margin-top: -1rem;
+    }
+    .public-site .home-hero .hero-rise > p {
+        margin-top: 1rem;
+    }
+    .public-site nav[aria-label="Quick links"] strong {
+        color: #75400f;
+    }
+    .public-site nav[aria-label="Quick links"] span {
+        font-size: 0.75rem;
+        line-height: 1.5;
+        margin-top: 0.4rem;
+    }
+    .public-site .college-updates .updates-panel {
+        padding: 1.25rem;
+    }
+    .public-site .college-updates .updates-panel > div:first-child {
+        margin-bottom: 1rem;
+    }
+    .public-site .content-empty {
+        padding: 1.75rem 1rem;
+    }
+    .public-site .content-empty .empty-symbol {
+        width: 2.75rem;
+        height: 2.75rem;
+        margin-bottom: 0.875rem;
+    }
+    .public-site .content-empty p {
+        font-size: 0.8125rem;
+    }
+    .public-site .public-page-heading > div {
+        padding-top: 2.25rem;
+        padding-bottom: 2.25rem;
+    }
+    .login-card {
+        padding: 1.5rem 1.125rem;
+        margin-block: 1.75rem;
+    }
+    .login-card h1 {
+        font-size: 2rem;
+        letter-spacing: -0.04em;
     }
 }

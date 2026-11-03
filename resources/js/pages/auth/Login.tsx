@@ -20,7 +20,7 @@ export default function Login({
         <>
             <Head title="Sign in" />
             <div className="ccs-band" />
-            <main className="grid min-h-[calc(100dvh-4px)] lg:grid-cols-[1.1fr_1fr]">
+            <main className="public-login grid min-h-[calc(100dvh-4px)] lg:grid-cols-[1.1fr_1fr]">
                 <section className="relative isolate hidden overflow-hidden lg:flex lg:flex-col lg:justify-between lg:p-12">
                     {branding.campusImage && (
                         <img
@@ -54,7 +54,7 @@ export default function Login({
                     </div>
                 </section>
 
-                <section className="flex flex-col px-4 py-8 sm:px-10 lg:px-16">
+                <section className="login-panel flex flex-col px-4 py-6 sm:px-10 lg:px-16">
                     <div className="flex items-center justify-between gap-4 lg:hidden">
                         <Link
                             href="/"
@@ -73,7 +73,10 @@ export default function Login({
                             </span>
                         </Link>
                     </div>
-                    <div className="mx-auto my-auto w-full max-w-sm py-10">
+                    <div className="login-card mx-auto my-auto w-full max-w-sm py-10">
+                        <p className="public-eyebrow mb-3">
+                            Student & staff portal
+                        </p>
                         <h1 className="text-3xl font-semibold">Sign in</h1>
                         <p className="mt-2 text-muted-foreground">
                             Enter your account email and password.

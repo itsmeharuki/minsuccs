@@ -3,7 +3,7 @@ import PublicLayout from "@/layouts/PublicLayout";
 import { CcsLogo } from "@/components/brand";
 import SiteLink from "@/components/SiteLink";
 import { Button } from "@/components/ui/button";
-import { ContentCards, TextLink } from "@/components/shared";
+import { ContentCards, Empty, TextLink } from "@/components/shared";
 import CollegeUpdates from "@/components/home/CollegeUpdates";
 import CampusStats from "@/components/home/CampusStats";
 import DeanMessage from "@/components/home/DeanMessage";
@@ -186,14 +186,11 @@ export default function Home({
                 {programs.items.length ? (
                     <ContentCards records={programs} />
                 ) : (
-                    <div className="rounded-xl border-l-4 border-ccs-yellow bg-ccs-soft px-5 py-6 sm:px-8">
-                        <h3 className="text-lg font-semibold">
-                            No programs published
-                        </h3>
-                        <p className="mt-1 text-muted-foreground">
-                            Check back for updates.
-                        </p>
-                    </div>
+                    <Empty
+                        kind="programs"
+                        title="No programs published"
+                        text="Program information will appear here when published."
+                    />
                 )}
             </section>
 
@@ -210,7 +207,8 @@ export default function Home({
                 <ContentCards
                     records={news}
                     emptyTitle="No news yet"
-                    emptyText=""
+                    emptyKind="news"
+                    emptyText="Stories and updates from the college will appear here."
                 />
             </section>
 

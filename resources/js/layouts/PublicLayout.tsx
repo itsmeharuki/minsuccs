@@ -1,5 +1,11 @@
 import { Link, usePage } from "@inertiajs/react";
-import { ArrowUpRight, CalendarDays, Megaphone, Menu } from "lucide-react";
+import {
+    ArrowUpRight,
+    CalendarDays,
+    ChevronRight,
+    Megaphone,
+    Menu,
+} from "lucide-react";
 import { useState } from "react";
 import { Brand } from "@/components/brand";
 import SiteLink from "@/components/SiteLink";
@@ -118,10 +124,10 @@ export default function PublicLayout({
                             </SheetTrigger>
                             <SheetContent
                                 side="right"
-                                className="h-dvh w-[min(22rem,92vw)] gap-0 p-0 pb-[env(safe-area-inset-bottom)] [&>[data-slot=sheet-close]]:size-11"
+                                className="public-mobile-menu h-dvh w-[min(19rem,86vw)] gap-0 p-0 pb-[env(safe-area-inset-bottom)] [&>[data-slot=sheet-close]]:size-11"
                             >
                                 <div className="ccs-band" />
-                                <SheetHeader className="shrink-0 border-b py-5 pr-16 pl-5 text-left">
+                                <SheetHeader className="shrink-0 border-b bg-ccs-soft py-6 pr-14 pl-5 text-left">
                                     <SheetTitle className="font-display text-ccs-green-deep">
                                         {site.branding.collegeName}
                                     </SheetTitle>
@@ -132,7 +138,7 @@ export default function PublicLayout({
                                 <nav
                                     id="mobile-navigation"
                                     aria-label="Mobile navigation"
-                                    className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain p-3"
+                                    className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto overscroll-contain p-3"
                                 >
                                     {[
                                         ...nav,
@@ -148,12 +154,16 @@ export default function PublicLayout({
                                                     : undefined
                                             }
                                             className={cn(
-                                                "rounded-md px-3 py-3 text-[0.95rem] font-medium transition-colors hover:bg-accent",
+                                                "flex min-h-11 items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors hover:bg-accent",
                                                 active(href) &&
-                                                    "bg-accent text-ccs-green-deep",
+                                                    "bg-ccs-yellow-tint font-semibold text-[#75400f]",
                                             )}
                                         >
                                             {label}
+                                            <ChevronRight
+                                                className="size-3.5 shrink-0 opacity-50"
+                                                aria-hidden="true"
+                                            />
                                         </SiteLink>
                                     ))}
                                 </nav>

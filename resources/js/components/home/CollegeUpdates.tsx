@@ -1,4 +1,4 @@
-import { ContentCards, TextLink } from "@/components/shared";
+import { ContentCards, Empty, TextLink } from "@/components/shared";
 import type { ContentList } from "@/types";
 
 export default function CollegeUpdates({
@@ -39,22 +39,19 @@ export default function CollegeUpdates({
                         {announcements.items.length ? (
                             <ContentCards records={announcements} compact />
                         ) : (
-                            <div className="flex min-h-36 flex-1 flex-col justify-center py-5 sm:min-h-44">
-                                <p className="font-medium text-ccs-green-deep">
-                                    No announcements yet
-                                </p>
-                                <p className="mt-2 max-w-xs text-sm leading-relaxed text-muted-foreground">
-                                    College notices will appear here when
-                                    published.
-                                </p>
-                            </div>
+                            <Empty
+                                kind="announcements"
+                                title="No announcements yet"
+                                text="College notices will appear here when published."
+                                className="flex-1"
+                            />
                         )}
                     </article>
                     <article className="updates-panel flex min-w-0 flex-col border-t bg-ccs-soft/40 px-5 py-6 sm:p-8 md:border-t-0 md:border-l">
                         <div className="mb-5 border-b pb-4">
                             <span
                                 aria-hidden="true"
-                                className="mb-4 block h-0.5 w-8 bg-ccs-green"
+                                className="mb-4 block h-0.5 w-8 bg-ccs-orange"
                             />
                             <h3 className="text-lg font-semibold">
                                 Upcoming events
@@ -63,15 +60,12 @@ export default function CollegeUpdates({
                         {events.items.length ? (
                             <ContentCards records={events} compact />
                         ) : (
-                            <div className="flex min-h-36 flex-1 flex-col justify-center py-5 sm:min-h-44">
-                                <p className="font-medium text-ccs-green-deep">
-                                    No upcoming events
-                                </p>
-                                <p className="mt-2 max-w-xs text-sm leading-relaxed text-muted-foreground">
-                                    New dates and event details will be posted
-                                    here.
-                                </p>
-                            </div>
+                            <Empty
+                                kind="events"
+                                title="No upcoming events"
+                                text="New dates and event details will be posted here."
+                                className="flex-1"
+                            />
                         )}
                         <div className="mt-4 border-t pt-3">
                             <TextLink href="/events">View all events</TextLink>
