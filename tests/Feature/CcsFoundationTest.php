@@ -87,6 +87,39 @@ class CcsFoundationTest extends TestCase
         $this->get('/events')->assertInertia(fn (Assert $p) => $p->has('records.items', 2));
     }
 
+    public function test_public_banner_shows_latest_public_announcement_and_next_event_across_public_pages(): void
+    {
+        $this->content(['published_at' => now()->subDays(2)]);
+        $announcement = $this->content();
+        $event = $this->content(['kind' => 'events', 'starts_at' => now()->addDay()]);
+        $this->content(['kind' => 'events', 'starts_at' => now()->addDays(3)]);
+        foreach (['/', '/about', '/announcements', '/announcements/'.$announcement->slug] as $path) {
+            $this->get($path)->assertInertia(fn (Assert $p) => $p
+                ->has('publicUpdates', 2)
+                ->where('publicUpdates.0.kind', 'announcements')
+                ->where('publicUpdates.0.title', $announcement->title)
+                ->where('publicUpdates.0.url', '/announcements/'.$announcement->slug)
+                ->where('publicUpdates.1.kind', 'events')
+                ->where('publicUpdates.1.url', '/events/'.$event->slug));
+        }
+    }
+
+    public function test_public_banner_hides_unreleased_private_and_past_content_and_supports_single_updates(): void
+    {
+        foreach (['announcements', 'events'] as $kind) {
+            foreach ([['status' => 'draft'], ['published_at' => now()->addDay()], ['status' => 'archived'], ['audience' => 'students'], ['expires_at' => now()->subMinute()], ['published_at' => null]] as $attributes) {
+                $this->content(['kind' => $kind, 'starts_at' => now()->addDay(), ...$attributes]);
+            }
+        }
+        $this->content(['kind' => 'events', 'starts_at' => now()->subDays(2)]);
+        $this->get('/about')->assertInertia(fn (Assert $p) => $p->has('publicUpdates', 0));
+        $event = $this->content(['kind' => 'events', 'starts_at' => now()->addDay()]);
+        $this->get('/about')->assertInertia(fn (Assert $p) => $p->has('publicUpdates', 1)->where('publicUpdates.0.url', '/events/'.$event->slug));
+        $this->actingAs($this->user());
+        $this->get('/about')->assertInertia(fn (Assert $p) => $p->has('publicUpdates', 1)->where('publicUpdates.0.kind', 'events'));
+        $this->get('/student/dashboard')->assertInertia(fn (Assert $p) => $p->missing('publicUpdates'));
+    }
+
     public function test_approved_account_can_be_provisioned_without_a_default_password(): void
     {
         $password = 'Aa9'.Str::random(25);

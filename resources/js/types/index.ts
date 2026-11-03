@@ -80,6 +80,11 @@ export type User = {
     avatar?: string | null;
 };
 export type Shared = {
+    publicUpdates?: {
+        kind: "announcements" | "events";
+        title: string;
+        url: string;
+    }[];
     site: SiteContent;
     auth: { user: User | null };
     flash: { success?: string };

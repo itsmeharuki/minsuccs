@@ -3,8 +3,11 @@
 </p>
 
 <h1 align="center">MinSU CCS</h1>
-<p align="center"><strong>College Website & Student Portal</strong><br>Mindoro State University Â· Main Campus</p>
+<p align="center"><strong>College Website & Student Portal</strong><br>Mindoro State University Main Campus</p>
+
 <p align="center">Jeremie Bacay<br>BSIT III - F1</p>
+<p align="center">John Joshua M. Escarez<br>BSIT III - F2</p>
+<p align="center">Jonash C. Ramirez<br>BSIT III - F3</p>
 
 ## About the project
 
@@ -16,10 +19,10 @@ Staff workspaces support website content, student approvals, student records and
 
 | Layer              | Technology                                          |
 | ------------------ | --------------------------------------------------- |
-| Application        | Laravel 13 Â· PHP 8.4                               |
-| Frontend           | React Â· TypeScript Â· Inertia.js 2 Â· Tailwind CSS |
+| Application        | Laravel 13 · PHP 8.4                               |
+| Frontend           | React · TypeScript · Inertia.js 2 · Tailwind CSS |
 | Content management | Statamic 6 Core                                     |
-| Local environment  | Docker Compose Â· Apache Â· SQLite                  |
+| Local environment  | Docker Compose · Apache · SQLite                  |
 
 ## 1. Install Docker
 
