@@ -1,6 +1,7 @@
 import { Link, useForm } from "@inertiajs/react";
 import { useState } from "react";
 import {
+    ArrowRight,
     Eye,
     EyeOff,
     GraduationCap,
@@ -174,6 +175,10 @@ export default function Register() {
                                 type={visible ? "text" : field.type || "text"}
                                 placeholder={field.placeholder}
                                 autoComplete={field.autoComplete || "off"}
+                                autoCapitalize={
+                                    key === "email" ? "none" : undefined
+                                }
+                                spellCheck={key === "email" ? false : undefined}
                                 required={!field.optional}
                                 className={`h-11 pl-9${passwordKey ? " pr-12" : ""}`}
                                 maxLength={
@@ -243,43 +248,54 @@ export default function Register() {
                     });
                 }}
             >
-                <div
-                    className="grid grid-cols-2 gap-4 sm:grid-cols-3"
-                    data-registration-row="name"
-                >
-                    {renderField("first_name")}
-                    {renderField("last_name")}
-                    <div className="col-span-2 sm:col-span-1">
-                        {renderField("middle_name")}
-                    </div>
-                </div>
-                <div
-                    className="grid gap-4 sm:grid-cols-2"
-                    data-registration-row="contact"
-                >
-                    {renderField("student_number")}
-                    {renderField("email")}
-                </div>
-                <div
-                    className="grid grid-cols-[1.2fr_.8fr] gap-4 sm:grid-cols-2"
-                    data-registration-row="academic"
-                >
-                    {renderField("year_level")}
-                    {renderField("section")}
-                </div>
-                <div className="border-t pt-5">
+                <fieldset className="auth-fieldset">
+                    <legend>
+                        <span>01</span> Student information
+                    </legend>
+                    <p className="auth-group-description">
+                        Use the details on your student record.
+                    </p>
                     <div
-                        className="grid grid-cols-2 gap-4"
+                        className="grid gap-4 sm:grid-cols-3"
+                        data-registration-row="name"
+                    >
+                        {renderField("first_name")}
+                        {renderField("last_name")}
+                        <div className="min-w-0">
+                            {renderField("middle_name")}
+                        </div>
+                    </div>
+                    <div
+                        className="grid gap-4 sm:grid-cols-2"
+                        data-registration-row="contact"
+                    >
+                        {renderField("student_number")}
+                        {renderField("email")}
+                    </div>
+                    <div
+                        className="grid gap-4 sm:grid-cols-2"
+                        data-registration-row="academic"
+                    >
+                        {renderField("year_level")}
+                        {renderField("section")}
+                    </div>
+                </fieldset>
+                <fieldset className="auth-fieldset">
+                    <legend>
+                        <span>02</span> Account security
+                    </legend>
+                    <div
+                        className="grid gap-4 sm:grid-cols-2"
                         data-registration-row="password"
                     >
                         {renderField("password")}
                         {renderField("password_confirmation")}
                     </div>
-                    <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+                    <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
                         Use 12 or more characters, uppercase and lowercase
                         letters, and a number.
                     </p>
-                </div>
+                </fieldset>
                 <div className="hidden" aria-hidden="true">
                     <label htmlFor="website">Website</label>
                     <input
@@ -300,6 +316,7 @@ export default function Register() {
                         className="h-11 w-full"
                     >
                         {form.processing ? "Signing up…" : "Sign up"}
+                        <ArrowRight className="size-4" aria-hidden="true" />
                     </Button>
                     <p className="text-center text-xs leading-relaxed text-muted-foreground">
                         Email verification and college approval are required
@@ -311,7 +328,7 @@ export default function Register() {
                 Already have an account?{" "}
                 <Link
                     href="/login"
-                    className="font-medium text-ccs-green-deep underline"
+                    className="inline-flex min-h-11 items-center font-semibold text-ccs-green-deep underline underline-offset-4"
                 >
                     Sign in
                 </Link>

@@ -61,7 +61,7 @@ export default function Home({
                         className="absolute inset-0 -z-20 size-full object-cover object-[60%_center]"
                     />
                 )}
-                <div className="absolute inset-0 -z-10 bg-gradient-to-b from-[#fffbeb]/95 via-[#fffbeb]/90 to-[#fffbeb] md:bg-gradient-to-r md:from-[#fffbeb] md:via-[#fffbeb]/90 md:to-[#fffbeb]/65" />
+                <div className="home-hero-wash absolute inset-0 -z-10" />
                 <div
                     className={cn(
                         "container-page home-hero-grid",

@@ -868,3 +868,403 @@
         margin-inline: auto;
     }
 }
+
+/* Campus-led account pages: shared by sign in, sign up and email verification. */
+.auth-shell {
+    display: grid;
+    min-height: calc(100dvh - 4px);
+    background: #faf8f1;
+}
+.auth-identity {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+    padding: 2.5rem;
+    color: #fff;
+    background: #163e32;
+}
+.auth-campus {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 58% center;
+}
+.auth-identity::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(
+        180deg,
+        #102d2850,
+        #102d282b 25%,
+        #102d28ed 85%
+    );
+}
+.auth-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    width: fit-content;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.875rem;
+    border: 1px solid #ffffff55;
+    border-radius: 0.5rem;
+    background: #102d2866;
+    color: #fff;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+.auth-back:hover {
+    background: #102d28b3;
+}
+.auth-logos {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    margin-bottom: 1.5rem;
+}
+.auth-ccs-logo {
+    width: 7rem;
+    height: 7rem;
+}
+.auth-school-seal {
+    width: 3.5rem;
+    height: 3.5rem;
+}
+.auth-university {
+    max-width: 30rem;
+    color: #f9dd83;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.7;
+}
+.public-auth .auth-college h2 {
+    max-width: 13ch;
+    margin-top: 0.75rem;
+    color: #fff;
+    font-size: clamp(2.25rem, 3.5vw, 3.75rem);
+    font-weight: 600;
+    letter-spacing: -0.045em;
+    line-height: 1.12;
+}
+.auth-identity-note {
+    margin-top: 1.25rem;
+    color: #e5ede6;
+    font-size: 1rem;
+}
+.auth-identity-footer {
+    margin-top: 3rem;
+    color: #e5ede6;
+    font-size: 0.8125rem;
+}
+.auth-form-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5rem;
+    padding: 3rem 2rem 1.5rem;
+    min-width: 0;
+    background: radial-gradient(
+        ellipse at top right,
+        #f7df8c40,
+        transparent 65%
+    );
+}
+.public-auth .auth-form-card {
+    width: 100%;
+    max-width: 30rem;
+    margin-block: auto;
+    padding: clamp(1.5rem, 3vw, 2.5rem);
+    border: 1px solid #e7e0cc;
+    border-top: 4px solid #f4c542;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow:
+        0 24px 60px -24px #51431c33,
+        0 4px 12px #51431c05;
+}
+.auth-wide .auth-form-card {
+    max-width: 46rem;
+}
+.auth-form-heading .public-eyebrow {
+    color: #856613;
+    font-size: 0.75rem;
+}
+.public-auth .auth-form-heading h1 {
+    margin-top: 0.5rem;
+    font-size: clamp(2rem, 3vw, 2.5rem);
+    font-weight: 650;
+    line-height: 1.2;
+    letter-spacing: -0.045em;
+    color: #24392e;
+}
+.auth-description {
+    margin-top: 0.75rem;
+    color: #62675f;
+    line-height: 1.7;
+}
+.auth-help {
+    max-width: 32ch;
+    text-align: center;
+    font-size: 0.8125rem;
+    line-height: 1.7;
+    color: #62675f;
+}
+.public-auth .auth-form-card input,
+.public-auth .auth-form-card select {
+    min-height: 3rem;
+    border-radius: 8px;
+    border-color: #d5d9d0;
+    background: #fcfdfb;
+    font-size: 1rem;
+    box-shadow: 0 1px 2px #26372a05;
+}
+.public-auth .auth-form-card :is(input, select):focus-visible {
+    --ring: #a8c5ae;
+    border-color: #428057;
+    outline-color: #428057;
+}
+.public-auth .auth-form-card button[type="submit"] {
+    min-height: 3.125rem;
+    border-radius: 8px;
+    border: 1px solid #ddb331;
+    background: linear-gradient(#f8d55f, #f4c542);
+    color: #302712;
+    font-size: 1rem;
+    font-weight: 700;
+    box-shadow: 0 3px 0 #cfa92933;
+}
+.public-auth .auth-form-card button[type="submit"]:hover {
+    background: #efbf32;
+}
+.auth-form-card :is(label, [data-slot="label"]) {
+    line-height: 1.5;
+}
+.auth-fieldset {
+    min-width: 0;
+}
+.auth-fieldset + .auth-fieldset {
+    padding-top: 1.5rem;
+    border-top: 1px solid #e9e9df;
+}
+.auth-fieldset legend {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    width: 100%;
+    margin-bottom: 1rem;
+    color: #244c36;
+    font-size: 0.9375rem;
+    font-weight: 700;
+}
+.auth-fieldset legend span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 1px solid #ecdda1;
+    border-radius: 0.375rem;
+    color: #806318;
+    background: #fff8df;
+    font-size: 0.6875rem;
+}
+.auth-group-description {
+    margin: -0.5rem 0 1.25rem;
+    color: #62675f;
+    font-size: 0.875rem;
+    line-height: 1.6;
+}
+.auth-fieldset [data-registration-row] + [data-registration-row] {
+    margin-top: 1rem;
+}
+.auth-form-card button[aria-controls] {
+    min-width: 2.75rem;
+    min-height: 3rem;
+}
+.auth-form-card .login-field-icon {
+    color: #6b826d;
+}
+.public-auth .auth-form-card :is(input, select)[aria-invalid="true"] {
+    border-color: var(--destructive);
+}
+@media (min-width: 1024px) {
+    .auth-shell {
+        grid-template-columns: minmax(0, 0.95fr) minmax(0, 1fr);
+    }
+    .auth-shell.auth-wide {
+        grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    }
+    .auth-college {
+        margin-top: 12rem;
+    }
+    .auth-identity {
+        min-height: 100%;
+        padding: clamp(2rem, 4vw, 4rem);
+    }
+}
+@media (max-width: 1023px) {
+    .auth-identity {
+        padding: 1rem 1.5rem 3rem;
+    }
+    .auth-identity::before {
+        background: linear-gradient(
+            110deg,
+            #102d28ed,
+            #102d28b3 65%,
+            #102d284d
+        );
+    }
+    .auth-back {
+        padding: 0.25rem 0;
+        min-height: 2.75rem;
+        border: 0;
+        background: transparent;
+    }
+    .auth-college {
+        position: relative;
+        padding-left: 5.25rem;
+        margin-top: 0.75rem;
+    }
+    .auth-logos {
+        position: absolute;
+        top: 0;
+        left: 0;
+        margin: 0;
+    }
+    .auth-ccs-logo {
+        width: 4.25rem;
+        height: 4.25rem;
+    }
+    .auth-identity-note,
+    .auth-identity-footer {
+        display: none;
+    }
+    .auth-school-seal {
+        position: absolute;
+        right: -0.5rem;
+        bottom: -0.5rem;
+        width: 1.75rem;
+        height: 1.75rem;
+    }
+    .auth-university {
+        max-width: 32ch;
+        font-size: 0.75rem;
+        line-height: 1.6;
+    }
+    .public-auth .auth-college h2 {
+        max-width: 24ch;
+        margin-top: 0.375rem;
+        font-size: 1.25rem;
+        line-height: 1.35;
+        letter-spacing: -0.025em;
+    }
+    .public-auth .auth-form-panel {
+        padding: 0 1.25rem 1.25rem;
+        gap: 1.25rem;
+        background: none;
+    }
+    .public-auth .auth-form-card {
+        position: relative;
+        margin-block: -1.5rem 0;
+        padding: 1.75rem;
+    }
+}
+@media (max-width: 479px) {
+    .auth-identity {
+        padding-inline: 1.25rem;
+    }
+    .public-auth .auth-form-panel {
+        padding-inline: 1rem;
+    }
+    .public-auth .auth-form-card {
+        padding: 1.5rem 1.25rem;
+    }
+    .public-auth .auth-form-heading h1 {
+        font-size: 2rem;
+    }
+    .auth-description {
+        font-size: 0.9375rem;
+    }
+    .auth-identity .auth-college {
+        padding-left: 4.5rem;
+    }
+    .auth-ccs-logo {
+        width: 3.5rem;
+        height: 3.5rem;
+    }
+    .public-auth .auth-college h2 {
+        font-size: 1.125rem;
+    }
+}
+
+/* Retain the homepage composition with a larger photograph and readable type. */
+.home-hero-wash {
+    background: linear-gradient(
+        90deg,
+        #fffbebfa 8%,
+        #fffbebe0 45%,
+        #fffbeb50 100%
+    );
+}
+.public-site .home-hero h1 {
+    font-size: clamp(2.75rem, 4.7vw, 4.5rem);
+    line-height: 1.12;
+}
+.public-site .hero-rise > p {
+    font-size: 1rem;
+    line-height: 1.7;
+    color: #76501b;
+}
+.public-site .hero-rise > div > p {
+    font-size: 1.125rem;
+    line-height: 1.8;
+    color: #465146;
+}
+@media (min-width: 768px) {
+    .home-hero-with-photo {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+        gap: 2.5rem;
+        min-height: 39rem;
+    }
+    .public-site .home-hero-portrait {
+        max-width: 40rem;
+        width: 100%;
+        margin-left: 0;
+    }
+}
+@media (max-width: 767px) {
+    .home-hero-wash {
+        background: linear-gradient(
+            180deg,
+            #fffbebf5 28%,
+            #fffbebce 60%,
+            #fffbeb66
+        );
+    }
+    .public-site .home-hero h1 {
+        font-size: clamp(2.375rem, 9.5vw, 3.5rem);
+        line-height: 1.13;
+    }
+    .public-site .hero-rise > p {
+        font-size: 0.875rem;
+        max-width: 34ch;
+    }
+    .public-site .hero-rise > div > p {
+        font-size: 1.0625rem;
+        line-height: 1.75;
+    }
+    .public-site .home-hero-portrait {
+        width: calc(100% + 1.5rem);
+        max-width: 34rem;
+        margin-inline: -0.75rem;
+    }
+}
