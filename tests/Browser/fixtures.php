@@ -41,9 +41,9 @@ foreach (glob(base_path('content/collections/*.yaml')) as $file) {
 }
 Artisan::call('migrate:fresh', ['--force' => true]);
 Artisan::call('ccs:initialize-website');
-foreach (['admin', 'student', 'super_admin', 'fines'] as $role) {
+foreach (['admin', 'student', 'super_admin', 'society_treasurer', 'homeroom_treasurer'] as $role) {
     $user = new User;
-    $user->forceFill(['name' => 'Synthetic '.ucfirst($role), 'email' => $role.'@example.test', 'role' => $role, 'active' => true, 'password' => Hash::make(getenv('BROWSER_TEST_PASSWORD'))])->save();
+    $user->forceFill(['name' => 'Synthetic '.ucfirst($role), 'email' => ($role === 'society_treasurer' ? 'fines' : $role).'@example.test', 'role' => $role, 'active' => true, 'fines_year_level' => $role === 'homeroom_treasurer' ? 2 : null, 'fines_section' => $role === 'homeroom_treasurer' ? 'SYN-2A' : null, 'password' => Hash::make(getenv('BROWSER_TEST_PASSWORD'))])->save();
     if ($role === 'student') {
         Student::create(['user_id' => $user->id, 'student_number' => 'SYNTHETIC-BROWSER-ONLY', 'program' => 'Synthetic Computing Program', 'year_level' => 2, 'section' => 'SYN-2A']);
     }

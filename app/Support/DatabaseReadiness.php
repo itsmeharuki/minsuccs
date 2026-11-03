@@ -31,7 +31,7 @@ final class DatabaseReadiness
             }
         }
         foreach ([
-            'users' => ['role', 'active', 'avatar', 'approval_status', 'email_verified_at', 'reviewed_by', 'reviewed_at', 'rejection_reason', 'cms_admin_slot'],
+            'users' => ['role', 'active', 'avatar', 'approval_status', 'email_verified_at', 'reviewed_by', 'reviewed_at', 'rejection_reason', 'cms_admin_slot', 'fines_year_level', 'fines_section'],
             'students' => ['user_id', 'student_number', 'program_id', 'year_level', 'section'],
             'academic_programs' => ['name'],
             'fines' => ['student_id', 'violation', 'amount', 'issued_on', 'status', 'settled_on', 'reference', 'notes', 'source', 'updated_by', 'fine_reset_id'],

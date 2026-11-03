@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Domain\Fines\Fine;
+use App\Domain\Fines\FineAccess;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -26,7 +27,7 @@ class SaveFineRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'student_number' => ['required', 'string', 'max:64', Rule::exists('students', 'student_number')],
+            'student_number' => ['required', 'string', 'max:64', Rule::exists('students', 'student_number')->where(fn ($query) => $query->whereIn('id', app(FineAccess::class)->students($this->user())->select('students.id')->toBase()))],
             'violation' => ['required', 'string', 'max:160'],
             'amount' => ['required', 'numeric', 'decimal:0,2', 'min:0.01', 'max:99999999.99'],
             'issued_on' => ['required', 'date', 'before_or_equal:today'],

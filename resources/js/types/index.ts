@@ -75,7 +75,7 @@ export type ContentList = {
 export type User = {
     name: string;
     email: string;
-    role: "admin" | "super_admin" | "student" | "fines";
+    role: "admin" | "super_admin" | "student" | "society_treasurer" | "homeroom_treasurer";
     homePath: string;
     avatar?: string | null;
 };

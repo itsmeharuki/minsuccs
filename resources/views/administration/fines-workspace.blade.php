@@ -7,11 +7,11 @@
 <div class="fines-workspace">
     <nav class="fines-tabs" aria-label="Fine periods"><a href="{{ $administrationRoute('utilities.student-fines') }}" aria-current="page">Current fines</a><a href="{{ $administrationRoute('utilities.student-fines', ['view' => 'history']) }}">Previous semesters</a></nav>
     <section class="fines-intro" aria-labelledby="fines-title">
-        <div><p class="fines-eyebrow">College of Computer Studies</p><h1 id="fines-title">Student fines</h1><p>Record fines and keep student balances up to date.</p></div>
+        <div><p class="fines-eyebrow">College of Computer Studies</p><h1 id="fines-title">Student fines</h1><p>{{ auth()->user()->role === 'homeroom_treasurer' ? 'Year '.auth()->user()->fines_year_level.' · Section '.auth()->user()->fines_section.' only.' : 'All year levels and sections. Record fines and keep balances up to date.' }}</p></div>
         <a class="fines-primary-link" href="{{ $fineCreateUrl }}" @unless($editing) data-open-dialog="fine-dialog" @endunless>Record a fine<span aria-hidden="true">+</span></a>
     </section>
     @if(session('success'))<div role="status" class="fines-feedback">{{ session('success') }}</div>@endif
-    <section class="fines-totals" aria-label="All student fine totals">
+    <section class="fines-totals" aria-label="Authorized student fine totals">
         <div class="fine-total fine-total-unpaid"><span>Outstanding balance</span><strong>{{ $peso($summary['unpaid_total']) }}</strong><small>Unpaid student fines</small></div>
         <div class="fine-total fine-total-students"><span>Students with unpaid fines</span><strong>{{ number_format($summary['unpaid_students']) }}</strong><small>Students with a balance</small></div>
         <div class="fine-total fine-total-paid"><span>Collected</span><strong>{{ $peso($summary['paid_total']) }}</strong><small>Fines marked as paid</small></div>
@@ -34,7 +34,7 @@
                 <div class="fines-table-wrap"><table class="fines-table" role="table"><caption class="sr-only">Student fine records</caption><thead><tr><th scope="col">Student / violation</th><th scope="col">Amount</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead><tbody>
                 @foreach($fines as $fine)
                     <tr @class(['fine-row-editing' => $editing?->id === $fine->id])>
-                        <td class="fine-person"><strong>{{ $fine->name }}</strong><span class="fine-student-number">{{ $fine->student_number }}</span><span class="fine-reason">{{ $fine->violation }}</span><span class="fine-issued">Issued {{ \Illuminate\Support\Carbon::parse($fine->issued_on)->format('M j, Y') }}</span></td>
+                        <td class="fine-person"><strong>{{ $fine->name }}</strong><span class="fine-student-number">{{ $fine->student_number }} · Year {{ $fine->year_level ?? '—' }} / {{ $fine->section ?? '—' }}</span><span class="fine-reason">{{ $fine->violation }}</span><span class="fine-issued">Issued {{ \Illuminate\Support\Carbon::parse($fine->issued_on)->format('M j, Y') }}</span></td>
                         <td class="fine-money" data-label="Amount">{{ $peso($fine->amount) }}</td>
                         <td class="fine-state"><span class="fine-badge fine-badge-{{ $fine->status }}">{{ ucfirst($fine->status) }}</span>@if($fine->settled_on)<span class="fine-settled-date">{{ \Illuminate\Support\Carbon::parse($fine->settled_on)->format('M j, Y') }}</span>@endif</td>
                         <td class="fine-row-action"><a href="{{ $administrationRoute('utilities.student-fines', array_filter(['edit' => $fine->id, 'status' => $status, 'q' => $search, 'page' => request('page')])) }}">Edit<span class="sr-only"> fine for {{ $fine->name }}</span></a></td>

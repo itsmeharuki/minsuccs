@@ -1,7 +1,7 @@
 @php
     $finesArea = ($area ?? 'super_admin') === 'fines';
     $enhancedFines = $finesArea || $section === 'fines';
-    $areaLabel = $finesArea ? 'Fines staff' : 'Super admin';
+    $areaLabel = $finesArea ? auth()->user()->finesRoleLabel() : 'Super admin';
     $sections = $finesArea ? ['fines' => 'Student fines', 'settings' => 'Account settings'] : ['dashboard' => 'Overview', 'students' => 'Student directory', 'approvals' => 'Student approvals', 'fines' => 'Student fines', 'audit-log' => 'Audit log', 'accounts' => 'Staff accounts', 'settings' => 'Account settings'];
     $navigationRoutes = $finesArea ? ['fines' => 'fines.index', 'settings' => 'fines.settings'] : array_combine(array_keys($sections), array_map(fn ($key) => 'super-admin.'.$key, array_keys($sections)));
     $homeRoute = $finesArea ? 'fines.index' : 'super-admin.dashboard';

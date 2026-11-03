@@ -107,7 +107,7 @@ class SemesterFineResetTest extends TestCase
     {
         $fine = $this->fine();
         $this->actingAs($this->admin)->post(self::PAGE.'/reset', $this->payload())->assertRedirect();
-        foreach (['admin' => self::PAGE, 'super_admin' => '/super-admin/fines', 'fines' => '/fines'] as $role => $path) {
+        foreach (['admin' => self::PAGE, 'super_admin' => '/super-admin/fines', 'society_treasurer' => '/fines'] as $role => $path) {
             $actor = $role === 'admin' ? $this->admin : User::factory()->create(['role' => $role, 'active' => true]);
             $this->actingAs($actor)->get($path.'?edit='.$fine->id)->assertNotFound();
             $this->put($path.'/'.$fine->id, ['student_number' => 'RESET-SYN-001', 'violation' => 'Tampered', 'amount' => '99', 'issued_on' => '2026-10-20', 'status' => 'paid'])->assertSessionHasErrors('fine');
@@ -121,7 +121,7 @@ class SemesterFineResetTest extends TestCase
     {
         $this->fine();
         $payload = $this->payload();
-        foreach (['student', 'super_admin', 'fines'] as $role) {
+        foreach (['student', 'super_admin', 'society_treasurer'] as $role) {
             $actor = $role === 'student' ? $this->owner : User::factory()->create(['role' => $role, 'active' => true]);
             $this->actingAs($actor)->post(self::PAGE.'/reset', $payload)->assertForbidden();
         }

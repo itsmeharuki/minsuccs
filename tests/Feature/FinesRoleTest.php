@@ -32,7 +32,7 @@ class FinesRoleTest extends TestCase
 
     private function officer(bool $active = true): User
     {
-        return User::factory()->create(['role' => 'fines', 'active' => $active, 'password' => 'SecurePass123456']);
+        return User::factory()->create(['role' => 'society_treasurer', 'active' => $active, 'password' => 'SecurePass123456']);
     }
 
     private function student(string $number): User
@@ -53,7 +53,7 @@ class FinesRoleTest extends TestCase
         $officer = $this->officer();
         $this->post('/login', ['email' => $officer->email, 'password' => 'SecurePass123456'], ['X-Inertia' => 'true'])->assertStatus(409)->assertHeader('X-Inertia-Location', '/fines');
         $this->get('/login')->assertRedirect('/fines');
-        $this->get('/fines')->assertOk()->assertSee('Fines staff')->assertHeader('X-Robots-Tag', 'noindex, nofollow');
+        $this->get('/fines')->assertOk()->assertSee('Society treasurer')->assertHeader('X-Robots-Tag', 'noindex, nofollow');
         $this->get('/fines/settings')->assertOk()->assertSee('Current password');
         $this->get('/fines', ['X-Inertia' => 'true'])->assertStatus(409);
         $this->get('/')->assertInertia(fn (Assert $page) => $page->where('auth.user.homePath', '/fines'));
@@ -131,27 +131,27 @@ class FinesRoleTest extends TestCase
         $officer = $this->officer();
         $this->actingAs($officer)->from('/fines/settings')->put('/fines/settings/password', ['current_password' => 'SecurePass123456', 'password' => 'ChangedPass123456', 'password_confirmation' => 'ChangedPass123456'])->assertRedirect('/fines/settings');
         $this->assertTrue(Hash::check('ChangedPass123456', $officer->fresh()->password));
-        $this->assertSame('fines', $officer->fresh()->role);
+        $this->assertSame('society_treasurer', $officer->fresh()->role);
     }
 
     public function test_super_admin_can_provision_fines_staff_without_adding_cms_users(): void
     {
         $this->actingAs(User::factory()->create(['role' => 'super_admin', 'active' => true]));
-        $this->post('/super-admin/accounts', ['name' => 'Synthetic fines staff', 'email' => 'fines@example.test', 'role' => 'fines', 'password' => 'SecurePass123456', 'password_confirmation' => 'SecurePass123456'])->assertRedirect('/super-admin/accounts');
-        $this->assertDatabaseHas('users', ['role' => 'fines', 'email' => 'fines@example.test']);
-        $this->get('/super-admin/accounts')->assertSee('Synthetic fines staff')->assertSee('Fines staff');
+        $this->post('/super-admin/accounts', ['name' => 'Synthetic fines staff', 'email' => 'fines@example.test', 'role' => 'society_treasurer', 'password' => 'SecurePass123456', 'password_confirmation' => 'SecurePass123456'])->assertRedirect('/super-admin/accounts');
+        $this->assertDatabaseHas('users', ['role' => 'society_treasurer', 'email' => 'fines@example.test']);
+        $this->get('/super-admin/accounts')->assertSee('Synthetic fines staff')->assertSee('Society treasurer');
         $this->assertDatabaseHas('audit_logs', ['action' => 'staff.created']);
         $this->assertSame(0, CmsUser::count());
     }
 
     public function test_fines_seed_is_repeatable_without_resetting_credentials(): void
     {
-        config(['staff_accounts.admin' => ['email' => null, 'password' => null], 'staff_accounts.super_admin' => ['email' => null, 'password' => null], 'staff_accounts.fines' => ['name' => 'Synthetic fines', 'email' => 'seed-fines@example.test', 'password' => 'SecurePass123456']]);
+        config(['staff_accounts.admin' => ['email' => null, 'password' => null], 'staff_accounts.super_admin' => ['email' => null, 'password' => null], 'staff_accounts.society_treasurer' => ['name' => 'Synthetic fines', 'email' => 'seed-fines@example.test', 'password' => 'SecurePass123456']]);
         $this->seed(StaffAccountSeeder::class);
-        config(['staff_accounts.fines.password' => 'DifferentPass123456']);
+        config(['staff_accounts.society_treasurer.password' => 'DifferentPass123456']);
         $this->seed(StaffAccountSeeder::class);
         $this->assertDatabaseCount('users', 1);
-        $this->assertTrue(Hash::check('SecurePass123456', User::where('role', 'fines')->first()->password));
+        $this->assertTrue(Hash::check('SecurePass123456', User::where('role', 'society_treasurer')->first()->password));
     }
 
     public function test_empty_html_reason_and_non_string_fields_are_rejected_without_server_errors(): void

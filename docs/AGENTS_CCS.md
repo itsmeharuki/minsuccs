@@ -4,7 +4,7 @@ Before **every** task, read `docs/CCS_WEBSITE_MASTER_SPEC.md` and `docs/DECISION
 
 ## Fixed stack and boundaries
 - Laravel **13**, PHP **8.3+**, MySQL **8+**, **Inertia.js 2**, React, TypeScript, Vite, Tailwind CSS.
-- Owner-approved roles (ADR 016/021/023): `student`, `admin`, `super_admin`, `fines`. Exactly one admin enters Statamic Core; super_admin and fines use separate Laravel areas and cannot enter `/cp`. Fines staff manage fines and their own password only. Public visitors are anonymous.
+- Owner-approved roles (ADR 016/021/060): `student`, `admin`, `super_admin`, `society_treasurer`, `homeroom_treasurer`. Exactly one admin enters Statamic Core; super_admin and treasurers use separate Laravel areas and cannot enter `/cp`. Society treasurers manage fines across all years/sections; homeroom treasurers manage only their assigned year and exact section. Both manage their own password only. Public visitors are anonymous.
 - Academic records (students, enrollments, grades, approvals, audits) remain in Laravel Eloquent/MySQL and **must never be placed in Statamic CMS content**.
 - ADR 024 permits SQLite for portable Docker development. Keep Docker volumes and generated credentials separate from existing native MySQL data; never run bare PHPUnit against the Docker application database.
 - Public/editorial content must be accessed through application-owned interfaces and typed DTOs; no direct Eloquent/Statamic calls in React or public controllers.

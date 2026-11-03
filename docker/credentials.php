@@ -21,6 +21,7 @@ echo "Local Docker credentials checked against the current database:\n";
 $credentials = json_decode(file_get_contents($path), true, flags: JSON_THROW_ON_ERROR);
 $failed = false;
 foreach ($credentials as $role => $data) {
+    $role = $role === 'fines' ? 'society_treasurer' : $role;
     $user = User::where('email', $data['email'])->where('role', $role)->first();
     if (! $user || ! $user->canSignIn() || ! Hash::check($data['password'], $user->password)) {
         fwrite(STDERR, $role.': '.$data['email']." - initial credentials no longer valid (account changed, disabled or missing). Use the current password; restarting/reseeding does not reset it.\n");

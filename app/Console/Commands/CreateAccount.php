@@ -31,10 +31,10 @@ class CreateAccount extends Command
         }
         $name = $this->ask('Approved account name');
         $email = $this->ask('Account email');
-        $role = $this->choice('Role', ['student', 'admin', 'super_admin', 'fines']);
+        $role = $this->choice('Role', ['student', 'admin', 'super_admin', 'society_treasurer', 'homeroom_treasurer']);
         $number = $role === 'student' ? $this->ask('Institution-issued student number') : null;
         $password = $this->secret('Password (12+ characters, mixed case, and a number)');
-        $validation = Validator::make(compact('name', 'email', 'role', 'number', 'password'), ['name' => 'required|string|max:255', 'email' => 'required|email|max:255|unique:users,email', 'role' => 'in:admin,super_admin,student,fines', 'number' => $role === 'student' ? 'required|string|max:100|unique:students,student_number' : 'nullable', 'password' => ['required', Password::min(12)->mixedCase()->numbers()]]);
+        $validation = Validator::make(compact('name', 'email', 'role', 'number', 'password'), ['name' => 'required|string|max:255', 'email' => 'required|email|max:255|unique:users,email', 'role' => 'in:admin,super_admin,student,society_treasurer,homeroom_treasurer', 'number' => $role === 'student' ? 'required|string|max:100|unique:students,student_number' : 'nullable', 'password' => ['required', Password::min(12)->mixedCase()->numbers()]]);
         if ($validation->fails()) {
             foreach ($validation->errors()->all() as $error) {
                 $this->error($error);
@@ -44,7 +44,8 @@ class CreateAccount extends Command
         }
         if ($role !== 'student') {
             try {
-                app(ProvisionStaffAccount::class)->handle(compact('name', 'email', 'role', 'password'));
+                $scope = $role === 'homeroom_treasurer' ? ['fines_year_level' => $this->ask('Assigned year level (1-4)'), 'fines_section' => $this->ask('Assigned section')] : [];
+                app(ProvisionStaffAccount::class)->handle(compact('name', 'email', 'role', 'password') + $scope);
             } catch (ValidationException $exception) {
                 $this->error(collect($exception->errors())->flatten()->first());
 

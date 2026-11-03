@@ -14,6 +14,12 @@ for (const item of [
         next: "/fines/settings",
     },
     {
+        role: "homeroom_treasurer",
+        start: "/fines",
+        label: "Account settings",
+        next: "/fines/settings",
+    },
+    {
         role: "student",
         start: "/student/dashboard",
         label: "My profile",
@@ -92,7 +98,7 @@ for (const item of [
         }
         await expect(page).toHaveURL(item.next);
         await expect(page.locator("main h1")).toBeVisible();
-        if (item.role !== "fines") {
+        if (["student", "super_admin"].includes(item.role)) {
             await expect(
                 page.getByText("Synthetic Computing Program"),
             ).toBeVisible();

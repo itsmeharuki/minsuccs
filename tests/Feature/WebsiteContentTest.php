@@ -127,7 +127,7 @@ class WebsiteContentTest extends TestCase
         $this->assertSame(0, Artisan::call('ccs:initialize-website'));
         $this->assertSame('Owner edited copy', Entry::find($about->id())->get('body'));
         $this->assertFalse(Entry::find($about->id())->published());
-        foreach (['student', 'super_admin', 'fines'] as $role) {
+        foreach (['student', 'super_admin', 'society_treasurer'] as $role) {
             $this->actingAs(User::factory()->create(['role' => $role, 'active' => true]));
             $this->post('/cp/assets', ['container' => 'ccs_media', 'file' => UploadedFile::fake()->image('blocked.png')], ['Accept' => 'application/json'])->assertForbidden();
             $this->get('/cp/globals/site')->assertForbidden();
