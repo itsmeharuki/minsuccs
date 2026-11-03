@@ -160,7 +160,7 @@
                 "validate": [
                   "nullable"
                 ],
-                "instructions": "Use a transparent PNG or WebP framed at the waist. The website softly fades the bottom edge. Remove the selection to hide the photo."
+                "instructions": "Use a portrait with faces near the top and little empty space above the head. The homepage crops the lower portion into a half-body frame on desktop and mobile and softly fades the bottom edge. A transparent PNG or WebP works best. Remove the selection to hide the photo."
               }
             },
             {

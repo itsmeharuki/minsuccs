@@ -1,11 +1,5 @@
 import { Link, usePage } from "@inertiajs/react";
-import {
-    ArrowUpRight,
-    CalendarDays,
-    ChevronRight,
-    Megaphone,
-    Menu,
-} from "lucide-react";
+import { ArrowUpRight, ChevronRight, Menu } from "lucide-react";
 import { useState } from "react";
 import { Brand } from "@/components/brand";
 import SiteLink from "@/components/SiteLink";
@@ -46,20 +40,12 @@ export default function PublicLayout({
                     >
                         <div className="container-page grid divide-y divide-orange-950/10 sm:flex sm:divide-x sm:divide-y-0">
                             {publicUpdates.map(({ kind, title, url }) => {
-                                const Icon =
-                                    kind === "announcements"
-                                        ? Megaphone
-                                        : CalendarDays;
                                 return (
                                     <Link
                                         key={kind}
                                         href={url}
                                         className="public-updates-link group flex min-h-11 min-w-0 flex-1 items-center gap-2.5 py-2 text-xs focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-orange-950 sm:px-4 sm:first:pl-0 sm:last:pr-0 sm:text-sm"
                                     >
-                                        <Icon
-                                            aria-hidden="true"
-                                            className="size-4 shrink-0"
-                                        />
                                         <span className="min-w-0 flex-1 truncate">
                                             <span className="mr-2 font-bold">
                                                 {kind === "announcements"
@@ -108,7 +94,7 @@ export default function PublicLayout({
                                     ? auth.user.role !== "student"
                                         ? "Content management"
                                         : "My dashboard"
-                                    : "Student portal"}
+                                    : "Sign in"}
                             </a>
                         </Button>
                         <Sheet open={open} onOpenChange={setOpen}>
@@ -179,7 +165,7 @@ export default function PublicLayout({
                                         >
                                             {auth.user
                                                 ? "My dashboard"
-                                                : "Student portal"}
+                                                : "Sign in"}
                                         </a>
                                     </Button>
                                 </div>

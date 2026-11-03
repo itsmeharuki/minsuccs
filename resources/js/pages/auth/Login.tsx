@@ -8,11 +8,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { Shared } from "@/types";
-export default function Login({
-    developmentSetup,
-}: {
-    developmentSetup?: string | null;
-}) {
+export default function Login() {
     const { branding } = usePage<Shared>().props.site;
     const [show, setShow] = useState(false);
     const f = useForm({ email: "", password: "", remember: false });
@@ -43,7 +39,7 @@ export default function Login({
                             {branding.collegeName}
                         </h2>
                         <p className="mt-3 text-lg text-foreground/80">
-                            Student and staff portal
+                            Sign in to your account
                         </p>
                         <div className="mt-8 flex items-center gap-3 border-t border-ccs-green/20 pt-6">
                             <SchoolSeal className="size-10" size={40} />
@@ -74,20 +70,11 @@ export default function Login({
                         </Link>
                     </div>
                     <div className="login-card mx-auto my-auto w-full max-w-sm py-10">
-                        <p className="public-eyebrow mb-3">
-                            Student & staff portal
-                        </p>
+                        <p className="public-eyebrow mb-3">Account access</p>
                         <h1 className="text-3xl font-semibold">Sign in</h1>
                         <p className="mt-2 text-muted-foreground">
                             Enter your account email and password.
                         </p>
-                        {developmentSetup && (
-                            <p className="mt-3 text-xs text-muted-foreground">
-                                {developmentSetup} development · Use the{" "}
-                                {developmentSetup.toLowerCase()} account
-                                credentials.
-                            </p>
-                        )}
                         <form
                             className="mt-8 grid gap-5"
                             onSubmit={(e) => {
@@ -202,7 +189,7 @@ export default function Login({
                         </p>
                     </div>
                     <p className="text-center text-xs text-muted-foreground lg:text-left">
-                        {branding.notice}
+                        {branding.universityName}
                     </p>
                 </section>
             </main>

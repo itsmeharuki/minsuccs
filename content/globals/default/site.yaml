@@ -6,9 +6,9 @@
   "school_logo": "identity/school-seal.webp",
   "department_logo": "identity/ccs-logo.webp",
   "campus_image": "identity/campus.webp",
-  "notice": "Department website development preview.",
+  "notice": "College information, news and events.",
   "hero_title": "College of Computer Studies",
-  "hero_description": "College announcements, program information, events, and student portal access.",
+  "hero_description": "College announcements, program information, events, and account access.",
   "primary_label": "View programs",
   "primary_url": "/programs",
   "secondary_label": "About CCS",
@@ -30,15 +30,15 @@
       "description": "Dates and schedules"
     },
     {
-      "label": "Student portal",
+      "label": "Sign in",
       "url": "/login",
       "description": "Sign in to your account"
     }
   ],
   "updates_heading": "Announcements & events",
-  "portal_title": "Student portal",
-  "portal_description": "Access college announcements, events, and your released grades.",
-  "portal_button": "Open student portal",
+  "portal_title": "Your CCS account",
+  "portal_description": "Sign in with your account email and password.",
+  "portal_button": "Sign in",
   "dean_enabled": false,
   "dean_heading": "Message from the dean",
   "dean_name": "John Edgar S. Anthony",
@@ -105,7 +105,7 @@
       "url": "/gallery"
     }
   ],
-  "footer_description": "College information and student portal.",
+  "footer_description": "News, events and information from the college.",
   "footer_college_heading": "College",
   "footer_college_links": [
     {
@@ -144,8 +144,8 @@
       "url": "/gallery"
     }
   ],
-  "footer_portal_description": "Grades, announcements and events for enrolled students.",
-  "copyright": "Mindoro State University – Main Campus, College of Computer Studies. Development preview.",
+  "footer_portal_description": "Use your account credentials to sign in.",
+  "copyright": "Mindoro State University – Main Campus, College of Computer Studies.",
   "legal_links": [
     {
       "label": "Privacy notice",

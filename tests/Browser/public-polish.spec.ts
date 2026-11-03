@@ -38,6 +38,14 @@ test("public pages, empty states and sign in fit the viewport", async ({
             });
         }
     }
+    await expect(
+        page.getByText(/development preview|student (and|&) staff portal/i),
+    ).toHaveCount(0);
+    await expect(page.locator(".login-card")).toHaveCSS("border-radius", "0px");
+    await expect(page.getByLabel("Email address")).toHaveCSS(
+        "border-radius",
+        "0px",
+    );
     await page.getByLabel("Password", { exact: true }).fill("PreviewOnly123");
     await page
         .getByRole("button", { name: "Show password", exact: true })
@@ -51,6 +59,39 @@ test("public pages, empty states and sign in fit the viewport", async ({
         page.getByRole("heading", { name: "No matching results" }),
     ).toBeVisible();
     await page.goto("/");
+    await expect(
+        page.locator(".content-empty .empty-symbol").first(),
+    ).toBeHidden();
+    const portrait = page.locator(".home-hero-portrait");
+    await expect(portrait).toBeVisible();
+    {
+        await expect(portrait).toHaveCSS("overflow", "hidden");
+        const image = portrait.locator("img");
+        const frame = await portrait.boundingBox();
+        expect(frame!.width / frame!.height).toBeGreaterThanOrEqual(1);
+        // Replace the image source with tall and wide uploads without editing real CMS content.
+        for (const [width, height] of [
+            [600, 1600],
+            [1600, 900],
+        ]) {
+            await image.evaluate(
+                async (node, dimensions) => {
+                    const canvas = document.createElement("canvas");
+                    canvas.width = dimensions[0];
+                    canvas.height = dimensions[1];
+                    canvas
+                        .getContext("2d")!
+                        .fillRect(0, 0, canvas.width, canvas.height);
+                    (node as HTMLImageElement).src = canvas.toDataURL();
+                    await (node as HTMLImageElement).decode();
+                },
+                [width, height],
+            );
+            await expect(image).toHaveCSS("object-position", "50% 0%");
+            const after = await portrait.boundingBox();
+            expect(Math.abs(after!.height - frame!.height)).toBeLessThan(1);
+        }
+    }
     const menu = page.getByRole("button", {
         name: "Open navigation",
         exact: true,
