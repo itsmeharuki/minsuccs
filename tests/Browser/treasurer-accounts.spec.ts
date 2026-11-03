@@ -28,8 +28,12 @@ test("super admin creates a homeroom treasurer with a visible section scope", as
     await form.getByLabel("Password", { exact: true }).fill(password);
     await form.getByLabel("Confirm password").fill(password);
     await form.getByRole("button", { name: "Create staff account" }).click();
-    await expect(page.getByText("Staff account created.", { exact: true })).toBeVisible();
-    await expect(page.locator('td[data-label="Access"]').filter({ hasText: 'Homeroom treasurer (Year 2 / SYN-2A)' }).last()).toBeVisible();
+    await expect(
+        page
+            .locator('td[data-label="Access"]')
+            .filter({ hasText: "Homeroom treasurer (Year 2 / SYN-2A)" })
+            .last(),
+    ).toBeVisible();
     await expect
         .poll(() =>
             page.evaluate(

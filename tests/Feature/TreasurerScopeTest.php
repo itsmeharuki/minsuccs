@@ -17,6 +17,12 @@ class TreasurerScopeTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->withoutVite();
+    }
+
     private function treasurer(string $role = 'homeroom_treasurer'): User
     {
         return User::factory()->create(['role' => $role, 'active' => true, 'fines_year_level' => 3, 'fines_section' => 'F1']);
@@ -73,9 +79,13 @@ class TreasurerScopeTest extends TestCase
         }
         $reset = FineReset::create(['request_key' => 'scope-reset', 'academic_year' => '2026-2027', 'semester' => 'First', 'semester_key' => 'first', 'unpaid_handling' => 'archive_all', 'reason' => 'Private reset reason', 'created_by' => $society->id, 'fines_count' => 2, 'amount_total' => 50, 'unpaid_total' => 50, 'closed_at' => now()]);
         Fine::query()->update(['fine_reset_id' => $reset->id]);
+        $empty = $reset->replicate();
+        $empty->forceFill(['request_key' => 'empty-reset', 'semester' => 'Second', 'semester_key' => 'second', 'fines_count' => 0, 'amount_total' => 0, 'unpaid_total' => 0])->save();
         $this->actingAs($this->treasurer())->get('/fines?view=history&semester='.$reset->id)->assertOk()
             ->assertSee('ARCHIVE-0')->assertDontSee('ARCHIVE-1')->assertDontSee('Private reset reason')
-            ->assertViewHas('selectedPeriod', null)->assertViewHas('fines', fn ($rows) => $rows->total() === 1);
+            ->assertViewHas('selectedPeriod', null)->assertViewHas('fines', fn ($rows) => $rows->total() === 1)
+            ->assertViewHas('periods', fn ($rows) => $rows->count() === 1);
+        $this->actingAs($society)->get('/fines?view=history')->assertViewHas('periods', fn ($rows) => $rows->count() === 2);
     }
 
     public function test_only_super_admin_provisions_both_roles_with_validated_scope_and_audits(): void

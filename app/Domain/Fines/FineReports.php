@@ -50,7 +50,7 @@ final class FineReports
             'history' => $history,
             'selectedPeriod' => $history && auth()->user()->role !== 'homeroom_treasurer' && $request->filled('semester') ? FineReset::find($request->integer('semester')) : null,
             'resetPreview' => auth()->user()->role === 'admin' && $request->boolean('reset') ? app(ResetFines::class)->preview(auth()->user()) : null,
-            'periods' => FineReset::whereIn('id', app(FineAccess::class)->fines(auth()->user())->whereNotNull('fine_reset_id')->select('fine_reset_id'))->orderByDesc('closed_at')->get(['id', 'academic_year', 'semester', 'closed_at']),
+            'periods' => FineReset::when(auth()->user()->role === 'homeroom_treasurer', fn ($query) => $query->whereIn('id', app(FineAccess::class)->fines(auth()->user())->whereNotNull('fine_reset_id')->select('fine_reset_id')))->orderByDesc('closed_at')->get(['id', 'academic_year', 'semester', 'closed_at']),
             'students' => app(FineAccess::class)->students(auth()->user())->join('users', 'users.id', '=', 'students.user_id')->orderBy('students.student_number')->limit(2000)->get(['students.student_number', 'users.name']),
             'today' => now()->toDateString(),
         ];
