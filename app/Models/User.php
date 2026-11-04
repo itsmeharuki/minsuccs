@@ -42,7 +42,7 @@ class User extends Authenticatable
         return match ($this->role) {
             'super_admin' => '/super-admin/dashboard',
             'admin' => '/cp',
-            'fines' => '/fines',
+            'society_treasurer', 'homeroom_treasurer' => '/fines',
             default => '/student/dashboard',
         };
     }
@@ -57,9 +57,14 @@ class User extends Authenticatable
         return (bool) $this->active && $this->role === 'super_admin';
     }
 
+    public function finesRoleLabel(): string
+    {
+        return $this->role === 'homeroom_treasurer' ? 'Homeroom treasurer' : 'Society treasurer';
+    }
+
     public function canManageFines(): bool
     {
-        return (bool) $this->active && in_array($this->role, ['admin', 'super_admin', 'fines'], true);
+        return (bool) $this->active && in_array($this->role, ['admin', 'super_admin', 'society_treasurer', 'homeroom_treasurer'], true);
     }
 
     public function canSignIn(): bool

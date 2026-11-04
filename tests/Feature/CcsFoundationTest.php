@@ -123,7 +123,7 @@ class CcsFoundationTest extends TestCase
     public function test_approved_account_can_be_provisioned_without_a_default_password(): void
     {
         $password = 'Aa9'.Str::random(25);
-        $this->artisan('ccs:create-account')->expectsQuestion('Approved account name', 'Synthetic provisioned student')->expectsQuestion('Account email', 'provisioned@example.test')->expectsChoice('Role', 'student', ['student', 'admin', 'super_admin', 'fines'])->expectsQuestion('Institution-issued student number', 'SYNTHETIC-COMMAND')->expectsQuestion('Password (12+ characters, mixed case, and a number)', $password)->assertExitCode(0);
+        $this->artisan('ccs:create-account')->expectsQuestion('Approved account name', 'Synthetic provisioned student')->expectsQuestion('Account email', 'provisioned@example.test')->expectsChoice('Role', 'student', ['student', 'admin', 'super_admin', 'society_treasurer', 'homeroom_treasurer'])->expectsQuestion('Institution-issued student number', 'SYNTHETIC-COMMAND')->expectsQuestion('Password (12+ characters, mixed case, and a number)', $password)->assertExitCode(0);
         $u = User::where('email', 'provisioned@example.test')->firstOrFail();
         $this->assertTrue(Hash::check($password, $u->password));
         $this->assertSame('student', $u->role);

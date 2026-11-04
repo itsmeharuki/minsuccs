@@ -1,4 +1,5 @@
 import { Head, Link, usePage } from "@inertiajs/react";
+import { ArrowLeft } from "lucide-react";
 import type { Shared } from "@/types";
 import type { ReactNode } from "react";
 import { CcsLogo, SchoolSeal } from "@/components/brand";
@@ -8,68 +9,72 @@ export default function RegistrationLayout({
     description,
     children,
     wide = false,
+    signIn = false,
 }: {
     title: string;
     description: string;
     children: ReactNode;
     wide?: boolean;
+    signIn?: boolean;
 }) {
     const { branding } = usePage<Shared>().props.site;
     return (
         <>
             <Head title={title} />
-            <div className="ccs-band" />
+            <div className="ccs-band auth-band" />
             <main
-                className={`grid min-h-[calc(100dvh-4px)] ${wide ? "lg:grid-cols-[.85fr_1.15fr]" : "lg:grid-cols-[.8fr_1.2fr]"}`}
+                className={`public-auth auth-shell ${signIn ? "public-login" : ""} ${wide ? "auth-wide" : ""}`}
             >
-                <section className="relative isolate hidden overflow-hidden bg-ccs-yellow-soft lg:flex lg:flex-col lg:justify-between lg:p-12">
-                    <img
-                        src={branding.campusImage?.url}
-                        alt=""
-                        className="absolute inset-0 -z-20 size-full object-cover"
-                    />
-                    <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#fffbeb] via-[#fffbeb]/85 to-ccs-yellow/40" />
-                    <Link
-                        href="/"
-                        className="w-fit rounded bg-white/80 px-4 py-2 text-sm font-medium text-ccs-green-deep"
-                    >
+                <section className="auth-identity">
+                    {branding.campusImage && (
+                        <img
+                            src={branding.campusImage.url}
+                            alt=""
+                            className="auth-campus"
+                        />
+                    )}
+                    <Link href="/" className="auth-back">
+                        <ArrowLeft className="size-4" aria-hidden="true" />
                         College website
                     </Link>
-                    <div>
-                        <CcsLogo className="size-28" size={112} />
-                        <h2 className="mt-6 text-4xl font-semibold tracking-tight">
-                            {branding.collegeName}
-                        </h2>
-                        <p className="mt-4 text-muted-foreground">
-                            Student sign up
-                        </p>
-                        <div className="mt-8 flex items-center gap-3 border-t border-ccs-green/20 pt-6">
-                            <SchoolSeal className="size-10" size={40} />
-                            <span className="text-sm">
+                    <div className="auth-college">
+                        <div className="auth-logos">
+                            <CcsLogo className="auth-ccs-logo" size={112} />
+                            <SchoolSeal
+                                className="auth-school-seal"
+                                size={56}
+                            />
+                        </div>
+                        <div className="auth-identity-copy">
+                            <p className="auth-university">
                                 {branding.universityName}
-                            </span>
+                            </p>
+                            <h2>{branding.collegeName}</h2>
+                            <p className="auth-identity-note">
+                                Your connection to the college.
+                            </p>
                         </div>
                     </div>
+                    <span className="auth-identity-footer">
+                        {branding.collegeShort} · Portal
+                    </span>
                 </section>
-                <section className="flex flex-col px-4 py-8 sm:px-10 lg:px-14">
-                    <Link
-                        href="/"
-                        className="mb-5 flex items-center gap-3 lg:hidden"
-                    >
-                        <CcsLogo className="size-12" size={48} />
-                        <span className="text-sm font-semibold text-ccs-green-deep">
-                            {branding.collegeName}
-                        </span>
-                    </Link>
+                <section className="auth-form-panel login-panel">
                     <div
-                        className={`mx-auto my-auto w-full py-5 ${wide ? "max-w-2xl" : "max-w-xl"}`}
+                        className={`auth-form-card ${signIn ? "login-card" : ""}`}
                     >
-                        <h1 className="text-3xl font-semibold">{title}</h1>
-                        <p className="mt-3 text-muted-foreground">
-                            {description}
-                        </p>
+                        <div className="auth-form-heading">
+                            <p className="public-eyebrow">
+                                {signIn ? "CCS Portal" : "Student portal"}
+                            </p>
+                            <h1 tabIndex={-1}>{title}</h1>
+                            <p className="auth-description">{description}</p>
+                        </div>
                         {children}
                     </div>
+                    <p className="auth-help">
+                        Need help? Contact your college administrator.
+                    </p>
                 </section>
             </main>
         </>

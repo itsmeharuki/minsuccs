@@ -5,6 +5,8 @@
 > Primary agent: Codex CLI  
 > Rule: This document is the project's source of truth unless the project owner explicitly approves a revision.
 
+> Approved update (2026-11-03, ADR 060): `society_treasurer` replaces existing `fines` accounts and manages fines across all year levels/sections. `homeroom_treasurer` manages only its assigned year and exact section, including totals/history and writes. Both remain Laravel-only with no grades/CMS/provisioning access. Only super admins create staff accounts; homeroom assignment is required. Existing student approvals, CMS-only semester resets, privacy and single-Core-admin boundaries remain unchanged.
+
 > Approved update (2026-10-29, ADR 029): public website copy/identity, dean message/photo, statistics, contact, navigation and footer are CMS-authored. Native image fields support faculty portraits/positions, content covers and gallery albums. Existing static copy/supplied images are initialized without replacing owner edits. Academic data remains relational and the single-Core-admin boundary is unchanged.
 
 > Approved update (2026-10-28, ADR 024): portable Docker development uses SQLite for relational application records and includes the existing Laravel/Statamic dependencies. Fresh Docker databases seed only admin, super_admin and fines staff. Existing MySQL installations and the production shared-hosting target remain separate; academic data never becomes CMS content.
@@ -411,6 +413,6 @@ The application supports installation and a generic offline screen without offli
 
 Only the active native CMS admin manually closes current fines through Student fines > Reset semester fines. The admin selects an academic year/semester and explicitly chooses to archive all charges (zero current balances) or archive paid/waived charges while carrying unpaid balances forward. No automatic reset runs. Password confirmation, reason, explicit RESET confirmation, fresh review, audit logging and duplicate-semester protection are required. Archived amounts/statuses/dates are retained as read-only relational history; all staff update paths reject archived records. Students view only their own current fines and previous-semester history. Academic/editorial ownership and grade privacy remain unchanged.
 
-### Application security hardening (2026-11-02, ADR 060)
+### Application security hardening (2026-11-02, ADR 069)
 
 Authentication binds sessions to password hashes and validates stale sessions, retaining the current browser after a password change. Public avatars use validated raster content, restricted extensions/dimensions, byte-derived random filenames and throttling; web-server rules deny executable upload paths. Dynamic responses/errors carry baseline security headers and private authentication/portal data is no-store/noindex. Production defaults include encrypted sessions and Secure cookies, with HSTS for HTTPS production responses. CSP preserves native same-origin CMS preview and local Vite; a stricter script allowlist is a separate compatibility rollout. See docs/SECURITY.md. Existing roles, approval requirements, grade privacy and Laravel/Statamic ownership remain unchanged.

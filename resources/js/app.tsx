@@ -13,6 +13,8 @@ router.on("start", (event) => {
         visit.prefetch ||
         visit.only.length ||
         visit.except.length ||
+        (["/login", "/register"].includes(window.location.pathname) &&
+            ["/login", "/register"].includes(visit.url.pathname)) ||
         visit.url.pathname === window.location.pathname
     )
         return;

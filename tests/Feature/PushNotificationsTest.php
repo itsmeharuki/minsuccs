@@ -75,7 +75,7 @@ class PushNotificationsTest extends TestCase
             $this->actingAs($user)->get('/notifications')->assertForbidden();
             $this->postJson('/notifications/subscription', $this->payload())->assertForbidden();
         }
-        foreach (['student', 'fines'] as $role) {
+        foreach (['student', 'society_treasurer'] as $role) {
             $this->actingAs($this->account($role))->postJson('/notifications', [])->assertForbidden();
             $this->post('/notifications/1/cancel')->assertForbidden();
         }
@@ -113,7 +113,7 @@ class PushNotificationsTest extends TestCase
     {
         $student = $this->account();
         $this->subscription($student);
-        $this->subscription($this->account('fines'), 'fines');
+        $this->subscription($this->account('society_treasurer'), 'fines');
         $this->subscription($this->account('student', ['active' => false]), 'inactive');
         $this->subscription($this->account('student', ['approval_status' => 'pending']), 'pending');
         PushNotice::create(['kind' => 'update', 'destination' => '/student/announcements', 'scheduled_at' => now()]);

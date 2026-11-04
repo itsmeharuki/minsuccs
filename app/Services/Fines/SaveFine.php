@@ -2,8 +2,8 @@
 
 namespace App\Services\Fines;
 
-use App\Domain\Academics\Student;
 use App\Domain\Fines\Fine;
+use App\Domain\Fines\FineAccess;
 use App\Models\User;
 use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Support\Facades\Cache;
@@ -20,13 +20,13 @@ final class SaveFine
             return Cache::lock('ccs-fines-ledger', 120)->block(5, fn () => DB::transaction(function () use ($actor, $data, $fine) {
                 $creating = ! $fine;
                 if ($fine) {
-                    $fine = Fine::lockForUpdate()->findOrFail($fine->id);
+                    $fine = app(FineAccess::class)->fines($actor)->lockForUpdate()->findOrFail($fine->id);
                     if ($fine->fine_reset_id !== null) {
                         throw ValidationException::withMessages(['fine' => 'Previous semester fines are read-only. Record a new current fine if needed.']);
                     }
                 }
                 $fine ??= new Fine;
-                $student = Student::where('student_number', $data['student_number'])->firstOrFail();
+                $student = app(FineAccess::class)->students($actor)->where('student_number', $data['student_number'])->firstOrFail();
                 $status = $data['status'] ?? 'unpaid';
                 $settled = $status !== 'unpaid';
                 $fine->fill([

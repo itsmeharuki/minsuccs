@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Domain\Content\Data\FeaturedVideoData;
 use App\Domain\Fines\FineReports;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CmsFineController;
@@ -49,6 +50,7 @@ class StatamicServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        Validator::extend('facebook_video', fn ($attribute, $value) => FeaturedVideoData::fromUrl($value) !== null, 'Use a Facebook reel or video link starting with https://.');
         Gate::before(function ($user, string $ability, array $arguments): ?bool {
             if ($user->role !== 'admin') {
                 return null;

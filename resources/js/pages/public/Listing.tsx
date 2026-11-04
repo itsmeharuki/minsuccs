@@ -22,7 +22,7 @@ export default function Listing({
     return (
         <PublicLayout>
             <Head title={introPage?.title || labels[kind]} />
-            <section className="border-b bg-ccs-soft">
+            <section className="public-page-heading border-b bg-ccs-soft">
                 <div className="container-page py-12 sm:py-16">
                     <PageHeader
                         title={introPage?.title || labels[kind]}
@@ -54,7 +54,26 @@ export default function Listing({
                         {records.total} {records.total === 1 ? "item" : "items"}
                     </span>
                 </p>
-                <ContentCards records={records} />
+                <ContentCards
+                    records={records}
+                    emptyKind={kind}
+                    emptyTitle={
+                        search
+                            ? "No matching results"
+                            : kind === "announcements"
+                              ? "No announcements yet"
+                              : kind === "news"
+                                ? "No news yet"
+                                : kind === "events"
+                                  ? "No upcoming events"
+                                  : `No ${labels[kind]?.toLowerCase() ?? "items"} published`
+                    }
+                    emptyText={
+                        search
+                            ? "Try another keyword or clear your search to see all published items."
+                            : "Check back for the latest information from the college."
+                    }
+                />
                 <ContentPager
                     records={records}
                     base={`/${kind}`}

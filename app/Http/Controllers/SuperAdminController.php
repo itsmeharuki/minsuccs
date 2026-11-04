@@ -57,9 +57,9 @@ class SuperAdminController
     public function createAccount(Request $request, ProvisionStaffAccount $provision)
     {
         $request->validate(['password' => 'required|confirmed']);
-        $provision->handle($request->only('name', 'email', 'role', 'password'), $request->user());
+        $provision->handle($request->only('name', 'email', 'role', 'password', 'fines_year_level', 'fines_section'), $request->user());
 
-        return redirect()->route('super-admin.accounts')->with('success', 'Administrator account created.');
+        return redirect()->route('super-admin.accounts')->with('success', 'Staff account created.');
     }
 
     public function saveFine(SaveFineRequest $request, SaveFine $save, ?int $id = null)
