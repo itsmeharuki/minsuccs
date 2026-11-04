@@ -136,6 +136,21 @@ class WebsiteContentTest extends TestCase
         }
     }
 
+    public function test_existing_cms_settings_without_video_values_expose_a_dedicated_video_tab(): void
+    {
+        $variables = GlobalSet::findByHandle('site')->in('default');
+        $variables->data($variables->data()->except(['featured_video_url', 'featured_video_title'])->all())->saveQuietly();
+        $this->get('/')->assertInertia(fn (Assert $page) => $page->where('site.home.video', null));
+        $response = $this->get('/cp/globals/site', ['X-Inertia' => 'true'])->assertOk();
+        $blueprint = json_encode($response->json('props.blueprint'), JSON_THROW_ON_ERROR);
+        $this->assertStringContainsString('CCS video', $blueprint);
+        $this->assertStringContainsString('CCS Facebook video link', $blueprint);
+        $values = $response->json('props.values');
+        $values['featured_video_url'] = 'https://www.facebook.com/reel/909640301869455';
+        $this->patchJson('/cp/globals/site/variables', $values)->assertSuccessful();
+        $this->get('/')->assertInertia(fn (Assert $page) => $page->where('site.home.video.url', 'https://www.facebook.com/reel/909640301869455/'));
+    }
+
     public function test_admin_can_replace_or_hide_the_featured_video_with_safe_muted_autoplay_props(): void
     {
         $values = $this->get('/cp/globals/site', ['X-Inertia' => 'true'])->assertOk()->json('props.values');

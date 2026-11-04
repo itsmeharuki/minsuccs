@@ -1,4 +1,20 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
+
+async function openVideoTab(page: Page) {
+    const tab = page.getByRole("tab", { name: "CCS video", exact: true });
+    if (await tab.isVisible()) {
+        await tab.click();
+    } else {
+        await page
+            .getByRole("tablist")
+            .locator("..")
+            .getByRole("button", { name: "Open dropdown menu", exact: true })
+            .click();
+        await page
+            .getByRole("menuitem", { name: "CCS video", exact: true })
+            .click();
+    }
+}
 
 test("CMS changes the homepage video link immediately and clearing it hides the player", async ({
     page,
@@ -69,9 +85,9 @@ test("CMS changes the homepage video link immediately and clearing it hides the 
         (await page.locator("[data-page]").getAttribute("data-page"))!,
     ).props.values;
     try {
-        await page.getByRole("tab", { name: "Homepage", exact: true }).click();
+        await openVideoTab(page);
         const link = page.getByRole("textbox", {
-            name: "Homepage Facebook video link",
+            name: "CCS Facebook video link",
             exact: true,
         });
         await expect(link).toHaveValue(
@@ -118,10 +134,10 @@ test("CMS changes the homepage video link immediately and clearing it hides the 
             )
             .not.toBe(src.searchParams.get("width"));
         await page.goto("/cp/globals/site");
-        await page.getByRole("tab", { name: "Homepage", exact: true }).click();
+        await openVideoTab(page);
         await page
             .getByRole("textbox", {
-                name: "Homepage Facebook video link",
+                name: "CCS Facebook video link",
                 exact: true,
             })
             .clear();
