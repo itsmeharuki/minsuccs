@@ -44,6 +44,7 @@ export default function AuthLink({
                         }),
                 );
                 activeTransition = transition;
+                void transition.ready.catch(() => {});
                 void transition.finished
                     .catch(() => {})
                     .finally(() => {

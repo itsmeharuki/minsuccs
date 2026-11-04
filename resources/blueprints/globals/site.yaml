@@ -164,6 +164,33 @@
               }
             },
             {
+              "handle": "featured_video_title",
+              "field": {
+                "type": "text",
+                "display": "Video heading",
+                "validate": [
+                  "nullable",
+                  "string",
+                  "max:120"
+                ],
+                "default": "Featured video"
+              }
+            },
+            {
+              "handle": "featured_video_url",
+              "field": {
+                "type": "text",
+                "display": "Homepage Facebook video link",
+                "instructions": "Paste a public Facebook reel or video link. It starts muted and requests autoplay; visitors can enable sound in the player. Facebook and browser settings may require a tap, especially on mobile. Save to update the homepage. Clear the link to hide the video.",
+                "validate": [
+                  "nullable",
+                  "string",
+                  "max:1000",
+                  "facebook_video"
+                ]
+              }
+            },
+            {
               "handle": "primary_label",
               "field": {
                 "type": "text",

@@ -25,6 +25,14 @@ test("account forms remain readable and usable on narrow screens", async ({
         expect(university!.y).toBeGreaterThan(back!.y + back!.height);
     }
     await expect(page.locator(".auth-form-card")).toHaveCSS("zoom", "0.86");
+    await expect(page.locator(".auth-form-card")).toHaveCSS(
+        "box-shadow",
+        "none",
+    );
+    await expect(page.locator('button[type="submit"]')).toHaveCSS(
+        "box-shadow",
+        "none",
+    );
     await expect(page.locator(".auth-college h2")).toHaveCSS(
         "color",
         "rgb(36, 65, 50)",
@@ -100,6 +108,10 @@ test("account forms remain readable and usable on narrow screens", async ({
     await expect(
         page.getByRole("group", { name: "02 Account security" }),
     ).toBeVisible();
+    await expect(page.locator(".auth-form-card")).toHaveCSS(
+        "box-shadow",
+        "none",
+    );
     const fields = page.locator(
         '[data-registration-form] input:not([name="website"]), [data-registration-form] select',
     );

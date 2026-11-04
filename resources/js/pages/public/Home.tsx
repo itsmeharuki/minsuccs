@@ -7,6 +7,7 @@ import { ContentCards, Empty, TextLink } from "@/components/shared";
 import CollegeUpdates from "@/components/home/CollegeUpdates";
 import CampusStats from "@/components/home/CampusStats";
 import DeanMessage from "@/components/home/DeanMessage";
+import FeaturedVideo from "@/components/home/FeaturedVideo";
 import { cn } from "@/lib/utils";
 import type { Content, ContentList, Shared } from "@/types";
 
@@ -152,6 +153,8 @@ export default function Home({
                     )}
                 </ul>
             </nav>
+
+            <FeaturedVideo video={home.video} />
 
             {about && (
                 <section className="container-page grid gap-4 py-10 sm:py-20 md:grid-cols-[1fr_2fr] md:gap-12">

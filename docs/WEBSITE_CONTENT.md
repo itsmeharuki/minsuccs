@@ -7,7 +7,7 @@ The public website reads CMS-authored data through application content contracts
 | Website feature | CMS location | Public output |
 | --- | --- | --- |
 | University/college names, short names, logos, campus background | Website settings → Identity | Public header/footer, homepage, sign-in and registration branding; department logo also supplies the browser icon |
-| Homepage heading, introduction (also search description), people photo, buttons, quick links, portal banner | Website settings → Homepage | Homepage |
+| Homepage heading, introduction (also search description), people photo, featured Facebook video, buttons, quick links, portal banner | Website settings → Homepage | Homepage |
 | Dean name, position, photo and message | Website settings → Dean message | Homepage, when Show dean message is enabled and a message is present |
 | Statistic labels and values | Website settings → Statistics | Homepage, when Show statistics is enabled |
 | Address, email, phone and map link | Website settings → Contact | Contact page |
@@ -37,7 +37,17 @@ Statistics labels and target numbers are editable under **Website settings → S
 
 ## Homepage people photo
 
-The homepage people photo is managed in Website settings → Homepage. The supplied `public/images/ccs model.png` has a transparent, optimized waist-up derivative; `npm run images` rebuilds it and initialization copies it into the editorial library without replacing existing files. A CSS alpha mask softly blends its lower edge into the campus background. Use a transparent PNG/WebP framed at the waist for replacements. Clear the selection to hide it. Desktop places the photo on the right; mobile stacks it below the introduction and buttons.
+The homepage people photo is managed in Website settings → Homepage. The supplied `public/images/ccs model.png` has a transparent, optimized waist-up derivative; `npm run images` rebuilds it and initialization copies it into the editorial library without replacing existing files. A shared full-width cream gradient blends its lower edge into the campus background without changing the original image. Use a transparent PNG/WebP framed at the waist for replacements. Clear the selection to hide it. Desktop places the photo on the right; mobile stacks it below the introduction and buttons.
+
+## Featured homepage video
+
+Open **Website settings → Homepage** and edit **Homepage Facebook video link** and optional **Video heading**, then save. Changes reach the homepage through SiteContentReader immediately; later link changes need no frontend edit or build. Clearing the link hides the complete section. The initial supplied reel is https://www.facebook.com/reel/909640301869455.
+
+Only HTTPS Facebook reel/video/watch links with a numeric video ID are accepted. Links are normalized before reaching React; arbitrary iframe HTML, other hosts, credentials and custom ports are rejected. Imported invalid values fail closed. These public editorial settings use existing CMS-admin-only access and settings auditing.
+
+The player uses Meta's official JavaScript SDK (v26.0), requests autoplay, and explicitly mutes before requesting playback when ready. Visitors can enable sound using the player's controls. Browser settings, Facebook privacy/availability and mobile provider behavior can still require a tap. A direct Watch on Facebook link remains available, with a standard muted iframe if the SDK cannot load. Videos remain hosted by Facebook; no download, copied file, upload feature or new media storage is added. See [Meta's player API](https://developers.facebook.com/docs/plugins/embedded-video-player/api/) and [browser autoplay rules](https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Autoplay).
+
+Production globals are preserved during deployment. Set the video link in the deployed CMS instead of overwriting existing Website settings with a local globals file.
 
 ## Dean message
 

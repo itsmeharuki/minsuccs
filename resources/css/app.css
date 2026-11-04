@@ -1010,9 +1010,7 @@
     border-top: 4px solid #f4c542;
     border-radius: 14px;
     background: #fff;
-    box-shadow:
-        0 24px 60px -24px #51431c33,
-        0 4px 12px #51431c05;
+    box-shadow: none;
 }
 .auth-wide .auth-form-card {
     max-width: 45rem;
@@ -1048,7 +1046,7 @@
     border-color: #d5d9d0;
     background: #fcfdfb;
     font-size: 1rem;
-    box-shadow: 0 1px 2px #26372a05;
+    box-shadow: none;
 }
 .public-auth .auth-form-card :is(input, select) {
     transition:
@@ -1085,7 +1083,7 @@
     color: #302712;
     font-size: 1rem;
     font-weight: 700;
-    box-shadow: 0 3px 0 #cfa92933;
+    box-shadow: none;
 }
 .public-auth .auth-form-card button[type="submit"]:hover {
     background: #efbf32;
@@ -1324,8 +1322,36 @@
 
 ::view-transition-group(ccs-auth-banner),
 ::view-transition-group(ccs-auth-form) {
-    animation-duration: 620ms;
-    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    animation-duration: 760ms;
+    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+}
+::view-transition-old(ccs-auth-banner) {
+    display: none;
+}
+::view-transition-new(ccs-auth-banner) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+::view-transition-old(ccs-auth-form) {
+    animation: auth-form-out 140ms ease-out both;
+    mix-blend-mode: normal;
+}
+::view-transition-new(ccs-auth-form) {
+    animation: auth-form-in 340ms 180ms ease-in-out both;
+    mix-blend-mode: normal;
+}
+@keyframes auth-form-out {
+    to {
+        opacity: 0;
+    }
+}
+@keyframes auth-form-in {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
 }
 ::view-transition-group(ccs-auth-banner) {
     z-index: 2;
@@ -1337,13 +1363,20 @@
 @media (max-width: 1023px) {
     ::view-transition-group(ccs-auth-banner),
     ::view-transition-group(ccs-auth-form) {
-        animation-duration: 220ms;
+        animation-duration: 260ms;
+    }
+    ::view-transition-new(ccs-auth-form) {
+        animation-duration: 180ms;
+        animation-delay: 60ms;
     }
 }
 @media (prefers-reduced-motion: reduce) {
     ::view-transition-group(ccs-auth-banner),
-    ::view-transition-group(ccs-auth-form) {
+    ::view-transition-group(ccs-auth-form),
+    ::view-transition-old(ccs-auth-form),
+    ::view-transition-new(ccs-auth-form) {
         animation-duration: 0s;
+        animation-delay: 0s;
     }
     .public-auth .auth-form-card :is(input, select) {
         transition: none;

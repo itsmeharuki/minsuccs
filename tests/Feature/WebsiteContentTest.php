@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 use Statamic\Facades\Entry;
+use Statamic\Facades\GlobalSet;
 use Statamic\Http\Middleware\CP\HandleInertiaRequests;
 use Tests\Concerns\IsolatesCmsFiles;
 use Tests\TestCase;
@@ -127,11 +128,43 @@ class WebsiteContentTest extends TestCase
         $this->assertSame(0, Artisan::call('ccs:initialize-website'));
         $this->assertSame('Owner edited copy', Entry::find($about->id())->get('body'));
         $this->assertFalse(Entry::find($about->id())->published());
-        foreach (['student', 'super_admin', 'society_treasurer'] as $role) {
+        foreach (['student', 'super_admin', 'society_treasurer', 'homeroom_treasurer'] as $role) {
             $this->actingAs(User::factory()->create(['role' => $role, 'active' => true]));
             $this->post('/cp/assets', ['container' => 'ccs_media', 'file' => UploadedFile::fake()->image('blocked.png')], ['Accept' => 'application/json'])->assertForbidden();
             $this->get('/cp/globals/site')->assertForbidden();
             $this->patchJson('/cp/globals/site/variables', [])->assertForbidden();
         }
+    }
+
+    public function test_admin_can_replace_or_hide_the_featured_video_with_safe_muted_autoplay_props(): void
+    {
+        $values = $this->get('/cp/globals/site', ['X-Inertia' => 'true'])->assertOk()->json('props.values');
+        $values['featured_video_url'] = 'https://www.facebook.com/reel/909640301869455?mibextid=tracking';
+        $values['featured_video_title'] = 'Featured college video';
+        $this->patchJson('/cp/globals/site/variables', $values)->assertSuccessful();
+        $this->get('/')->assertInertia(fn (Assert $page) => $page
+            ->where('site.home.video.url', 'https://www.facebook.com/reel/909640301869455/')
+            ->where('site.home.video.title', 'Featured college video')
+            ->where('site.home.video.embedUrl', function ($url) {
+                parse_str(parse_url($url, PHP_URL_QUERY), $query);
+
+                return parse_url($url, PHP_URL_HOST) === 'www.facebook.com' && $query['autoplay'] === 'true' && $query['mute'] === '1' && $query['show_text'] === 'false' && ! str_contains($url, 'tracking');
+            }));
+        foreach (['https://www.facebook.com/watch/?v=123456789', 'https://m.facebook.com/college/videos/123456789/'] as $url) {
+            $values['featured_video_url'] = $url;
+            $this->patchJson('/cp/globals/site/variables', $values)->assertSuccessful();
+            $this->get('/')->assertInertia(fn (Assert $page) => $page->where('site.home.video.url', 'https://www.facebook.com/watch/?v=123456789'));
+        }
+        foreach (['javascript:alert(1)', 'https://example.com/video.mp4', 'https://www.facebook.com.evil.test/reel/123', 'https://www.facebook.com@evil.test/reel/123', 'https://person@www.facebook.com/reel/123', 'https://www.facebook.com:444/reel/123', 'https://www.facebook.com/college/posts/123', 'https://www.facebook.com/watch/?v[]=123'] as $url) {
+            $values['featured_video_url'] = $url;
+            $this->patchJson('/cp/globals/site/variables', $values)->assertUnprocessable()->assertJsonValidationErrors('featured_video_url');
+        }
+        $values['featured_video_url'] = '';
+        $this->patchJson('/cp/globals/site/variables', $values)->assertSuccessful();
+        $this->get('/')->assertInertia(fn (Assert $page) => $page->where('site.home.video', null));
+        $this->assertDatabaseHas('audit_logs', ['action' => 'website.settings_updated']);
+        // Imported or directly modified CMS files must fail closed too.
+        GlobalSet::findByHandle('site')->in('default')->set('featured_video_url', 'https://evil.test/video')->saveQuietly();
+        $this->get('/')->assertInertia(fn (Assert $page) => $page->where('site.home.video', null));
     }
 }
