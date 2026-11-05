@@ -11,6 +11,11 @@
     @if ($icon = data_get($page, 'props.site.branding.departmentLogo.url'))
         <link rel="icon" href="{{ $icon }}">
     @endif
+    @if (data_get($page, 'props.site.home.video'))
+        <link rel="preconnect" href="https://connect.facebook.net" crossorigin>
+        <link rel="preconnect" href="https://www.facebook.com" crossorigin>
+        <link rel="preload" as="script" href="https://connect.facebook.net/en_US/sdk.js">
+    @endif
     @viteReactRefresh
     @vite('resources/js/app.tsx')
     @inertiaHead

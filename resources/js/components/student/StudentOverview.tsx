@@ -18,24 +18,10 @@ export default function StudentOverview({
             <section className="workspace-welcome">
                 <div>
                     <p className="workspace-eyebrow">
-                        Welcome to your student portal
+                        College of Computer Studies
                     </p>
                     <h1>Hello, {auth.user?.name.split(" ")[0]}.</h1>
-                    <p>
-                        Your academic records, student fines and college
-                        updates, all in one place.
-                    </p>
-                </div>
-                <div className="student-welcome-aside">
-                    <span>Your account</span>
-                    <p>
-                        Student
-                        <br />
-                        profile
-                    </p>
-                    <Link href="/student/profile">
-                        View my profile <ArrowRight aria-hidden="true" />
-                    </Link>
+                    <p>View your released grades, fines and college updates.</p>
                 </div>
             </section>
             <div className="workspace-quick-grid">
@@ -79,7 +65,7 @@ export default function StudentOverview({
                     <strong>{announcements?.total ?? 0}</strong>
                     <p>Published updates available to you.</p>
                     <span>
-                        Stay updated <ArrowRight aria-hidden="true" />
+                        View announcements <ArrowRight aria-hidden="true" />
                     </span>
                 </Link>
             </div>

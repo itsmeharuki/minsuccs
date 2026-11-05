@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type { FeaturedVideo as Video } from "@/types";
 import {
     loadFacebookVideoSdk,
@@ -10,13 +10,11 @@ export default function FeaturedVideo({ video }: { video: Video | null }) {
     const [width, setWidth] = useState(0);
     const [fallback, setFallback] = useState(false);
     const playerId = `ccs-video-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}-${width}`;
-    useEffect(() => {
+    useLayoutEffect(() => {
         if (!container.current || !video) return;
-        const observer = new ResizeObserver(([entry]) => {
-            setWidth(Math.round(entry.contentRect.width));
-        });
-        observer.observe(container.current);
-        return () => observer.disconnect();
+        // Size once: resizing the iframe must not restart playback.
+        setWidth(Math.round(container.current.getBoundingClientRect().width));
+        setFallback(false);
     }, [video?.url]);
 
     useEffect(() => {
@@ -24,9 +22,13 @@ export default function FeaturedVideo({ video }: { video: Video | null }) {
         if (!root || !video || !width) return;
         let disposed = false;
         let unsubscribe: (() => void) | undefined;
+        const timeout = window.setTimeout(() => {
+            if (!disposed) setFallback(true);
+        }, 10000);
         const onReady = (event: FacebookVideoEvent) => {
             if (disposed || event.type !== "video" || event.id !== playerId)
                 return;
+            window.clearTimeout(timeout);
             const iframe = root.querySelector("iframe");
             iframe?.setAttribute("title", video.title);
             iframe?.setAttribute(
@@ -49,6 +51,7 @@ export default function FeaturedVideo({ video }: { video: Video | null }) {
             });
         return () => {
             disposed = true;
+            window.clearTimeout(timeout);
             unsubscribe?.();
         };
     }, [video?.url, video?.title, width, playerId]);
@@ -66,18 +69,10 @@ export default function FeaturedVideo({ video }: { video: Video | null }) {
                 >
                     {video.title}
                 </h2>
-                <a
-                    href={video.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex min-h-11 items-center text-sm font-semibold text-ccs-green-deep underline decoration-ccs-yellow decoration-2 underline-offset-4"
-                >
-                    Watch on Facebook
-                </a>
             </div>
             <div
                 ref={container}
-                className="featured-video-player relative aspect-video overflow-hidden rounded-xl border border-ccs-yellow/40 bg-[#18251d]"
+                className="featured-video-player relative aspect-video overflow-hidden rounded-lg border border-ccs-yellow/40 bg-[#18251d]"
             >
                 {width > 0 && !fallback && (
                     <div
@@ -89,7 +84,7 @@ export default function FeaturedVideo({ video }: { video: Video | null }) {
                         data-autoplay="true"
                         data-allowfullscreen="true"
                         data-show-text="false"
-                        data-lazy="true"
+                        data-lazy="false"
                     />
                 )}
                 {width > 0 && fallback && (
@@ -102,7 +97,7 @@ export default function FeaturedVideo({ video }: { video: Video | null }) {
                         className="absolute inset-0 size-full border-0"
                         allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
                         allowFullScreen
-                        loading="lazy"
+                        loading="eager"
                         referrerPolicy="strict-origin-when-cross-origin"
                     />
                 )}

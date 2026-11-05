@@ -8,9 +8,9 @@
 }
 .workspace-shell {
     --workspace-line: #e1e7df;
-    --workspace-muted: #65746b;
-    color: #193b2c;
-    background: #f4f6f2;
+    --workspace-muted: #66717c;
+    color: #202b33;
+    background: #f7f8fa;
     min-height: 100dvh;
     font-family: "CCS Interface", Inter, Arial, sans-serif;
     line-height: 1.5;
@@ -25,9 +25,9 @@
     display: flex;
     flex-direction: column;
     gap: 0;
-    background: #103d2e;
-    color: #fff;
-    border: 0;
+    background: #ffffff;
+    color: #27362e;
+    border-right: 1px solid #e1e7df;
 }
 .workspace-desktop-sidebar {
     position: fixed;
@@ -44,7 +44,7 @@
     align-items: center;
     gap: 12px;
     padding: 0 8px 24px;
-    color: #fff;
+    color: #244333;
     text-decoration: none;
     line-height: 1.3;
 }
@@ -55,7 +55,7 @@
     width: 48px;
     height: 48px;
     padding: 3px;
-    border-radius: 12px;
+    border-radius: 8px;
     background: #fff;
 }
 .workspace-brand img {
@@ -64,7 +64,7 @@
     object-fit: contain;
 }
 .workspace-shell .workspace-brand {
-    color: #fff;
+    color: #244333;
     gap: 12px;
     padding: 0 8px 24px;
 }
@@ -73,28 +73,28 @@
     height: 42px;
 }
 .workspace-shell .workspace-brand small {
-    color: #b7cebf;
+    color: #66717c;
     font-size: 11px;
     margin-top: 4px;
 }
 .workspace-brand strong {
-    color: #fff;
+    color: #244333;
     font-size: 17px;
     letter-spacing: -0.03em;
 }
 .workspace-brand small {
     display: block;
     margin-top: 4px;
-    color: #b7cebf;
+    color: #66717c;
     font-size: 11px;
     font-weight: 400;
 }
 .workspace-caption {
     margin: 20px 12px 8px;
-    color: #98b8a6;
+    color: #66717c;
     font-size: 10px;
     font-weight: 600;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.04em;
     text-transform: uppercase;
 }
 .workspace-navigation {
@@ -110,8 +110,8 @@
     gap: 12px;
     min-height: 46px;
     padding: 11px 14px;
-    border-radius: 9px;
-    color: #d4e2d9;
+    border-radius: 6px;
+    color: #46534c;
     font-size: 13px;
     font-weight: 500;
     text-decoration: none;
@@ -126,17 +126,17 @@
     opacity: 0.8;
 }
 .workspace-navigation a:hover {
-    color: #fff;
-    background: #ffffff0d;
+    color: #174b32;
+    background: #f3f5f4;
 }
 .workspace-navigation a[aria-current="page"] {
-    color: #fff;
-    background: #265441;
+    color: #174b32;
+    background: #fff7da;
     box-shadow: inset 3px 0 #f4c542;
 }
 .workspace-sidebar-foot {
     margin-top: 28px;
-    border-top: 1px solid #ffffff24;
+    border-top: 1px solid #e1e7df;
     padding: 18px 8px 0;
 }
 .workspace-person {
@@ -157,7 +157,7 @@
 }
 .workspace-person small {
     display: block;
-    color: #b7cebf;
+    color: #66717c;
     font-size: 10px;
     margin-top: 3px;
     overflow-wrap: anywhere;
@@ -188,7 +188,7 @@
     width: 100%;
     min-height: 44px;
     padding: 10px 7px;
-    color: #d4e2d9;
+    color: #46534c;
     background: none;
     border: 0;
     border-radius: 7px;
@@ -200,8 +200,8 @@
 }
 .workspace-sidebar-foot button:hover,
 .workspace-sidebar-foot > a:hover {
-    background: #ffffff0d;
-    color: #fff;
+    background: #f3f5f4;
+    color: #174b32;
 }
 .workspace-sidebar-foot svg {
     width: 16px;
@@ -222,11 +222,10 @@
     align-items: center;
     justify-content: space-between;
     gap: 16px;
-    min-height: 76px;
+    min-height: 68px;
     padding: 12px 32px;
     border-bottom: 1px solid #e1e7df;
-    background: #ffffffed;
-    backdrop-filter: blur(12px);
+    background: #fff;
 }
 .workspace-topbar-start {
     display: flex;
@@ -315,26 +314,27 @@
     color: #66794e;
     font-size: 10px;
     font-weight: 600;
-    letter-spacing: 0.13em;
-    text-transform: uppercase;
+    letter-spacing: 0;
+    text-transform: none;
 }
 .workspace-welcome {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 24px;
-    padding: 28px 30px;
+    padding: 0 0 24px;
     margin-bottom: 24px;
-    background: #eaf0e5;
-    border: 1px solid #d7e2cf;
-    border-radius: 16px;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid #e1e7df;
+    border-radius: 0;
 }
 .workspace-welcome h1 {
     margin: 0;
     color: #174b32;
-    font-size: clamp(26px, 3vw, 36px);
+    font-size: clamp(26px, 3vw, 32px);
     font-weight: 600;
-    letter-spacing: -0.045em;
+    letter-spacing: -0.03em;
     line-height: 1.2;
 }
 .workspace-welcome p:last-child {
@@ -381,7 +381,7 @@
     align-items: flex-start;
     padding: 24px;
     border: 1px solid #dde5d9;
-    border-radius: 14px;
+    border-radius: 8px;
     background: #fff;
     color: #244333;
     text-decoration: none;
@@ -391,7 +391,7 @@
 }
 .workspace-quick-card:hover {
     border-color: #a7bfa2;
-    box-shadow: 0 6px 20px #20482b08;
+    box-shadow: none;
 }
 .workspace-quick-card > small {
     color: #728077;
@@ -402,7 +402,7 @@
     margin: 10px 0 6px;
     font-size: 25px;
     font-weight: 600;
-    letter-spacing: -0.04em;
+    letter-spacing: -0.025em;
     overflow-wrap: anywhere;
 }
 .workspace-quick-card > p {
@@ -425,20 +425,20 @@
     height: 15px;
 }
 .workspace-quick-primary {
-    background: #174b34;
-    border-color: #174b34;
-    color: #fff;
+    background: #fff;
+    border-color: #dde5d9;
+    color: #244333;
 }
 .workspace-quick-primary > small,
 .workspace-quick-primary > p {
-    color: #c4d8c8;
+    color: #66717c;
 }
 .workspace-quick-primary > span {
-    color: #f4d465;
+    color: #23653c;
 }
 .workspace-quick-primary:hover {
     border-color: #174b34;
-    box-shadow: 0 7px 22px #174b3417;
+    box-shadow: none;
 }
 .workspace-section-heading {
     display: flex;
@@ -465,7 +465,7 @@
 }
 .workspace-shell .workspace-update-grid section {
     border-color: #e0e6dc;
-    border-radius: 14px;
+    border-radius: 8px;
 }
 .workspace-mobile-dialog {
     display: none;
@@ -480,7 +480,7 @@
     margin: 0;
     padding: 26px;
     border: 1px solid #e0e6dc;
-    border-radius: 16px;
+    border-radius: 8px;
     background: #fff;
 }
 .workspace-shell .ccs-cms h1 {
@@ -501,9 +501,9 @@
 }
 .workspace-shell .ccs-cms-card {
     padding: 21px;
-    border-radius: 12px;
+    border-radius: 8px;
     border: 1px solid #e1e7dc;
-    background: #f9fbf7;
+    background: #fff;
     color: #60705f;
     font-size: 12px;
 }
@@ -513,7 +513,7 @@
     font-size: 30px;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
-    letter-spacing: -0.04em;
+    letter-spacing: -0.025em;
 }
 .workspace-shell .ccs-cms h2 {
     margin: 28px 0 14px;
@@ -522,7 +522,7 @@
 .workspace-shell .ccs-cms select,
 .workspace-shell .ccs-cms textarea {
     border: 1px solid #d6dfd2;
-    border-radius: 9px;
+    border-radius: 6px;
     min-height: 46px;
     padding: 11px 13px;
     font-size: 14px;
@@ -536,7 +536,7 @@
 .workspace-shell .ccs-cms button,
 .workspace-shell .administration-actions a {
     min-height: 44px;
-    border-radius: 9px;
+    border-radius: 6px;
     padding: 11px 18px;
     font-size: 13px;
     font-weight: 600;
@@ -555,7 +555,7 @@
 .workspace-shell .ccs-cms-table {
     margin: 20px 0;
     border: 1px solid #e3e9de;
-    border-radius: 11px;
+    border-radius: 6px;
 }
 .workspace-shell .ccs-cms table {
     table-layout: auto;
@@ -568,9 +568,11 @@
 }
 .workspace-shell .ccs-cms th {
     padding: 12px 15px;
-    background: #f5f8f1;
+    background: #f7f8fa;
     color: #718068;
-    font-size: 10px;
+    font-size: 12px;
+    text-transform: none;
+    letter-spacing: 0;
 }
 .workspace-shell .ccs-cms tr:last-child td {
     border-bottom: 0;
@@ -600,10 +602,11 @@
     padding: 8px;
 }
 .workspace-shell .fines-intro {
-    background: #eaf0e5;
-    border: 1px solid #d7e2cf;
-    border-radius: 16px;
-    padding: 27px;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid #e1e7df;
+    border-radius: 0;
+    padding: 0 0 24px;
 }
 .workspace-shell .fines-intro h1 {
     font-size: 30px;
@@ -613,13 +616,13 @@
     color: #63725e;
 }
 .workspace-shell .fines-primary-link {
-    border-radius: 9px;
+    border-radius: 6px;
     min-height: 46px;
     font-size: 13px;
 }
 .workspace-shell .fines-panel,
 .workspace-shell .fine-total {
-    border-radius: 14px;
+    border-radius: 8px;
     border-color: #e0e6dc;
 }
 .workspace-shell .fine-total::before {
@@ -661,7 +664,7 @@
         max-width: none;
         height: 100dvh;
         max-height: none;
-        background: #103d2e;
+        background: #ffffff;
         color: #fff;
         animation: workspace-drawer-in 0.18s ease-out;
     }
@@ -679,9 +682,9 @@
         z-index: 2;
         width: 36px;
         height: 36px;
-        background: #ffffff10;
-        border-color: #ffffff2b;
-        color: #fff;
+        background: #f3f5f4;
+        border-color: #e1e7df;
+        color: #244333;
         font-size: 24px;
     }
     .workspace-mobile-dialog .workspace-brand {
@@ -699,7 +702,7 @@
     gap: 0;
     padding: 0;
     border: 0;
-    background: #103d2e;
+    background: #ffffff;
     color: #fff;
 }
 .workspace-mobile-sheet {
@@ -734,8 +737,8 @@
     height: 36px;
     display: grid;
     place-items: center;
-    background: #ffffff12;
-    color: #fff;
+    background: #f3f5f4;
+    color: #244333;
     border-radius: 8px;
     opacity: 1;
 }
@@ -769,7 +772,7 @@
     .workspace-welcome {
         padding: 22px;
         margin-bottom: 18px;
-        border-radius: 14px;
+        border-radius: 8px;
     }
     .workspace-welcome-mark {
         display: none;
@@ -785,7 +788,7 @@
     }
     .workspace-quick-card {
         padding: 20px;
-        border-radius: 12px;
+        border-radius: 8px;
     }
     .workspace-quick-card > strong {
         font-size: 22px;
@@ -817,7 +820,7 @@
     }
     .workspace-shell .ccs-cms {
         padding: 21px 17px;
-        border-radius: 14px;
+        border-radius: 8px;
     }
     .workspace-shell .ccs-cms h1 {
         font-size: 25px;
@@ -875,7 +878,7 @@
         gap: 14px;
         padding: 17px;
         border: 1px solid #e1e7db;
-        border-radius: 11px;
+        border-radius: 6px;
         background: #fafcf8;
     }
     .workspace-shell .ccs-cms-table td {
@@ -978,5 +981,102 @@
         scroll-behavior: auto;
         transition: none !important;
         animation: none !important;
+    }
+}
+
+/* Quiet records-first hierarchy; these rules also cover staff detail pages. */
+.workspace-sidebar {
+    border-top: 3px solid #f4c542;
+}
+.workspace-mobile-dialog .workspace-sidebar {
+    border-right: 0;
+}
+.workspace-caption {
+    font-size: 11px;
+    text-transform: none;
+}
+.workspace-welcome-mark {
+    display: none;
+}
+.workspace-shell .ccs-cms,
+.workspace-shell .fines-panel {
+    box-shadow: none;
+}
+.workspace-shell .ccs-cms-card {
+    border-radius: 6px;
+}
+.workspace-shell .ccs-cms-table {
+    overflow-x: auto;
+}
+.workspace-shell .ccs-cms th {
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 12px;
+}
+.workspace-shell .ccs-cms tbody tr:hover {
+    background: #fafbf9;
+}
+.workspace-shell .fine-total {
+    background: #fff;
+    box-shadow: none;
+}
+.workspace-shell .fine-total::before {
+    display: none;
+}
+.workspace-shell .fines-intro {
+    border-left: 0;
+}
+.workspace-shell .fines-eyebrow {
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 12px;
+}
+.workspace-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.workspace-footer button {
+    min-height: 44px;
+    padding: 8px 12px;
+    border: 1px solid #dce2dd;
+    border-radius: 6px;
+    background: white;
+    color: #176b46;
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+.workspace-footer button[hidden] {
+    display: none;
+}
+.featured-video-player .fb-video,
+.featured-video-player .fb-video > span,
+.featured-video-player iframe {
+    width: 100% !important;
+    height: 100% !important;
+}
+@media (max-width: 700px) {
+    .workspace-welcome {
+        padding: 0 0 20px;
+    }
+    .workspace-quick-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+    .workspace-quick-primary {
+        display: flex;
+    }
+    .workspace-quick-primary > span {
+        max-width: none;
+    }
+    .workspace-shell .ccs-cms {
+        padding: 20px 16px;
+    }
+    .workspace-shell .fines-intro {
+        padding: 0 0 20px;
+        border-radius: 0;
     }
 }

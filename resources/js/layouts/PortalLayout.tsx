@@ -64,10 +64,10 @@ function SidebarContent({
                         {site.branding.universityShort}{" "}
                         {site.branding.collegeShort}
                     </strong>
-                    <small>Student workspace</small>
+                    <small>Student portal</small>
                 </span>
             </Link>
-            <p className="workspace-caption">My workspace</p>
+            <p className="workspace-caption">Academic records</p>
             <nav
                 className="workspace-navigation"
                 aria-label="Portal navigation"
@@ -176,7 +176,7 @@ export default function PortalLayout({
                                 </Button>
                             </SheetTrigger>
                             <div className="workspace-breadcrumb">
-                                <small>Student workspace</small>
+                                <small>Student portal</small>
                                 <strong>{current}</strong>
                             </div>
                         </div>
@@ -227,6 +227,9 @@ export default function PortalLayout({
                     <footer className="workspace-footer">
                         {site.branding.universityName} ·{" "}
                         {site.branding.collegeName}
+                        <button type="button" data-pwa-install hidden>
+                            Install MinSU CCS
+                        </button>
                     </footer>
                 </div>
             </div>

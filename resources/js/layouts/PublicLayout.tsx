@@ -239,6 +239,20 @@ export default function PublicLayout({
                         >
                             Sign in
                         </Link>
+                        <div className="mt-4">
+                            <button
+                                type="button"
+                                data-pwa-install
+                                hidden
+                                className="min-h-11 rounded-md border border-ccs-green/30 px-4 py-2 text-sm font-semibold text-ccs-green hover:bg-white"
+                            >
+                                Install MinSU CCS
+                            </button>
+                            <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+                                Install from your browser menu. On iPhone or
+                                iPad, use Share → Add to Home Screen.
+                            </p>
+                        </div>
                     </div>
                 </div>
                 <div className="border-t">

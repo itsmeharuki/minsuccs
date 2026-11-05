@@ -28,6 +28,7 @@
         <span class="workspace-avatar" aria-hidden="true">{{ mb_substr(auth()->user()->name, 0, 1) }}</span>
         <span><strong>{{ auth()->user()->name }}</strong><small>{{ $areaLabel }}</small></span>
     </div>
+    @unless($finesArea)<a href="/notifications">App & notifications</a>@endunless
     <a href="/">College website <span aria-hidden="true">↗</span></a>
     <form method="post" action="{{ url('/logout') }}">@csrf<button type="submit">Sign out</button></form>
 </div>

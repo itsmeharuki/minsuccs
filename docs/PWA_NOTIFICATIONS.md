@@ -1,6 +1,6 @@
 # Installable app and browser push
 
-Install through your browser's Install action or the public footer button when an install prompt is available. On iPhone/iPad use Share → Add to Home Screen, then open that installed app to enable push (iOS/iPadOS 16.4+). HTTPS is required outside localhost/127.0.0.1. Availability varies by browser and OS.
+Install through your browser's Install action or the Install MinSU CCS button in the public or portal footer when an install prompt is available. On iPhone/iPad use Share → Add to Home Screen, then open that installed app to enable push (iOS/iPadOS 16.4+). HTTPS is required outside localhost/127.0.0.1. Availability varies by browser and OS.
 
 The root-scoped worker stores only the generic offline screen and supplied-logo icons. Navigations use the network with an offline fallback. No authenticated HTML, CMS pages, Inertia responses, APIs, grades or account records are stored offline. No offline writes are supported.
 
