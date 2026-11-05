@@ -106,7 +106,7 @@ docker compose --env-file .env.docker logs --tail=80 app
 
 The first build downloads dependencies and compiles the application. Wait for **Docker initialization complete** in the logs and **healthy** in the container status.
 
-Startup prepares SQLite, applies migrations, seeds the three staff accounts and initializes website content. The database and uploads persist across normal stops and rebuilds.
+Startup prepares SQLite, applies migrations, seeds the four staff accounts and initializes website content. The database and uploads persist across normal stops and rebuilds.
 
 > **Docker already runs the web server.** After `docker compose --env-file .env.docker up -d --build`, open **http://127.0.0.1:8080**. You do not need to run `php artisan serve` or a separate local `npm run dev`; Apache/PHP and the development frontend server run inside Docker.
 
@@ -129,7 +129,7 @@ Open **[http://127.0.0.1:8080](http://127.0.0.1:8080)** in your browser.
 | Student registration | [127.0.0.1:8080/register](http://127.0.0.1:8080/register)                           | New students; SMTP setup required |
 | Content management   | [127.0.0.1:8080/cp](http://127.0.0.1:8080/cp)                                       | CMS admin                         |
 | Administration       | [127.0.0.1:8080/super-admin/dashboard](http://127.0.0.1:8080/super-admin/dashboard) | Super admin                       |
-| Fines workspace      | [127.0.0.1:8080/fines](http://127.0.0.1:8080/fines)                                 | Fines staff                       |
+| Fines workspace      | [127.0.0.1:8080/fines](http://127.0.0.1:8080/fines)                                 | Society / homeroom treasurer       |
 | Student dashboard    | [127.0.0.1:8080/student/dashboard](http://127.0.0.1:8080/student/dashboard)         | Approved students                 |
 
 Use the website navigation to browse college pages. On mobile, open the header menu. Select **Student portal** to sign in; the system sends you to the workspace allowed by your role.
@@ -146,13 +146,24 @@ docker compose --env-file .env.docker exec --user www-data app php docker/creden
 | ----------- | -------------------------- | --------------------------------------- | ----------------------------------------------------- |
 | CMS admin   | `admin@minsuccs.test`      | `Ccs9!925697fdf4474470710abd568c61e731` | Website content, student approvals and fines          |
 | Super admin | `superadmin@minsuccs.test` | `Ccs9!44545f5537f5203ffe592e31d0bf4c39` | Student administration, audit logs and staff accounts |
-| Fines staff | `fines@minsuccs.test`      | `Ccs9!fb47e194dc44c2a3967ff4a33db04eb4` | Student fines and own account settings                |
+| Society treasurer | `fines@minsuccs.test`      | `Ccs9!fb47e194dc44c2a3967ff4a33db04eb4` | Fines across all years/sections and own password |
+| Homeroom treasurer | `homeroom@minsuccs.test` | `Ccs9!HomeroomDemo2026` | Fines for Third year / F1 only and own password |
 
-**The owner-authorized demo uses these same three staff accounts locally and in production.** These values match `.env.docker.example`; existing installations were aligned explicitly for the demo. Later password changes persist: rebuilding, restarting or pushing code does not reset them. Use the credentials command above to check which initial Docker credentials remain valid.
+**The owner-authorized demo uses these documented demo staff accounts locally and in production.** These values match `.env.docker.example`; existing installations were aligned explicitly for the demo. Later password changes persist: rebuilding, restarting or pushing code does not reset them. Use the credentials command above to check which initial Docker credentials remain valid.
 
-A fresh database includes these three staff accounts. Students register separately. Only the CMS admin can enter `/cp`. The credentials command reports changed or unavailable accounts without resetting passwords.
+A fresh database includes these four staff accounts. Students register separately. Only the CMS admin can enter `/cp`. The credentials command reports changed or unavailable accounts without resetting passwords.
 
 Local and production use the same versioned database migrations with separate data. In Docker, apply local migrations with `docker compose --env-file .env.docker exec --user www-data app php artisan migrate`; native development uses `php artisan migrate`. Pushing to GitHub `main` automatically tests the application on SQLite and MySQL, backs up production and applies pending production migrations. Running a local migration does not copy local records or change the live database. See [database structure](docs/DATABASE.md) and [deployment operations](docs/HOSTINGER_AUTODEPLOY.md).
+
+### Treasurer accounts and section access
+
+Super admin > Staff accounts creates system accounts, including society and homeroom treasurers. CMS users and treasurers cannot create staff accounts. Super admin > Student approvals retains verified registration approval/rejection; public registration remains student-only with OTP and approval.
+
+Society treasurers manage current fines and view history across all years and sections. Homeroom treasurers use the same lightweight `/fines` workspace, scoped on the server to their assigned year (1–4) and exact student-profile section. Their lists, searches, totals, student choices, history and writes all use that scope. Missing assignments grant no student access. Neither treasurer can access CMS, grades, approvals, audits or staff provisioning. Semester resets remain CMS-admin-only.
+
+Existing `fines` accounts migrate to `society_treasurer` without changing passwords, status or fine records. The existing `fines@minsuccs.test` demo therefore remains usable. `CCS_FINES_*` environment keys now seed society treasurers. `CCS_HOMEROOM_*` keys seed the new homeroom account and assignment. Existing accounts are never reset, reactivated or reassigned by seeding. Fresh Docker startup uses the credentials above; existing installations should apply migrations and explicitly run `StaffAccountSeeder` with the new environment values. Local migrations never copy data to production.
+
+No packages, worker processes or copied fine ledgers are added. Fine lists remain paginated and section lookups have a composite year/section index. Production deployment retains its serialized backup/check workflow and verified inactive-release compaction to limit file usage.
 
 ### Student registration email setup
 

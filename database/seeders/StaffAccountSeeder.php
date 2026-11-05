@@ -12,7 +12,7 @@ class StaffAccountSeeder extends Seeder
     public function run(): void
     {
         app(DatabaseReadiness::class)->assertReady();
-        foreach (['admin', 'super_admin', 'fines'] as $role) {
+        foreach (['admin', 'super_admin', 'society_treasurer', 'homeroom_treasurer'] as $role) {
             $data = config('staff_accounts.'.$role);
             if (empty($data['email']) && empty($data['password'])) {
                 continue;

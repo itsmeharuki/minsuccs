@@ -58,6 +58,6 @@ final class AdministrationQueries
     {
         abort_unless(auth()->user()?->isSuperAdministrator(), 403);
 
-        return ['administrators' => User::whereIn('role', ['admin', 'super_admin', 'fines'])->orderBy('id')->paginate(20)];
+        return ['administrators' => User::whereIn('role', ['admin', 'super_admin', 'society_treasurer', 'homeroom_treasurer'])->orderBy('id')->paginate(20)];
     }
 }

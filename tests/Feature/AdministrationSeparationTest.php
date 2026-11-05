@@ -25,7 +25,7 @@ class AdministrationSeparationTest extends TestCase
         parent::setUp();
         config(['statamic.editions.pro' => false]);
         // Staff bootstrap tests must not inherit a developer's private accounts.
-        foreach (['admin', 'super_admin', 'fines'] as $role) {
+        foreach (['admin', 'super_admin', 'society_treasurer', 'homeroom_treasurer'] as $role) {
             config(['staff_accounts.'.$role => ['name' => 'Synthetic staff', 'email' => null, 'password' => null]]);
         }
         $this->withoutVite();
@@ -42,7 +42,7 @@ class AdministrationSeparationTest extends TestCase
     {
         $admin = User::factory()->create(['role' => 'admin', 'active' => true]);
         $super = User::factory()->create(['role' => 'super_admin', 'active' => true]);
-        $fines = User::factory()->create(['role' => 'fines', 'active' => true]);
+        $fines = User::factory()->create(['role' => 'society_treasurer', 'active' => true]);
         $students = User::factory()->count(3)->create(['role' => 'student', 'active' => true]);
         $this->assertInstanceOf(CmsUserRepository::class, CmsUser::getFacadeRoot());
         $this->assertSame(1, CmsUser::count());

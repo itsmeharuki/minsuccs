@@ -6,6 +6,7 @@ export type ContentImage = {
     height: number | null;
 };
 export type SiteLink = { label: string; url: string; description?: string };
+export type FeaturedVideo = { url: string; embedUrl: string; title: string };
 export type SiteContent = {
     branding: {
         universityName: string;
@@ -18,6 +19,7 @@ export type SiteContent = {
         notice: string;
     };
     home: {
+        video: FeaturedVideo | null;
         photo: ContentImage | null;
         title: string;
         description: string;
@@ -75,7 +77,12 @@ export type ContentList = {
 export type User = {
     name: string;
     email: string;
-    role: "admin" | "super_admin" | "student" | "fines";
+    role:
+        | "admin"
+        | "super_admin"
+        | "student"
+        | "society_treasurer"
+        | "homeroom_treasurer";
     homePath: string;
     avatar?: string | null;
 };

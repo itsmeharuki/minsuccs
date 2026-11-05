@@ -160,7 +160,7 @@
                 "validate": [
                   "nullable"
                 ],
-                "instructions": "Use a transparent PNG or WebP framed at the waist. The website softly fades the bottom edge. Remove the selection to hide the photo."
+                "instructions": "Use a portrait with faces near the top and little empty space above the head. The homepage crops the lower portion into a half-body frame on desktop and mobile and softly fades the bottom edge. A transparent PNG or WebP works best. Remove the selection to hide the photo."
               }
             },
             {
@@ -306,6 +306,44 @@
                   "required",
                   "string",
                   "max:100"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "ccs_video": {
+      "display": "CCS video",
+      "sections": [
+        {
+          "display": "Homepage CCS video",
+          "instructions": "Set the public Facebook video shown on the college homepage. Save changes to publish your update. Clear the link to hide the section.",
+          "fields": [
+            {
+              "handle": "featured_video_title",
+              "field": {
+                "type": "text",
+                "display": "Video heading",
+                "validate": [
+                  "nullable",
+                  "string",
+                  "max:120"
+                ],
+                "default": "Featured video"
+              }
+            },
+            {
+              "handle": "featured_video_url",
+              "field": {
+                "type": "text",
+                "display": "CCS Facebook video link",
+                "instructions": "Paste a public Facebook reel or video link. It starts muted and requests autoplay; visitors can enable sound in the player. Facebook and browser settings may require a tap, especially on mobile. Save to update the homepage. Clear the link to hide the video.",
+                "validate": [
+                  "nullable",
+                  "string",
+                  "max:1000",
+                  "facebook_video"
                 ]
               }
             }

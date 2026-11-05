@@ -12,17 +12,18 @@ function useCountUp(target: number, start: boolean) {
         }
         setValue(0);
         if (!start || target === 0) return;
-        // Each number remains readable for 300ms, including the initial zero.
-        const steps = Math.min(target, 10);
-        let step = 0;
-        const timer = window.setInterval(() => {
-            step += 1;
-            setValue(
-                step === steps ? target : Math.floor((target * step) / steps),
-            );
-            if (step >= steps) window.clearInterval(timer);
-        }, 300);
-        return () => window.clearInterval(timer);
+        const duration = 2400;
+        let began: number | null = null;
+        let frame = 0;
+        const tick = (now: number) => {
+            began ??= now;
+            const progress = Math.min((now - began) / duration, 1);
+            const eased = 1 - Math.pow(1 - progress, 2);
+            setValue(progress === 1 ? target : Math.floor(target * eased));
+            if (progress < 1) frame = requestAnimationFrame(tick);
+        };
+        frame = requestAnimationFrame(tick);
+        return () => cancelAnimationFrame(frame);
     }, [start, target]);
     return value;
 }
@@ -47,11 +48,7 @@ function Stat({
                     className="text-[clamp(1.375rem,6vw,3rem)] leading-none font-semibold tracking-tight text-ccs-yellow tabular-nums sm:text-5xl"
                     aria-label={format(value)}
                 >
-                    <span
-                        key={current}
-                        className="campus-stat-number"
-                        aria-hidden
-                    >
+                    <span className="campus-stat-number" aria-hidden>
                         {format(current)}
                     </span>
                 </dd>

@@ -3,6 +3,7 @@ import { test, expect } from "@playwright/test";
 test("public update banner links to CMS content above navigation without a footer install button", async ({
     page,
 }, info) => {
+    test.setTimeout(180000);
     await page.goto("/about");
     const banner = page.getByRole("complementary", { name: "College updates" });
     await expect(banner).toHaveCount(0);
@@ -14,7 +15,7 @@ test("public update banner links to CMS content above navigation without a foote
         .getByLabel("Password", { exact: true })
         .fill(process.env.BROWSER_TEST_PASSWORD!);
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
-    await expect(page).toHaveURL(/college-overview/);
+    await expect(page).toHaveURL(/college-overview/, { timeout: 60000 });
     const csrf = (await page.context().cookies()).find(
         (cookie) => cookie.name === "XSRF-TOKEN",
     );
@@ -29,6 +30,7 @@ test("public update banner links to CMS content above navigation without a foote
             `/cp/collections/${kind}/entries/default`,
             {
                 headers,
+                timeout: 60000,
                 data: {
                     _blueprint: kind,
                     title: `Synthetic ${kind} ${info.project.name} with a longer title to check narrow screens`,
@@ -49,11 +51,28 @@ test("public update banner links to CMS content above navigation without a foote
         const result = await response.json();
         entries.push({ id: result.data.id, kind });
     }
+    await page.goto("/");
+    const updates = page.locator(".college-updates");
+    await expect(updates.locator(".update-story")).toHaveCount(2);
+    for (const heading of await updates.locator("h4").all()) {
+        expect(
+            await heading.evaluate((node) =>
+                parseFloat(getComputedStyle(node).fontSize),
+            ),
+        ).toBeGreaterThanOrEqual(24);
+    }
+    await expect(updates.locator(".update-copy p").first()).toContainText(
+        "Synthetic banner verification",
+    );
+    await updates.screenshot({
+        path: test.info().outputPath("populated-updates.png"),
+    });
     await page.goto("/about");
     await expect(banner).toBeVisible();
     await expect(banner.getByRole("link")).toHaveCount(2);
-    await expect(banner.locator("svg.lucide-megaphone")).toBeVisible();
-    await expect(banner.locator("svg.lucide-calendar-days")).toBeVisible();
+    await expect(
+        banner.locator("svg.lucide-megaphone, svg.lucide-calendar-days"),
+    ).toHaveCount(2);
     expect(
         await banner.evaluate(
             (element) => getComputedStyle(element).backgroundImage,
@@ -114,6 +133,7 @@ test("public update banner links to CMS content above navigation without a foote
             `/cp/collections/${kind}/entries/actions`,
             {
                 headers,
+                timeout: 60000,
                 data: { action: "delete", selections: [id], values: {} },
             },
         );

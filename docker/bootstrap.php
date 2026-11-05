@@ -51,11 +51,13 @@ try {
             throw new RuntimeException('Existing accounts found without Docker bootstrap credentials. Restore the complete storage volume; accounts were not changed.');
         }
         $credentials = [];
-        foreach (['admin', 'super_admin', 'fines'] as $role) {
+        foreach (['admin', 'super_admin', 'society_treasurer', 'homeroom_treasurer'] as $role) {
             $data = config('staff_accounts.'.$role);
             $credentials[$role] = [
+                'fines_year_level' => $data['fines_year_level'] ?? null,
+                'fines_section' => $data['fines_section'] ?? null,
                 'name' => $data['name'],
-                'email' => $data['email'] ?: ($role === 'admin' ? 'admin' : ($role === 'super_admin' ? 'superadmin' : 'fines')).'@minsuccs.test',
+                'email' => $data['email'] ?: ($role === 'admin' ? 'admin' : ($role === 'super_admin' ? 'superadmin' : ($role === 'society_treasurer' ? 'fines' : 'homeroom'))).'@minsuccs.test',
                 'password' => $data['password'] ?: 'Ccs9!'.bin2hex(random_bytes(16)),
             ];
         }
@@ -63,6 +65,16 @@ try {
         chmod($credentialsPath, 0600);
     }
     $credentials = json_decode(file_get_contents($credentialsPath), true, flags: JSON_THROW_ON_ERROR);
+    if (isset($credentials['fines'])) {
+        $credentials['society_treasurer'] = $credentials['fines'];
+        unset($credentials['fines']);
+        file_put_contents($credentialsPath, json_encode($credentials, JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR).PHP_EOL, LOCK_EX);
+    }
+    $homeroom = config('staff_accounts.homeroom_treasurer');
+    if (! isset($credentials['homeroom_treasurer']) && ! empty($homeroom['email']) && ! empty($homeroom['password'])) {
+        $credentials['homeroom_treasurer'] = $homeroom;
+        file_put_contents($credentialsPath, json_encode($credentials, JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR).PHP_EOL, LOCK_EX);
+    }
     foreach ($credentials as $role => $data) {
         config(['staff_accounts.'.$role => $data]);
     }

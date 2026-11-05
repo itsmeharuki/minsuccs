@@ -4,6 +4,15 @@
 @source "../js";
 @source "../views";
 
+@font-face {
+    font-family: "Manrope Variable";
+    font-style: normal;
+    font-weight: 200 800;
+    font-display: swap;
+    src: url("@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2")
+        format("woff2");
+}
+
 @custom-variant dark (&:is(.dark *));
 
 /* CCS identity tokens (master spec §7, ADR 012). Yellow leads; yellow surfaces always carry dark text. */
@@ -142,7 +151,7 @@
     isolation: isolate;
     overflow: hidden;
     color: #512607;
-    background: linear-gradient(110deg, #f6a13d, #ffd96a, #ffea98, #f6a13d);
+    background: linear-gradient(110deg, #f4c542, #ffe58a, #fff0b5, #f5ca52);
     background-size: 300% 100%;
     animation: public-updates-glow 16s ease-in-out infinite;
 }
@@ -214,28 +223,46 @@
     }
 }
 
-/* The alpha mask blends the supplied cutout into the campus photo, including at its cropped waist. */
+/* A warm background and foreground gradient finish the portrait without an alpha mask. */
 .home-hero-grid {
     display: grid;
     align-items: center;
 }
 .home-hero-portrait {
+    position: relative;
     align-self: end;
     width: min(100%, 26rem);
     margin: -0.5rem auto 0;
-    padding-top: 0.5rem;
+    aspect-ratio: 1.15;
+    overflow: hidden;
+}
+.home-hero::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: clamp(6rem, 16vw, 10rem);
+    z-index: 2;
+    background: linear-gradient(
+        to bottom,
+        #fffbeb00 0%,
+        #fffbeb85 48%,
+        #fffbeb 90%
+    );
+    pointer-events: none;
+}
+.home-hero .hero-rise {
+    position: relative;
+    z-index: 3;
 }
 .home-hero-models {
     display: block;
     width: 100%;
     height: auto;
-    mask-image: linear-gradient(to bottom, #000 0%, #000 76%, transparent 100%);
-    -webkit-mask-image: linear-gradient(
-        to bottom,
-        #000 0%,
-        #000 76%,
-        transparent 100%
-    );
+    min-height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    transform: scale(1.12);
+    transform-origin: center top;
 }
 @media (min-width: 768px) {
     .home-hero-with-photo {
@@ -246,7 +273,7 @@
     .home-hero-portrait {
         width: 100%;
         max-width: 34rem;
-        margin: 0 0 1rem;
+        margin: 0;
     }
 }
 
@@ -263,23 +290,8 @@
     outline-offset: 4px;
 }
 
-@keyframes stat-number-enter {
-    from {
-        opacity: 0.5;
-        transform: translateY(6px);
-        filter: blur(3px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-        filter: blur(0);
-    }
-}
 .campus-stat-number {
     display: inline-block;
-}
-[data-counting="true"] .campus-stat-number {
-    animation: stat-number-enter 220ms ease-out both;
 }
 
 /* Homepage hero entrance. */
@@ -310,5 +322,1126 @@
         animation-delay: 0ms !important;
         transition-duration: 0.01ms !important;
         scroll-behavior: auto !important;
+    }
+}
+/* Public presentation is isolated from authenticated workspace tokens. */
+.public-site h1,
+.public-site h2,
+.public-site h3,
+.public-login h1,
+.public-login h2 {
+    color: #29271f;
+}
+.public-site h2 {
+    line-height: 1.2;
+}
+.public-site .ccs-band,
+.auth-band {
+    background: linear-gradient(
+        90deg,
+        #f4c542 0 82%,
+        #e88b24 82% 96%,
+        #176b46 96%
+    );
+}
+.public-site > header {
+    box-shadow: 0 3px 18px #75400f06;
+}
+.public-site .home-hero h1 {
+    max-width: 12ch;
+}
+.public-site .hero-rise > p {
+    color: #995014;
+}
+.public-site main > section.container-page > h2,
+.public-site main > section.container-page > div:first-child > h2,
+.college-updates h2 {
+    position: relative;
+    padding-top: 1rem;
+}
+.public-site main > section.container-page > h2::before,
+.public-site main > section.container-page > div:first-child > h2::before,
+.college-updates h2::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 2.5rem;
+    height: 3px;
+    border-radius: 2px;
+    background: #e9bd32;
+}
+.public-eyebrow {
+    font-size: 0.68rem;
+    line-height: 1.5;
+    letter-spacing: 0.14em;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #995014;
+}
+.public-page-heading {
+    background: linear-gradient(110deg, #fff8e5, #fffcf5);
+    border-bottom-color: #efd6a4;
+}
+.public-page-heading h1 {
+    font-size: clamp(2rem, 4vw, 3.25rem);
+    letter-spacing: -0.04em;
+}
+.public-site .content-empty {
+    background: #fffcf5;
+    border-color: #efdfbf;
+    padding: 2.5rem 1.5rem;
+    box-shadow: 0 3px 0 #f4c54218;
+}
+.public-site .content-empty h3 {
+    font-size: 1.0625rem;
+}
+.public-site .content-empty p {
+    max-width: 22rem;
+    line-height: 1.7;
+    margin-top: 0.5rem;
+}
+.public-site .content-card {
+    border: 1px solid #efe4cf;
+    border-top: 3px solid #f4c542;
+    border-radius: 1rem;
+    padding: 1.25rem;
+    margin: 0.5rem 0;
+    background: white;
+}
+.public-site .content-card:hover {
+    border-color: #e88b24;
+    background: #fffdf8;
+}
+.public-site .college-updates {
+    background: #fffaf0;
+}
+.public-site footer {
+    background: #fff8e8;
+}
+.public-mobile-menu {
+    border-left-color: #f0d296;
+    box-shadow: -12px 0 50px #41290c20;
+}
+.public-mobile-menu h2 {
+    color: #352e21;
+    font-size: 1rem;
+    line-height: 1.5;
+}
+.public-mobile-menu nav a[aria-current="page"] {
+    box-shadow: inset 3px 0 #e88b24;
+}
+.public-login {
+    background: #fffbf1;
+}
+.login-panel {
+    justify-content: space-between;
+}
+.login-card {
+    border: 1px solid #efdfbf;
+    border-top: 3px solid #f4c542;
+    border-radius: 0.875rem;
+    padding: 2rem;
+    background: white;
+    box-shadow: 0 20px 60px #5949130a;
+    margin-block: 2rem;
+    max-width: 28rem;
+}
+.login-card input {
+    background: #fffefa;
+}
+.login-card button[type="submit"] {
+    background: #f4c542;
+    box-shadow: none;
+}
+.login-card button[type="submit"]:hover {
+    background: #edb936;
+}
+@media (min-width: 1024px) {
+    .login-card {
+        margin-block: auto;
+    }
+}
+@media (max-width: 639px) {
+    .public-site .home-hero h1 {
+        font-size: clamp(2.2rem, 9.3vw, 3.3rem);
+        line-height: 1.08;
+    }
+    .public-site .hero-rise {
+        padding-top: 2rem;
+        padding-bottom: 1.75rem;
+    }
+    .public-site .home-hero-portrait {
+        width: min(82%, 22rem);
+        margin-top: -1rem;
+    }
+    .public-site .home-hero .hero-rise > p {
+        margin-top: 1rem;
+    }
+    .public-site nav[aria-label="Quick links"] strong {
+        color: #75400f;
+    }
+    .public-site nav[aria-label="Quick links"] span {
+        font-size: 0.75rem;
+        line-height: 1.5;
+        margin-top: 0.4rem;
+    }
+    .public-site .college-updates .updates-panel {
+        padding: 1.25rem;
+    }
+    .public-site .college-updates .updates-panel > div:first-child {
+        margin-bottom: 1rem;
+    }
+    .public-site .content-empty {
+        padding: 1.75rem 1rem;
+    }
+    .public-site .content-empty .empty-symbol {
+        width: 2.75rem;
+        height: 2.75rem;
+        margin-bottom: 0.875rem;
+    }
+    .public-site .content-empty p {
+        font-size: 0.8125rem;
+    }
+    .public-site .public-page-heading > div {
+        padding-top: 2.25rem;
+        padding-bottom: 2.25rem;
+    }
+    .login-card {
+        padding: 1.5rem 1.125rem;
+        margin-block: 1.75rem;
+    }
+    .login-card h1 {
+        font-size: 2rem;
+        letter-spacing: -0.04em;
+    }
+}
+
+/* Public editorial surfaces: typography and whitespace carry the hierarchy. */
+.public-site .content-empty .empty-symbol {
+    display: none;
+}
+.public-site .content-empty {
+    border: 0;
+    border-top: 1px solid #e6dfd1;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    text-align: left;
+    padding: 2.5rem 0;
+}
+.public-site .content-empty h3 {
+    font-size: 1.25rem;
+    letter-spacing: -0.025em;
+}
+.public-site .content-empty p {
+    margin-left: 0;
+    font-size: 1rem;
+    max-width: 32rem;
+}
+.public-site .content-card {
+    border: 0;
+    border-top: 1px solid #ddd8cc;
+    border-radius: 0;
+    padding: 1.5rem 0;
+    background: transparent;
+}
+.public-site .content-card:hover {
+    background: transparent;
+}
+.public-site .content-card img {
+    border-radius: 0;
+}
+.public-site .content-card h3 {
+    font-size: 1.375rem;
+    letter-spacing: -0.025em;
+}
+.public-site .content-card p {
+    font-size: 1rem;
+    line-height: 1.75;
+}
+.public-site .college-updates {
+    background: #faf8f2;
+    border-block: 1px solid #e9e4d9;
+}
+.updates-intro {
+    margin-bottom: 2.5rem;
+}
+.college-updates .updates-intro h2 {
+    padding-top: 0;
+    margin-top: 0.75rem;
+    font-size: clamp(2rem, 4vw, 3rem);
+    letter-spacing: -0.045em;
+}
+.college-updates .updates-intro h2::before {
+    display: none;
+}
+.updates-grid {
+    display: grid;
+    gap: 3rem;
+}
+.updates-panel {
+    min-width: 0;
+}
+.updates-panel-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    border-top: 2px solid #e6c14b;
+    padding-top: 1rem;
+    margin-bottom: 1rem;
+}
+.updates-panel-heading h3 {
+    font-size: clamp(1.375rem, 2vw, 1.625rem);
+    font-weight: 600;
+    letter-spacing: -0.035em;
+}
+.updates-list > li + li {
+    border-top: 1px solid #e6dfd1;
+}
+.update-story {
+    display: block;
+    padding-block: 1.5rem;
+    overflow-wrap: anywhere;
+}
+.update-cover {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    margin-bottom: 1.5rem;
+}
+.update-copy time,
+.update-venue {
+    display: block;
+    font-size: 0.875rem;
+    color: #656158;
+    line-height: 1.6;
+}
+.update-copy h4 {
+    margin-top: 0.625rem;
+    font-size: 1.375rem;
+    line-height: 1.35;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+}
+.updates-list > li:first-child h4 {
+    font-size: clamp(1.5rem, 2.3vw, 2rem);
+}
+.update-copy p {
+    margin-top: 0.75rem;
+    font-size: 1rem;
+    line-height: 1.75;
+    color: #656158;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.update-venue {
+    margin-top: 0.75rem;
+}
+.update-read {
+    display: inline-block;
+    margin-top: 1.25rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 5px;
+    text-decoration-color: #d39425;
+}
+.update-story:hover h4 {
+    color: #176b46;
+}
+.public-site .college-updates .updates-panel li a {
+    border-radius: 0;
+}
+.public-site .college-updates .updates-panel li a:hover {
+    background: transparent;
+}
+.public-login :is(input, button, a.rounded-md) {
+    border-radius: 0.5rem;
+}
+.public-login .login-card {
+    padding: clamp(1.5rem, 4vw, 2.75rem);
+}
+.public-login .login-card h1 {
+    font-size: 2.5rem;
+    letter-spacing: -0.05em;
+}
+.public-login .login-card input {
+    min-height: 3rem;
+    background: white;
+    border-color: #d8d3c8;
+}
+.public-login .login-card button[type="submit"] {
+    min-height: 3rem;
+}
+@media (min-width: 768px) {
+    .updates-grid {
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+        gap: 3.5rem;
+    }
+    .public-site .college-updates .updates-panel {
+        padding: 0;
+    }
+    .home-hero-portrait {
+        aspect-ratio: 1.05;
+    }
+}
+@media (max-width: 639px) {
+    .public-site .college-updates .updates-panel {
+        padding: 0;
+    }
+    .public-site .college-updates .updates-panel > div:first-child {
+        margin-bottom: 0.5rem;
+    }
+    .updates-intro {
+        margin-bottom: 2rem;
+    }
+    .public-site .home-hero-portrait {
+        width: min(100%, 26rem);
+        margin-top: 0;
+    }
+}
+
+/* Owner-approved yellow-led public identity and restrained rounding. */
+.public-site,
+.public-login,
+.public-auth,
+.public-mobile-menu {
+    --font-sans: "Manrope Variable", "Segoe UI", sans-serif;
+    --font-display: "Manrope Variable", "Segoe UI", sans-serif;
+    font-family: var(--font-sans);
+}
+.public-site {
+    --ring: #c29b1e;
+}
+.public-navbar {
+    height: 5rem;
+}
+.public-site .brand-department-logo {
+    width: 3.5rem;
+    height: 3.5rem;
+}
+.public-site .brand-school-seal {
+    width: 1.75rem;
+    height: 1.75rem;
+}
+.public-update-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.875rem;
+    height: 1.875rem;
+    flex-shrink: 0;
+    border-radius: 0.5rem;
+    border: 1px solid #9e7b1d26;
+    background: #fff9df80;
+}
+.public-update-icon svg {
+    width: 1rem;
+    height: 1rem;
+}
+.public-login {
+    background: #fffcf2;
+}
+.login-identity {
+    border-right: 1px solid #eddfac;
+}
+.login-panel {
+    gap: 1.5rem;
+}
+.public-login .login-card {
+    margin-block: auto;
+}
+.login-card .public-eyebrow {
+    color: #89701e;
+    letter-spacing: 0.16em;
+}
+.public-login .login-card h1 {
+    font-size: clamp(2rem, 4vw, 2.5rem);
+    letter-spacing: -0.045em;
+}
+.public-login .login-card input {
+    border-color: #ded8c6;
+    box-shadow: 0 1px 2px #55451505;
+}
+.public-login .login-card input:focus-visible {
+    outline-color: #bd981d;
+    --ring: #d3ac31;
+    border-color: #ba961f;
+}
+.login-field-icon {
+    position: absolute;
+    left: 1rem;
+    top: 1.5rem;
+    transform: translateY(-50%);
+    width: 1.125rem;
+    height: 1.125rem;
+    color: #9a8543;
+    pointer-events: none;
+}
+.public-login .login-card button[type="submit"] {
+    background: #f4c542;
+    color: #302712;
+    font-weight: 700;
+}
+.public-login .login-card button[type="submit"]:hover {
+    background: #edbc32;
+}
+.public-login .login-card [data-slot="checkbox"] {
+    border-radius: 0.25rem;
+}
+.public-mobile-menu nav a[aria-current="page"] {
+    box-shadow: inset 3px 0 #e1b52c;
+}
+.public-site .college-updates {
+    background: #fffdf5;
+}
+@media (max-width: 767px) {
+    .public-site .container-page {
+        padding-inline: 1.5rem;
+    }
+    .public-site .public-navbar {
+        height: 4.5rem;
+        padding-inline: 1rem;
+    }
+    .public-site .brand-department-logo {
+        width: 3rem;
+        height: 3rem;
+    }
+    .public-site .brand-school-seal {
+        width: 1.5rem;
+        height: 1.5rem;
+    }
+    .public-site .home-hero .hero-rise {
+        padding-block: 2rem 1.5rem;
+        max-width: 34rem;
+        width: 100%;
+        text-align: center;
+        margin-inline: auto;
+    }
+    .public-site .hero-department-logo {
+        margin-inline: auto;
+    }
+    .public-site .home-hero h1 {
+        max-width: 15ch;
+        margin-inline: auto;
+        font-size: clamp(2rem, 8.2vw, 3.25rem);
+        line-height: 1.1;
+    }
+    .public-site .hero-rise > p {
+        max-width: 30ch;
+        margin-inline: auto;
+        line-height: 1.65;
+    }
+    .public-site .hero-rise > div > p {
+        margin-inline: auto;
+        max-width: 31ch;
+        font-size: 1rem;
+    }
+    .hero-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.625rem;
+    }
+    .hero-actions a {
+        padding-inline: 0.75rem;
+        font-size: 0.875rem;
+        border-radius: 0.5rem;
+    }
+    .public-site .home-hero-portrait {
+        width: min(100%, 28rem);
+        margin: 0 auto;
+    }
+    .public-site nav[aria-label="Quick links"] ul {
+        padding: 0;
+    }
+    .public-site nav[aria-label="Quick links"] a {
+        padding: 1.25rem 1.5rem;
+    }
+    .updates-panel-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 0.25rem;
+    }
+    .updates-panel-heading h3 {
+        line-height: 1.35;
+    }
+    .public-site footer {
+        margin-top: 2.5rem;
+    }
+    .public-login .login-panel {
+        padding: 1.5rem 1rem;
+        gap: 2rem;
+    }
+    .public-login .login-card {
+        padding: 1.75rem 1.25rem;
+    }
+    .public-login .login-panel > p:last-child {
+        line-height: 1.6;
+        max-width: 30ch;
+        margin-inline: auto;
+    }
+}
+
+/* Campus-led account pages: shared by sign in, sign up and email verification. */
+.auth-shell {
+    --auth-form-scale: 0.86;
+    display: grid;
+    min-height: calc(100dvh - 4px);
+    background: #faf8f1;
+}
+.auth-identity {
+    view-transition-name: ccs-auth-banner;
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+    padding: 2.5rem;
+    color: #304335;
+    background: #fff4d6;
+}
+.auth-campus {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 58% center;
+}
+.auth-identity::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(
+        180deg,
+        #ffffff66,
+        #fffaf09c 30%,
+        #ffe2a8ed 66%,
+        #fff1b8 100%
+    );
+}
+.auth-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    width: fit-content;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.875rem;
+    border: 1px solid #d8ba784d;
+    border-radius: 0.5rem;
+    background: #fffffff0;
+    color: #304335;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+.auth-back:hover {
+    background: #fff3cb;
+}
+.auth-logos {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    margin-bottom: 1.5rem;
+}
+.auth-ccs-logo {
+    width: 7rem;
+    height: 7rem;
+}
+.auth-school-seal {
+    width: 3.5rem;
+    height: 3.5rem;
+}
+.auth-university {
+    max-width: 30rem;
+    color: #805017;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.7;
+}
+.public-auth .auth-college h2 {
+    max-width: 13ch;
+    margin-top: 0.75rem;
+    color: #244132;
+    font-size: clamp(2.25rem, 3.5vw, 3.75rem);
+    font-weight: 600;
+    letter-spacing: -0.045em;
+    line-height: 1.12;
+}
+.auth-identity-note {
+    margin-top: 1.25rem;
+    color: #485243;
+    font-size: 1rem;
+}
+.auth-identity-footer {
+    margin-top: 3rem;
+    color: #485243;
+    font-size: 0.8125rem;
+}
+.auth-form-panel {
+    view-transition-name: ccs-auth-form;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.25rem;
+    padding: 2rem 2rem 1.25rem;
+    min-width: 0;
+    background: radial-gradient(
+        ellipse at top right,
+        #f7df8c40,
+        transparent 65%
+    );
+}
+.public-auth .auth-form-card {
+    zoom: var(--auth-form-scale);
+    width: 100%;
+    max-width: 30rem;
+    margin-block: auto;
+    padding: clamp(1.5rem, 3vw, 2.5rem);
+    border: 1px solid #e7e0cc;
+    border-top: 4px solid #f4c542;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: none;
+}
+.auth-wide .auth-form-card {
+    max-width: 45rem;
+}
+.auth-form-heading .public-eyebrow {
+    color: #856613;
+    font-size: 0.75rem;
+}
+.public-auth .auth-form-heading h1 {
+    margin-top: 0.5rem;
+    font-size: clamp(2rem, 3vw, 2.5rem);
+    font-weight: 650;
+    line-height: 1.2;
+    letter-spacing: -0.045em;
+    color: #24392e;
+}
+.auth-description {
+    margin-top: 0.5rem;
+    color: #62675f;
+    line-height: 1.7;
+}
+.auth-help {
+    max-width: 32ch;
+    text-align: center;
+    font-size: 0.8125rem;
+    line-height: 1.7;
+    color: #62675f;
+}
+.public-auth .auth-form-card input,
+.public-auth .auth-form-card select {
+    min-height: 3rem;
+    border-radius: 8px;
+    border-color: #d5d9d0;
+    background: #fcfdfb;
+    font-size: 1rem;
+    box-shadow: none;
+}
+.public-auth .auth-form-card :is(input, select) {
+    transition:
+        border-color 150ms ease,
+        background-color 150ms ease,
+        box-shadow 150ms ease;
+}
+.public-auth .auth-form-card :is(input, select):hover {
+    border-color: #b9b79f;
+}
+.public-auth .auth-form-card :is(input, select):focus {
+    --ring: #f4c542;
+    border-color: #b78016;
+    background: #fffef9;
+    outline: 2px solid transparent;
+    box-shadow:
+        0 0 0 4px #f4c54238,
+        0 1px 3px #5c45140c;
+}
+.auth-form-card .grid:focus-within > label {
+    color: #8a5c0c;
+}
+.auth-form-card .relative:focus-within > svg:first-child {
+    color: #9a6b16;
+}
+.auth-form-card .login-field:focus-within .login-field-icon {
+    color: #9a6b16;
+}
+.public-auth .auth-form-card button[type="submit"] {
+    min-height: 3.125rem;
+    border-radius: 8px;
+    border: 1px solid #ddb331;
+    background: linear-gradient(#f8d55f, #f4c542);
+    color: #302712;
+    font-size: 1rem;
+    font-weight: 700;
+    box-shadow: none;
+}
+.public-auth .auth-form-card button[type="submit"]:hover {
+    background: #efbf32;
+}
+.auth-form-card :is(label, [data-slot="label"]) {
+    line-height: 1.5;
+}
+.auth-fieldset {
+    min-width: 0;
+}
+.auth-fieldset + .auth-fieldset {
+    padding-top: 0.5rem;
+    border-top: 1px solid #e9e9df;
+}
+.auth-fieldset legend {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    width: 100%;
+    margin-bottom: 0.75rem;
+    color: #244c36;
+    font-size: 0.9375rem;
+    font-weight: 700;
+}
+.auth-fieldset legend span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 1px solid #ecdda1;
+    border-radius: 0.375rem;
+    color: #806318;
+    background: #fff8df;
+    font-size: 0.6875rem;
+}
+.auth-group-description {
+    margin: -0.5rem 0 1.25rem;
+    color: #62675f;
+    font-size: 0.875rem;
+    line-height: 1.6;
+}
+.auth-fieldset [data-registration-row] + [data-registration-row] {
+    margin-top: 0.75rem;
+}
+.auth-form-card form {
+    margin-top: 1.5rem;
+}
+.auth-form-card form[data-registration-form] {
+    display: grid;
+    gap: 1.25rem;
+}
+.auth-form-card form[data-registration-form] > * {
+    margin-block: 0;
+}
+.auth-fieldset [data-registration-row] {
+    gap: 0.75rem;
+}
+.auth-form-card [data-registration-row] > div > .grid {
+    gap: 0.375rem;
+}
+.auth-form-card > p:last-child {
+    margin-top: 1.25rem;
+}
+.auth-form-card .auth-form-heading h1:focus {
+    outline: none;
+}
+.auth-form-card button[aria-controls] {
+    min-width: 2.75rem;
+    min-height: 3rem;
+}
+.auth-form-card .login-field-icon {
+    color: #6b826d;
+}
+.public-auth .auth-form-card :is(input, select)[aria-invalid="true"] {
+    border-color: var(--destructive);
+}
+.public-auth .auth-form-card :is(input, select)[aria-invalid="true"]:focus {
+    box-shadow: 0 0 0 4px
+        color-mix(in srgb, var(--destructive) 15%, transparent);
+}
+@media (min-width: 1024px) {
+    .auth-shell {
+        grid-template-columns: minmax(0, 53.6fr) minmax(0, 46.4fr);
+    }
+    .auth-shell.auth-wide {
+        grid-template-columns: minmax(0, 56fr) minmax(0, 44fr);
+    }
+    .auth-wide .auth-identity {
+        grid-column: 2;
+        grid-row: 1;
+    }
+    .auth-wide .auth-form-panel {
+        grid-column: 1;
+        grid-row: 1;
+    }
+    .auth-college {
+        margin-top: 12rem;
+    }
+    .auth-identity {
+        min-height: 100%;
+        padding: clamp(2rem, 4vw, 4rem);
+    }
+}
+@media (max-width: 1023px) {
+    .auth-shell {
+        grid-template-rows: auto 1fr;
+    }
+    .public-auth .auth-form-card :is(input, select) {
+        min-height: calc(3rem / var(--auth-form-scale));
+        font-size: calc(1rem / var(--auth-form-scale));
+    }
+    .public-auth .auth-form-card button[type="submit"],
+    .auth-form-card button[aria-controls] {
+        min-height: calc(3rem / var(--auth-form-scale));
+    }
+    .auth-form-card button[aria-controls] {
+        min-width: calc(2.75rem / var(--auth-form-scale));
+    }
+    .auth-form-card a {
+        min-height: calc(2.75rem / var(--auth-form-scale));
+    }
+    .auth-form-card .login-field-icon {
+        top: 50%;
+    }
+    .auth-identity {
+        padding: 0.875rem 1.5rem 3rem;
+    }
+    .auth-identity::before {
+        background: linear-gradient(
+            110deg,
+            #fffaf5f5,
+            #fff0c7ed 65%,
+            #ffd793b3
+        );
+    }
+    .auth-back {
+        padding: 0.25rem 0.5rem;
+        min-height: 2.75rem;
+        border: 0;
+        background: #ffffffb3;
+        font-size: 0.8125rem;
+    }
+    .auth-college {
+        position: static;
+        padding-left: 0;
+        margin-top: 1rem;
+    }
+    .auth-logos {
+        position: absolute;
+        top: 0.875rem;
+        right: 1.5rem;
+        left: auto;
+        gap: 0.875rem;
+        height: 2.75rem;
+        margin: 0;
+    }
+    .auth-ccs-logo {
+        width: 2.75rem;
+        height: 2.75rem;
+    }
+    .auth-identity-note,
+    .auth-identity-footer {
+        display: none;
+    }
+    .auth-school-seal {
+        position: static;
+        width: 2rem;
+        height: 2rem;
+    }
+    .auth-university {
+        max-width: 100%;
+        font-size: 0.8125rem;
+        line-height: 1.6;
+    }
+    .public-auth .auth-college h2 {
+        max-width: 26ch;
+        margin-top: 0.375rem;
+        font-size: 1.25rem;
+        line-height: 1.35;
+        letter-spacing: -0.025em;
+    }
+    .public-auth .auth-form-panel {
+        padding: 0 1.25rem 1.25rem;
+        gap: 1.25rem;
+        background: none;
+    }
+    .public-auth .auth-form-card {
+        position: relative;
+        margin-block: -1.5rem 0;
+        padding: 1.5rem;
+    }
+}
+@media (max-width: 479px) {
+    .auth-identity {
+        padding-inline: 1.25rem;
+    }
+    .public-auth .auth-form-panel {
+        padding-inline: 1rem;
+    }
+    .public-auth .auth-form-card {
+        padding: 1.5rem 1.25rem;
+    }
+    .public-auth .auth-form-heading h1 {
+        font-size: 2rem;
+    }
+    .auth-description {
+        font-size: 0.9375rem;
+    }
+    .auth-identity .auth-college {
+        padding-left: 0;
+    }
+    .auth-ccs-logo {
+        width: 2.75rem;
+        height: 2.75rem;
+    }
+    .auth-logos {
+        right: 1.25rem;
+    }
+    .public-auth .auth-college h2 {
+        font-size: 1.125rem;
+    }
+}
+
+@media (min-width: 360px) and (max-width: 639px) {
+    .auth-fieldset [data-registration-row="name"] {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .auth-fieldset [data-registration-row="name"] > :last-child {
+        grid-column: 1 / -1;
+    }
+    .auth-fieldset [data-registration-row="academic"] {
+        grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    }
+}
+
+::view-transition-group(ccs-auth-banner),
+::view-transition-group(ccs-auth-form) {
+    animation-duration: 760ms;
+    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+}
+::view-transition-old(ccs-auth-banner) {
+    display: none;
+}
+::view-transition-new(ccs-auth-banner) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+::view-transition-old(ccs-auth-form) {
+    animation: auth-form-out 140ms ease-out both;
+    mix-blend-mode: normal;
+}
+::view-transition-new(ccs-auth-form) {
+    animation: auth-form-in 340ms 180ms ease-in-out both;
+    mix-blend-mode: normal;
+}
+@keyframes auth-form-out {
+    to {
+        opacity: 0;
+    }
+}
+@keyframes auth-form-in {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+::view-transition-group(ccs-auth-banner) {
+    z-index: 2;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation: none;
+}
+@media (max-width: 1023px) {
+    ::view-transition-group(ccs-auth-banner),
+    ::view-transition-group(ccs-auth-form) {
+        animation-duration: 260ms;
+    }
+    ::view-transition-new(ccs-auth-form) {
+        animation-duration: 180ms;
+        animation-delay: 60ms;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(ccs-auth-banner),
+    ::view-transition-group(ccs-auth-form),
+    ::view-transition-old(ccs-auth-form),
+    ::view-transition-new(ccs-auth-form) {
+        animation-duration: 0s;
+        animation-delay: 0s;
+    }
+    .public-auth .auth-form-card :is(input, select) {
+        transition: none;
+    }
+}
+
+/* Retain the homepage composition with a larger photograph and readable type. */
+.home-hero-wash {
+    background: linear-gradient(
+        90deg,
+        #fffbebfa 8%,
+        #fffbebe0 45%,
+        #fffbeb50 100%
+    );
+}
+.public-site .home-hero h1 {
+    font-size: clamp(2.75rem, 4.7vw, 4.5rem);
+    line-height: 1.12;
+}
+.public-site .hero-rise > p {
+    font-size: 1rem;
+    line-height: 1.7;
+    color: #76501b;
+}
+.public-site .hero-rise > div > p {
+    font-size: 1.125rem;
+    line-height: 1.8;
+    color: #465146;
+}
+@media (min-width: 768px) {
+    .home-hero-with-photo {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+        gap: 2.5rem;
+        min-height: 39rem;
+    }
+    .public-site .home-hero-portrait {
+        max-width: 42rem;
+        width: 100%;
+        margin-left: 0;
+    }
+}
+@media (max-width: 767px) {
+    .home-hero-wash {
+        background: linear-gradient(
+            180deg,
+            #fffbebf5 28%,
+            #fffbebce 60%,
+            #fffbeb66
+        );
+    }
+    .public-site .home-hero h1 {
+        font-size: clamp(2.375rem, 9.5vw, 3.5rem);
+        line-height: 1.13;
+    }
+    .public-site .hero-rise > p {
+        font-size: 0.875rem;
+        max-width: 34ch;
+    }
+    .public-site .hero-rise > div > p {
+        font-size: 1.0625rem;
+        line-height: 1.75;
+    }
+    .public-site .home-hero-portrait {
+        width: calc(100% + 2rem);
+        max-width: 34rem;
+        margin-inline: -1rem;
     }
 }

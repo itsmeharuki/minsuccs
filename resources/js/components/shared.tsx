@@ -1,6 +1,11 @@
 import { Link, useForm } from "@inertiajs/react";
 import {
     CalendarDays,
+    BookOpen,
+    Megaphone,
+    Newspaper,
+    Image,
+    Users,
     ChevronLeft,
     ChevronRight,
     MapPin,
@@ -158,18 +163,40 @@ export function Empty({
     title = "Nothing published yet",
     text = "Check back for updates from the college.",
     className,
+    kind,
 }: {
     title?: string;
     text?: string;
     className?: string;
+    kind?: string;
 }) {
+    const Icon =
+        (
+            {
+                announcements: Megaphone,
+                news: Newspaper,
+                events: CalendarDays,
+                programs: BookOpen,
+                faculty: Users,
+                gallery: Image,
+            } as Record<string, typeof BookOpen>
+        )[kind ?? ""] ?? BookOpen;
     return (
         <div
             className={cn(
-                "rounded-lg border border-dashed bg-ccs-soft px-5 py-8 text-center",
+                "content-empty rounded-lg border bg-ccs-soft px-5 py-8 text-center",
+                !kind && "border-dashed",
                 className,
             )}
         >
+            {kind && (
+                <span
+                    className="empty-symbol mx-auto mb-4 flex size-12 items-center justify-center rounded-2xl border border-ccs-orange/25 bg-white text-[#a95313]"
+                    aria-hidden="true"
+                >
+                    <Icon className="size-5" />
+                </span>
+            )}
             <h3 className="font-display text-base font-semibold">{title}</h3>
             {text && (
                 <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">
@@ -198,16 +225,19 @@ export function ContentCards({
     compact = false,
     emptyTitle,
     emptyText,
+    emptyKind,
 }: {
     records: ContentList;
     prefix?: string;
     compact?: boolean;
     emptyTitle?: string;
     emptyText?: string;
+    emptyKind?: string;
 }) {
     if (!records.items.length)
         return (
             <Empty
+                kind={emptyKind}
                 title={
                     emptyTitle ??
                     (compact ? "No updates posted" : "Nothing published yet")
@@ -276,7 +306,7 @@ export function ContentCards({
                     key={record.slug}
                     href={`${prefix}/${record.kind}/${record.slug}`}
                     prefetch
-                    className="group flex flex-col gap-2 border-t-2 border-border py-5 transition-colors hover:border-ccs-yellow"
+                    className="content-card group flex flex-col gap-2 border-t-2 border-border py-5 transition-colors hover:border-ccs-yellow"
                 >
                     {record.image && (
                         <img

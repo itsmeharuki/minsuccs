@@ -3,10 +3,11 @@ import PublicLayout from "@/layouts/PublicLayout";
 import { CcsLogo } from "@/components/brand";
 import SiteLink from "@/components/SiteLink";
 import { Button } from "@/components/ui/button";
-import { ContentCards, TextLink } from "@/components/shared";
+import { ContentCards, Empty, TextLink } from "@/components/shared";
 import CollegeUpdates from "@/components/home/CollegeUpdates";
 import CampusStats from "@/components/home/CampusStats";
 import DeanMessage from "@/components/home/DeanMessage";
+import FeaturedVideo from "@/components/home/FeaturedVideo";
 import { cn } from "@/lib/utils";
 import type { Content, ContentList, Shared } from "@/types";
 
@@ -61,7 +62,7 @@ export default function Home({
                         className="absolute inset-0 -z-20 size-full object-cover object-[60%_center]"
                     />
                 )}
-                <div className="absolute inset-0 -z-10 bg-gradient-to-b from-[#fffbeb]/95 via-[#fffbeb]/90 to-[#fffbeb] md:bg-gradient-to-r md:from-[#fffbeb] md:via-[#fffbeb]/90 md:to-[#fffbeb]/65" />
+                <div className="home-hero-wash absolute inset-0 -z-10" />
                 <div
                     className={cn(
                         "container-page home-hero-grid",
@@ -70,8 +71,8 @@ export default function Home({
                 >
                     <div className="hero-rise min-w-0 max-w-xl py-9 sm:py-12 lg:py-16">
                         <CcsLogo
-                            className="size-14 sm:size-16 lg:size-20"
-                            size={80}
+                            className="hero-department-logo size-20 sm:size-24 lg:size-28"
+                            size={112}
                         />
                         <p className="mt-5 text-xs font-semibold tracking-wide text-ccs-green sm:text-sm">
                             {branding.universityName}
@@ -83,7 +84,7 @@ export default function Home({
                             <p className="mt-4 max-w-md text-base leading-relaxed text-foreground/80 sm:text-lg">
                                 {home.description}
                             </p>
-                            <div className="mt-6 flex flex-col gap-3 min-[400px]:flex-row min-[400px]:flex-wrap sm:mt-8">
+                            <div className="hero-actions mt-6 flex flex-col gap-3 sm:flex-row sm:mt-8">
                                 <Button
                                     asChild
                                     size="lg"
@@ -153,6 +154,8 @@ export default function Home({
                 </ul>
             </nav>
 
+            <FeaturedVideo video={home.video} />
+
             {about && (
                 <section className="container-page grid gap-4 py-10 sm:py-20 md:grid-cols-[1fr_2fr] md:gap-12">
                     <h2 className="text-[1.625rem] leading-tight font-semibold sm:text-3xl">
@@ -186,14 +189,11 @@ export default function Home({
                 {programs.items.length ? (
                     <ContentCards records={programs} />
                 ) : (
-                    <div className="rounded-xl border-l-4 border-ccs-yellow bg-ccs-soft px-5 py-6 sm:px-8">
-                        <h3 className="text-lg font-semibold">
-                            No programs published
-                        </h3>
-                        <p className="mt-1 text-muted-foreground">
-                            Check back for updates.
-                        </p>
-                    </div>
+                    <Empty
+                        kind="programs"
+                        title="No programs published"
+                        text="Program information will appear here when published."
+                    />
                 )}
             </section>
 
@@ -210,7 +210,8 @@ export default function Home({
                 <ContentCards
                     records={news}
                     emptyTitle="No news yet"
-                    emptyText=""
+                    emptyKind="news"
+                    emptyText="Stories and updates from the college will appear here."
                 />
             </section>
 
