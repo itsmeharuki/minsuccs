@@ -1,6 +1,5 @@
 import { Head, Link, usePage } from "@inertiajs/react";
 import PublicLayout from "@/layouts/PublicLayout";
-import { CcsLogo } from "@/components/brand";
 import SiteLink from "@/components/SiteLink";
 import { Button } from "@/components/ui/button";
 import { ContentCards, Empty, TextLink } from "@/components/shared";
@@ -70,10 +69,6 @@ export default function Home({
                     )}
                 >
                     <div className="hero-rise min-w-0 max-w-xl py-9 sm:py-12 lg:py-16">
-                        <CcsLogo
-                            className="hero-department-logo size-20 sm:size-24 lg:size-28"
-                            size={112}
-                        />
                         <p className="mt-5 text-xs font-semibold tracking-wide text-ccs-green sm:text-sm">
                             {branding.universityName}
                         </p>
