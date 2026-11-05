@@ -4,9 +4,9 @@ namespace App\Domain\Content\Data;
 
 final readonly class FeaturedVideoData
 {
-    public function __construct(public string $url, public string $embedUrl, public string $title) {}
+    public function __construct(public string $url, public string $embedUrl, public string $title, public ?ImageData $thumbnail = null) {}
 
-    public static function fromUrl(mixed $url, string $title = 'College of Computer Studies'): ?self
+    public static function fromUrl(mixed $url, string $title = 'College of Computer Studies', ?ImageData $thumbnail = null): ?self
     {
         if (! is_string($url) || strlen($url) > 1000 || ! filter_var($url, FILTER_VALIDATE_URL) || preg_match('/[\x00-\x20\\\\]/', $url)) {
             return null;
@@ -32,6 +32,6 @@ final readonly class FeaturedVideoData
         }
         $canonical = $reel ? 'https://www.facebook.com/reel/'.$id.'/' : 'https://www.facebook.com/watch/?v='.$id;
 
-        return new self($canonical, 'https://www.facebook.com/plugins/video.php?'.http_build_query(['href' => $canonical, 'show_text' => 'false', 'autoplay' => 'true', 'mute' => '1'], '', '&', PHP_QUERY_RFC3986), in_array(strtolower(trim($title)), ['', 'featured video', 'features video'], true) ? 'College of Computer Studies' : $title);
+        return new self($canonical, 'https://www.facebook.com/plugins/video.php?'.http_build_query(['href' => $canonical, 'show_text' => 'false', 'autoplay' => 'true', 'mute' => '1'], '', '&', PHP_QUERY_RFC3986), in_array(strtolower(trim($title)), ['', 'featured video', 'features video'], true) ? 'College of Computer Studies' : $title, $thumbnail);
     }
 }

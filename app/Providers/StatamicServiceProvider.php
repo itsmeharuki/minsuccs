@@ -151,7 +151,7 @@ class StatamicServiceProvider extends ServiceProvider
                     $fail('Select an uploaded website image.');
                 }
             };
-            Validator::make($data, collect(['school_logo', 'department_logo', 'campus_image', 'dean_photo'])->mapWithKeys(fn ($field) => [$field => ['nullable', 'string', $image]])->all())->validate();
+            Validator::make($data, collect(['school_logo', 'department_logo', 'campus_image', 'dean_photo', 'featured_video_thumbnail'])->mapWithKeys(fn ($field) => [$field => ['nullable', 'string', $image]])->all())->validate();
         });
         Event::listen(GlobalVariablesSaved::class, function (GlobalVariablesSaved $event): void {
             if (auth()->check() && in_array($event->variables->handle(), ['site', 'its'], true)) {

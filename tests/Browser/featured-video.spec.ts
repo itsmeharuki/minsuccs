@@ -26,7 +26,9 @@ test("CMS changes the homepage video link immediately and clearing it hides the 
             contentType: "application/javascript",
             body: `(() => {
             const callbacks = new Set();
-            window.facebookCalls = { muted: 0, played: 0 };
+            window.facebookCalls = { muted: 0, played: 0, sought: [], released: 0 };
+            const playerEvents = new Map();
+            window.emitFacebookEvent = (name) => playerEvents.get(name)?.();
             window.FB = {
                 init() {},
                 Event: { subscribe(_, callback) { callbacks.add(callback); }, unsubscribe(_, callback) { callbacks.delete(callback); } },
@@ -37,7 +39,7 @@ test("CMS changes the homepage video link immediately and clearing it hides the 
                     iframe.width = host.dataset.width;
                     iframe.height = Math.round(Number(host.dataset.width) * 9 / 16);
                     host.appendChild(iframe);
-                    callbacks.forEach(callback => callback({type:'video', id:host.id, instance:{mute(){window.facebookCalls.muted++;},play(){window.facebookCalls.played++;}}}));
+                    callbacks.forEach(callback => callback({type:'video', id:host.id, instance:{mute(){window.facebookCalls.muted++;},play(){window.facebookCalls.played++;},seek(seconds){window.facebookCalls.sought.push(seconds);},subscribe(name, callback){playerEvents.set(name,callback);return {release(){playerEvents.delete(name);window.facebookCalls.released++;}};}}}));
                 } }
             };
         })();`,
@@ -66,6 +68,23 @@ test("CMS changes the homepage video link immediately and clearing it hides the 
             exact: true,
         }),
     ).toBeVisible();
+    const thumbnail = page.locator(".featured-video-player > img");
+    await expect(thumbnail).toBeVisible();
+    await expect(thumbnail).toHaveAttribute("src", /campus/);
+    await page.evaluate(() =>
+        (window as any).emitFacebookEvent("startedPlaying"),
+    );
+    await expect(thumbnail).toHaveCount(0);
+    await page.evaluate(() => {
+        (window as any).emitFacebookEvent("finishedPlaying");
+        (window as any).emitFacebookEvent("finishedPlaying");
+    });
+    expect(
+        await page.evaluate(() => (window as any).facebookCalls.sought),
+    ).toEqual([0, 0]);
+    expect(
+        await page.evaluate(() => (window as any).facebookCalls.played),
+    ).toBe(3);
     await initial.scrollIntoViewIfNeeded();
     const src = new URL((await initial.getAttribute("src"))!);
     expect(src.searchParams.get("autoplay")).toBe("true");
@@ -84,6 +103,14 @@ test("CMS changes the homepage video link immediately and clearing it hides the 
             () => document.documentElement.scrollWidth <= innerWidth,
         ),
     ).toBeTruthy();
+    await page
+        .getByRole("link", { name: "About CCS", exact: true })
+        .first()
+        .click();
+    await expect(page).toHaveURL(/\/about$/);
+    await expect
+        .poll(() => page.evaluate(() => (window as any).facebookCalls.released))
+        .toBe(2);
     await page.goto("/login");
     await page.getByLabel("Email address").fill("admin@example.test");
     await page

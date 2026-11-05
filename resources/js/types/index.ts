@@ -6,7 +6,12 @@ export type ContentImage = {
     height: number | null;
 };
 export type SiteLink = { label: string; url: string; description?: string };
-export type FeaturedVideo = { url: string; embedUrl: string; title: string };
+export type FeaturedVideo = {
+    url: string;
+    embedUrl: string;
+    title: string;
+    thumbnail: ContentImage | null;
+};
 export type SiteContent = {
     officers: {
         enabled: boolean;

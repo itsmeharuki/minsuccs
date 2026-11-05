@@ -346,6 +346,22 @@
                   "facebook_video"
                 ]
               }
+            },
+            {
+              "handle": "featured_video_thumbnail",
+              "field": {
+                "type": "assets",
+                "display": "Video thumbnail",
+                "container": "ccs_media",
+                "max_files": 1,
+                "mode": "grid",
+                "allow_uploads": true,
+                "restrict": true,
+                "validate": [
+                  "nullable"
+                ],
+                "instructions": "Choose a JPG, PNG or WebP preview, up to 5 MB. It appears while the video loads. Without a selection, the campus photo is used. Replace this image when changing the video."
+              }
             }
           ]
         }

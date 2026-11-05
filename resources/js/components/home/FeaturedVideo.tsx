@@ -9,12 +9,14 @@ export default function FeaturedVideo({ video }: { video: Video | null }) {
     const container = useRef<HTMLDivElement>(null);
     const [width, setWidth] = useState(0);
     const [fallback, setFallback] = useState(false);
+    const [showThumbnail, setShowThumbnail] = useState(true);
     const playerId = `ccs-video-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}-${width}`;
     useLayoutEffect(() => {
         if (!container.current || !video) return;
         // Size once: resizing the iframe must not restart playback.
         setWidth(Math.round(container.current.getBoundingClientRect().width));
         setFallback(false);
+        setShowThumbnail(true);
     }, [video?.url]);
 
     useEffect(() => {
@@ -22,6 +24,7 @@ export default function FeaturedVideo({ video }: { video: Video | null }) {
         if (!root || !video || !width) return;
         let disposed = false;
         let unsubscribe: (() => void) | undefined;
+        let releasePlayer: (() => void) | undefined;
         const timeout = window.setTimeout(() => {
             if (!disposed) setFallback(true);
         }, 10000);
@@ -35,6 +38,20 @@ export default function FeaturedVideo({ video }: { video: Video | null }) {
                 "allow",
                 "autoplay; fullscreen; picture-in-picture; encrypted-media",
             );
+            releasePlayer?.();
+            const player = event.instance;
+            const started = player.subscribe("startedPlaying", () => {
+                if (!disposed) setShowThumbnail(false);
+            });
+            const finished = player.subscribe("finishedPlaying", () => {
+                if (disposed) return;
+                player.seek(0);
+                player.play();
+            });
+            releasePlayer = () => {
+                started.release();
+                finished.release();
+            };
             event.instance.mute();
             event.instance.play();
         };
@@ -53,6 +70,7 @@ export default function FeaturedVideo({ video }: { video: Video | null }) {
             disposed = true;
             window.clearTimeout(timeout);
             unsubscribe?.();
+            releasePlayer?.();
         };
     }, [video?.url, video?.title, width, playerId]);
 
@@ -97,8 +115,17 @@ export default function FeaturedVideo({ video }: { video: Video | null }) {
                         className="absolute inset-0 size-full border-0"
                         allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
                         allowFullScreen
+                        onLoad={() => setShowThumbnail(false)}
                         loading="eager"
                         referrerPolicy="strict-origin-when-cross-origin"
+                    />
+                )}
+                {showThumbnail && video.thumbnail && (
+                    <img
+                        src={video.thumbnail.url}
+                        alt={video.thumbnail.alt || "CCS video preview"}
+                        className="pointer-events-none absolute inset-0 z-10 size-full object-cover"
+                        decoding="async"
                     />
                 )}
             </div>

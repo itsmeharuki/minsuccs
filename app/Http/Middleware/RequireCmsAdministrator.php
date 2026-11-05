@@ -28,6 +28,16 @@ class RequireCmsAdministrator
                 }],
             ]);
         }
+        if ($request->is('cp/globals/site/variables') && $request->isMethod('PATCH')) {
+            $request->validate([
+                'featured_video_thumbnail' => 'nullable|array|max:1',
+                'featured_video_thumbnail.*' => ['string', function ($attribute, $value, $fail) {
+                    if (! is_string($value) || ! str_starts_with($value, 'ccs_media::') || ! app(EditorialImages::class)->find(substr($value, strlen('ccs_media::')))) {
+                        $fail('Select an uploaded website image.');
+                    }
+                }],
+            ]);
+        }
         // The single CMS identity is provisioned by Laravel, never native CP tools.
         abort_if($request->is('cp/users', 'cp/users/*', 'cp/roles', 'cp/roles/*', 'cp/user-groups', 'cp/user-groups/*'), 403);
         if ($request->is('cp/account')) {
