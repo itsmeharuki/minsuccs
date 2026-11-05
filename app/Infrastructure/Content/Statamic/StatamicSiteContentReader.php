@@ -19,6 +19,11 @@ final class StatamicSiteContentReader implements SiteContentReader
 
         $deanEnabled = (bool) $values?->get('dean_enabled') && $text('dean_message') !== '';
         $statisticsEnabled = (bool) $values?->get('statistics_enabled');
+        $its = GlobalSet::findByHandle('its')?->in('default');
+        $clean = fn ($value) => is_scalar($value) ? trim(strip_tags((string) $value)) : '';
+        $officers = collect($its?->get('enabled') ? ($its->get('officers') ?? []) : [])
+            ->filter(fn ($row) => is_array($row) && $clean($row['name'] ?? '') !== '' && $clean($row['position'] ?? '') !== '')
+            ->map(fn ($row) => ['name' => $clean($row['name']), 'position' => $clean($row['position']), 'year' => $clean($row['year'] ?? ''), 'section' => $clean($row['section'] ?? ''), 'photo' => $this->images->find($row['photo'] ?? null, $clean($row['name']))])->values()->all();
 
         return new SiteContentData(
             ['universityName' => $text('university_name'), 'universityShort' => $text('university_short'), 'collegeName' => $text('college_name'), 'collegeShort' => $text('college_short'), 'schoolLogo' => $this->images->find($values?->get('school_logo'), $text('university_name')), 'departmentLogo' => $this->images->find($values?->get('department_logo'), $text('college_name')), 'campusImage' => $this->images->find($values?->get('campus_image')), 'notice' => $text('notice')],
@@ -28,6 +33,7 @@ final class StatamicSiteContentReader implements SiteContentReader
             ['enabled' => $deanEnabled, 'heading' => $text('dean_heading'), 'name' => $deanEnabled ? $text('dean_name') : '', 'position' => $deanEnabled ? $text('dean_position') : '', 'message' => $deanEnabled ? $text('dean_message') : '', 'photo' => $deanEnabled ? $this->images->find($values?->get('dean_photo'), $text('dean_name')) : null],
             ['enabled' => $statisticsEnabled, 'heading' => $text('statistics_heading'), 'items' => collect($statisticsEnabled ? ($values?->get('statistics') ?? []) : [])->filter(fn ($row) => is_array($row) && is_numeric($row['value'] ?? null))->map(fn ($row) => ['label' => strip_tags((string) ($row['label'] ?? '')), 'value' => max(0, (int) $row['value'])])->values()->all()],
             ['address' => $text('contact_address'), 'email' => filter_var($text('contact_email'), FILTER_VALIDATE_EMAIL) ? $text('contact_email') : '', 'phone' => $text('contact_phone'), 'mapUrl' => str_starts_with($text('contact_map_url'), 'https://') && $this->safeUrl($text('contact_map_url')) ? $text('contact_map_url') : ''],
+            ['enabled' => (bool) $its?->get('enabled'), 'heading' => $clean($its?->get('heading')) ?: 'Information Technology Society officers', 'sample' => (bool) $its?->get('sample'), 'items' => $officers],
         );
     }
 

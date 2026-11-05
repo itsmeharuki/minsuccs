@@ -96,6 +96,7 @@ class StatamicServiceProvider extends ServiceProvider
                 $nav->create($details['label'])->section('Website content')->route('collections.show', $handle)->icon('collections');
             }
             $nav->create('Website settings')->section('Website content')->route('globals.variables.edit', 'site')->icon('preferences');
+            $nav->create('ITS officers')->section('Website content')->route('globals.variables.edit', 'its')->icon('users');
             foreach (config('ccs_cms.student_tools') as $handle => $details) {
                 $nav->create($details['label'])->section('Student records')->route('utilities.'.$handle)->icon('users');
             }
@@ -119,6 +120,25 @@ class StatamicServiceProvider extends ServiceProvider
             Event::listen($event, [EditorialLifecycle::class, $method]);
         }
         Event::listen(GlobalVariablesSaving::class, function (GlobalVariablesSaving $event): void {
+            if ($event->variables->handle() === 'its') {
+                if (auth()->check()) {
+                    abort_unless(auth()->user()->active && auth()->user()->role === 'admin', 403);
+                }
+                $data = $event->variables->data()->all();
+                Validator::make($data, [
+                    'enabled' => 'required|boolean', 'sample' => 'required|boolean', 'heading' => 'required|string|max:180',
+                    'officers' => 'nullable|array|max:100', 'officers.*.name' => 'required|string|max:120',
+                    'officers.*.position' => 'required|string|max:100', 'officers.*.year' => 'required|string|max:40',
+                    'officers.*.section' => 'required|string|max:40',
+                    'officers.*.photo' => ['nullable', function ($attribute, $value, $fail) {
+                        if (! app(EditorialImages::class)->find($value)) {
+                            $fail('Select an uploaded website image.');
+                        }
+                    }],
+                ])->validate();
+
+                return;
+            }
             if ($event->variables->handle() !== 'site') {
                 return;
             }
@@ -134,8 +154,8 @@ class StatamicServiceProvider extends ServiceProvider
             Validator::make($data, collect(['school_logo', 'department_logo', 'campus_image', 'dean_photo'])->mapWithKeys(fn ($field) => [$field => ['nullable', 'string', $image]])->all())->validate();
         });
         Event::listen(GlobalVariablesSaved::class, function (GlobalVariablesSaved $event): void {
-            if (auth()->check() && $event->variables->handle() === 'site') {
-                DB::table('audit_logs')->insert(['actor_id' => auth()->id(), 'action' => 'website.settings_updated', 'subject_type' => 'statamic_global', 'subject_id' => null, 'metadata' => json_encode(['handle' => 'site']), 'created_at' => now()]);
+            if (auth()->check() && in_array($event->variables->handle(), ['site', 'its'], true)) {
+                DB::table('audit_logs')->insert(['actor_id' => auth()->id(), 'action' => 'website.settings_updated', 'subject_type' => 'statamic_global', 'subject_id' => null, 'metadata' => json_encode(['handle' => $event->variables->handle()]), 'created_at' => now()]);
             }
         });
         Event::listen(AssetUploaded::class, function (AssetUploaded $event): void {

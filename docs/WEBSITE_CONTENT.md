@@ -94,3 +94,11 @@ Application pages share subtle viewport entrance effects through page-experience
 
 
 Docker Vite accepts both localhost and 127.0.0.1 on the configured app port. External public assets are watched for automatic browser reload so motion/skeleton script updates reach open development tabs. Native built assets are checked separately on port 8000.
+
+## ITS officers
+
+Open **CMS > Website content > ITS officers** (`/cp/globals/its`) using the CMS admin account. Each row owns its photo, name, position, year and section. Add officer, remove rows or drag rows into the desired public order, then save. The number of rows controls the number of cards (maximum 100, not fixed at ten). Blank photos use a neutral icon. Choose approved JPEG/PNG/WebP portraits through the existing media picker.
+
+Use **Show officers page and navigation link** to control the public page and its automatic desktop/mobile navbar link. Hiding it preserves the roster; visiting a hidden page returns 404. An enabled page with no rows shows an availability message. **Show sample-data notice** clearly labels the ten included synthetic officers; disable that notice only after replacing the samples. Sample names and silhouettes do not identify real students or create accounts. Super admins, treasurers and students cannot edit the native CMS directory.
+
+The versioned globals are content/globals/its.yaml and content/globals/default/its.yaml; its blueprint is resources/blueprints/globals/its.yaml. resources/its-officers.json and resources/officers/*.png supply the initial samples for existing installations through `php artisan ccs:initialize-website`. Initialization preserves existing officer rows, empty rosters, settings and image edits; approved sample assets are copied only when missing. Standard deployment already calls this initializer. There is no relational migration. Visitors open **ITS officers** in the navbar to reach `/its-officers`. The homepage does not display the grid.

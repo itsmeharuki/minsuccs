@@ -521,3 +521,17 @@ Live repair targeted only cyan-lemur-579967.hostingersite.com and verified activ
 Validation: seven focused PHP tests passed (362 assertions), including existing globals with absent video values. All three CMS video browser cases passed at desktop, 390px and 320px. Live desktop/mobile screenshots confirm the dedicated tab and saved URL. Anonymous live desktop and 390px Chromium verification confirms the supplied reel is visible and advances while muted; mobile fits without horizontal overflow. Physical-phone playback remains separate. The live public props now contain the configured video, replacing the previously observed null. Backups remain private on the server and locally; staging scripts are removed after verification.
 
 An isolated Linux check using the actual schema-sync helper also confirms that unchanged older source preserves the reviewed live video tab and the matching repository schema converges normally on the next deployment. Application files remained unchanged during this fixture check.
+
+## ADR 070 - CMS-managed public ITS officers (2026-11-05)
+
+The owner requested an Information Technology Society officer directory on a dedicated /its-officers page, initially with ten sample entries and an administrator-controlled count. A dedicated native Statamic global, ITS officers, owns the public roster. Its reorderable rows contain photo, name, year, section and position only; section visibility, heading and an explicit sample-data notice are editable. There is no fixed ten-officer limit (up to 100 rows). Public cards show all officers in the saved order in a responsive five/three/two-column grid without carousel controls or pretend click actions.
+
+The application-owned site DTO normalizes text and approved editorial images. Missing globals and disabled directories return 404; empty rosters show a public availability message; incomplete imported rows are skipped and invalid/missing photos use a neutral icon. Only the active CMS admin can edit the global, with pre-processing asset validation and audited saves. Student/super_admin/treasurer identities retain their existing boundaries. This is public editorial content, never academic student profiles or new accounts.
+
+Ten visibly synthetic Sample Officer entries and neutral raster silhouette portraits are supplied. Website initialization copies missing sample assets and initializes a missing global for existing shared-content deployments; existing edits, cleared lists, photo replacements and hidden sections are preserved. Local unrelated CMS edits remain untouched. No production publication, Git push, credential change or database migration is part of this task.
+
+Owner refinement: the directory has its own public page at /its-officers. The homepage grid is removed. An ITS officers link appears in desktop/mobile navigation while enabled, with active-page styling. CMS visibility controls both the page and its automatic link; existing navigation edits are preserved.
+
+Navbar refinement: desktop navigation uses compact spacing, a 13px label size at smaller desktop widths and no-wrap labels so About CCS, News & updates and ITS officers stay on one line. Mobile navigation retains its existing readable layout. This is a presentation adjustment with no CMS or permission changes.
+
+Owner-requested hero refinement: removed the department logo from the homepage hero. The supplied campus photo and existing header/footer identity remain in use. Presentation only; CMS ownership, roles and academic privacy are unchanged.

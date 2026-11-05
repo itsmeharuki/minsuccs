@@ -1445,3 +1445,20 @@
         margin-inline: -1rem;
     }
 }
+
+/* ITS portraits use an ordered CMS grid; cards contain no hidden actions. */
+.public-site .its-officers { padding-block: clamp(2.5rem, 5vw, 5rem); background: #fffbef; border-block: 1px solid #f1e4be; }
+.public-site .its-officers-heading { margin-bottom: 1.75rem; max-width: 46rem; }
+.public-site .its-officers-heading h1 { font-size: clamp(1.6rem, 3vw, 2.25rem); font-weight: 650; line-height: 1.18; letter-spacing: -.03em; }
+.public-site .its-officers-heading p { margin-top: .8rem; color: #775124; font-size: .9rem; line-height: 1.6; }
+.public-site .its-officers-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1.25rem .85rem; list-style: none; padding: 0; margin: 0; }
+.public-site .its-officer-card { min-width: 0; overflow: hidden; border: 1px solid #eddbb5; border-radius: 1rem; background: white; }
+.public-site .its-officer-portrait { aspect-ratio: 6/7; background: #ffedbc; overflow: hidden; display: grid; place-items: center; }
+.public-site .its-officer-portrait img { width: 100%; height: 100%; object-fit: cover; object-position: center 25%; }
+.public-site .its-officer-portrait > svg { width: 42%; height: 42%; color: #ad681d; stroke-width: 1; }
+.public-site .its-officer-details { padding: 1rem .85rem 1.15rem; border-top: 3px solid #edb732; overflow-wrap: anywhere; }
+.public-site .its-officer-position { color: #9a480f; font-size: .75rem; font-weight: 650; line-height: 1.5; }
+.public-site .its-officer-details h3 { font-size: 1rem; font-weight: 650; line-height: 1.4; margin-top: .35rem; color: #312b20; }
+.public-site .its-officer-class { margin-top: .5rem; color: #6c6252; font-size: .8rem; line-height: 1.5; }
+@media (min-width: 640px) { .public-site .its-officers-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1.5rem; } }
+@media (min-width: 1024px) { .public-site .its-officers-grid { grid-template-columns: repeat(5,minmax(0,1fr)); } }

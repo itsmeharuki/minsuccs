@@ -1,0 +1,77 @@
+{
+  "enabled": true,
+  "heading": "Information Technology Society officers",
+  "sample": true,
+  "officers": [
+    {
+      "name": "Sample Officer 01",
+      "year": "Year 3",
+      "section": "F1",
+      "position": "President",
+      "photo": "officers/sample-1.png"
+    },
+    {
+      "name": "Sample Officer 02",
+      "year": "Year 3",
+      "section": "F2",
+      "position": "Vice president",
+      "photo": "officers/sample-2.png"
+    },
+    {
+      "name": "Sample Officer 03",
+      "year": "Year 3",
+      "section": "F1",
+      "position": "Secretary",
+      "photo": "officers/sample-3.png"
+    },
+    {
+      "name": "Sample Officer 04",
+      "year": "Year 3",
+      "section": "F2",
+      "position": "Assistant secretary",
+      "photo": "officers/sample-4.png"
+    },
+    {
+      "name": "Sample Officer 05",
+      "year": "Year 3",
+      "section": "F1",
+      "position": "Treasurer",
+      "photo": "officers/sample-5.png"
+    },
+    {
+      "name": "Sample Officer 06",
+      "year": "Year 3",
+      "section": "F2",
+      "position": "Auditor",
+      "photo": "officers/sample-6.png"
+    },
+    {
+      "name": "Sample Officer 07",
+      "year": "Year 3",
+      "section": "F1",
+      "position": "Public relations officer",
+      "photo": "officers/sample-7.png"
+    },
+    {
+      "name": "Sample Officer 08",
+      "year": "Year 2",
+      "section": "F2",
+      "position": "Business manager",
+      "photo": "officers/sample-8.png"
+    },
+    {
+      "name": "Sample Officer 09",
+      "year": "Year 3",
+      "section": "F1",
+      "position": "Third-year representative",
+      "photo": "officers/sample-9.png"
+    },
+    {
+      "name": "Sample Officer 10",
+      "year": "Year 1",
+      "section": "F2",
+      "position": "First-year representative",
+      "photo": "officers/sample-10.png"
+    }
+  ]
+}

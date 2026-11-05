@@ -20,6 +20,7 @@ Route::middleware(['auth', 'throttle:30,1,push-device:'])->group(function () {
 });
 
 Route::get('/', [SiteController::class, 'home'])->name('home');
+Route::get('/its-officers', [SiteController::class, 'officers'])->name('its-officers');
 foreach (['about', 'contact', 'privacy', 'accessibility'] as $slug) {
     Route::get('/'.$slug, [SiteController::class, 'page'])->defaults('slug', $slug);
 }

@@ -1,0 +1,119 @@
+import { test, expect } from "@playwright/test";
+
+test("public officer cards and native CMS editing work at every screen size", async ({
+    page,
+}, info) => {
+    test.setTimeout(150000);
+    await page.route("https://connect.facebook.net/**", (route) =>
+        route.abort(),
+    );
+    await page.goto("/");
+    await expect(page.locator("main h1")).toBeVisible();
+    await expect(page.locator(".its-officer-card")).toHaveCount(0);
+    if ((page.viewportSize()?.width ?? 1440) < 1024) {
+        await page
+            .getByRole("button", { name: "Open navigation", exact: true })
+            .click();
+        await page
+            .getByRole("navigation", { name: "Mobile navigation", exact: true })
+            .getByRole("link", { name: "ITS officers", exact: true })
+            .click();
+    } else {
+        await page
+            .getByRole("navigation", { name: "Main navigation", exact: true })
+            .getByRole("link", { name: "ITS officers", exact: true })
+            .click();
+    }
+    await expect(page).toHaveURL("/its-officers");
+    const section = page.locator(".its-officers");
+    await expect(section.getByRole("heading", { level: 1 })).toHaveText(
+        "Information Technology Society officers",
+    );
+    await expect(section.locator(".its-officer-card")).toHaveCount(10);
+    await section.scrollIntoViewIfNeeded();
+    await expect
+        .poll(() =>
+            section
+                .locator("img")
+                .evaluateAll((images) =>
+                    images.every(
+                        (image) =>
+                            (image as HTMLImageElement).complete &&
+                            (image as HTMLImageElement).naturalWidth > 0,
+                    ),
+                ),
+        )
+        .toBeTruthy();
+    await expect
+        .poll(() =>
+            page.evaluate(
+                () => document.documentElement.scrollWidth <= innerWidth,
+            ),
+        )
+        .toBeTruthy();
+    await section.screenshot({
+        path: `test-results/its-officers-${info.project.name}.png`,
+        animations: "disabled",
+    });
+    await page.goto("/login");
+    await page.getByLabel("Email address").fill("admin@example.test");
+    await page
+        .getByLabel("Password", { exact: true })
+        .fill(process.env.BROWSER_TEST_PASSWORD!);
+    await page.getByRole("button", { name: "Sign in", exact: true }).click();
+    await expect(page).toHaveURL(/\/cp/);
+    await page.goto("/cp/globals/its");
+    await page.addLocatorHandler(
+        page.getByRole("dialog").filter({ hasText: "Licensing Alert" }),
+        async (dialog) => {
+            await dialog.getByRole("button", { name: "Snooze" }).click();
+        },
+    );
+    await expect(page.locator("#statamic")).toHaveAttribute("data-v-app", "");
+    await expect(
+        page.getByText("Show officers page and navigation link", {
+            exact: true,
+        }),
+    ).toBeVisible();
+    const values = await page.request.get("/cp/globals/its", {
+        headers: {
+            "X-Inertia": "true",
+            "X-Inertia-Version": await page.evaluate(
+                () =>
+                    JSON.parse(
+                        document
+                            .querySelector("#statamic")!
+                            .getAttribute("data-page")!,
+                    ).version ?? "",
+            ),
+        },
+    });
+    const data = (await values.json()).props.values;
+    const original = structuredClone(data);
+    data.officers = data.officers.slice(0, 3);
+    data.officers[0].name = `Synthetic edited ${info.project.name}`;
+    const cookie = (await page.context().cookies()).find(
+        (cookie) => cookie.name === "XSRF-TOKEN",
+    )!;
+    const saved = await page.request.patch("/cp/globals/its/variables", {
+        data,
+        headers: {
+            "X-XSRF-TOKEN": decodeURIComponent(cookie.value),
+            Accept: "application/json",
+        },
+    });
+    expect(saved.ok()).toBeTruthy();
+    await page.goto("/its-officers");
+    await expect(section.locator(".its-officer-card")).toHaveCount(3);
+    await expect(section).toContainText(
+        `Synthetic edited ${info.project.name}`,
+    );
+    const restored = await page.request.patch("/cp/globals/its/variables", {
+        data: original,
+        headers: {
+            "X-XSRF-TOKEN": decodeURIComponent(cookie.value),
+            Accept: "application/json",
+        },
+    });
+    expect(restored.ok()).toBeTruthy();
+});
