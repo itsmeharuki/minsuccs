@@ -75,7 +75,7 @@ class SecurityHardeningTest extends TestCase
 
     public function test_stale_sessions_are_rejected_after_password_change_for_every_role(): void
     {
-        foreach (['student' => '/student/settings', 'super_admin' => '/super-admin/settings', 'fines' => '/fines/settings', 'admin' => '/cp/utilities/account-security'] as $role => $path) {
+        foreach (['student' => '/student/settings', 'super_admin' => '/super-admin/settings', 'society_treasurer' => '/fines/settings', 'homeroom_treasurer' => '/fines/settings', 'admin' => '/cp/utilities/account-security'] as $role => $path) {
             $user = User::factory()->create(['role' => $role, 'active' => true]);
             $this->actingAs($user)->get($path)->assertOk();
             $oldHash = session('password_hash_web');
