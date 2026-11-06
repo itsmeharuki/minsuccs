@@ -7,6 +7,7 @@ use App\Domain\Content\Contracts\EventReader;
 use App\Domain\Content\Contracts\MediaUrlResolver;
 use App\Domain\Content\Contracts\NewsReader;
 use App\Domain\Content\Contracts\PageReader;
+use App\Domain\Content\Contracts\SiteContentReader;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -33,6 +34,13 @@ class SiteController
         $request->validate(['q' => ['nullable', 'string', 'max:120'], 'page' => ['nullable', 'integer', 'min:1']]);
 
         return $this->render('public/Listing', ['kind' => $kind, 'records' => $pages->listing($kind, search: $request->string('q')->toString(), page: $request->integer('page', 1)), 'search' => $request->string('q')->toString(), 'introPage' => $pages->find('pages', $kind)]);
+    }
+
+    public function officers(SiteContentReader $site): Response
+    {
+        abort_unless($site->read()->officers['enabled'], 404);
+
+        return $this->render('public/Officers', []);
     }
 
     public function detail(PageReader $pages, string $kind, string $slug): Response

@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Infrastructure\Content\Statamic\EditorialImages;
 use Closure;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -15,6 +16,28 @@ class RequireCmsAdministrator
             return redirect('/login');
         }
         abort_unless($request->user()->active && $request->user()->role === 'admin', 403);
+        if ($request->is('cp/globals/its/variables') && $request->isMethod('PATCH')) {
+            // Validate asset IDs before Statamic processes nested assets fields.
+            $request->validate([
+                'officers' => 'nullable|array|max:100',
+                'officers.*.photo' => 'nullable|array|max:1',
+                'officers.*.photo.*' => ['string', function ($attribute, $value, $fail) {
+                    if (! is_string($value) || ! str_starts_with($value, 'ccs_media::') || ! app(EditorialImages::class)->find(substr($value, strlen('ccs_media::')))) {
+                        $fail('Select an uploaded website image.');
+                    }
+                }],
+            ]);
+        }
+        if ($request->is('cp/globals/site/variables') && $request->isMethod('PATCH')) {
+            $request->validate([
+                'featured_video_thumbnail' => 'nullable|array|max:1',
+                'featured_video_thumbnail.*' => ['string', function ($attribute, $value, $fail) {
+                    if (! is_string($value) || ! str_starts_with($value, 'ccs_media::') || ! app(EditorialImages::class)->find(substr($value, strlen('ccs_media::')))) {
+                        $fail('Select an uploaded website image.');
+                    }
+                }],
+            ]);
+        }
         // The single CMS identity is provisioned by Laravel, never native CP tools.
         abort_if($request->is('cp/users', 'cp/users/*', 'cp/roles', 'cp/roles/*', 'cp/user-groups', 'cp/user-groups/*'), 403);
         if ($request->is('cp/account')) {
@@ -39,7 +62,7 @@ class RequireCmsAdministrator
 
     private function isUnusedSection(Request $request): bool
     {
-        if (($request->is('cp/globals/site') && $request->isMethod('GET')) || ($request->is('cp/globals/site/variables') && $request->isMethod('PATCH'))) {
+        if (($request->is('cp/globals/site', 'cp/globals/its') && $request->isMethod('GET')) || ($request->is('cp/globals/site/variables', 'cp/globals/its/variables') && $request->isMethod('PATCH'))) {
             return false;
         }
         if ($this->isEditorialMediaRequest($request)) {

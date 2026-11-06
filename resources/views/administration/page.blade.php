@@ -46,10 +46,9 @@
             <a class="workspace-topbar-person" href="{{ route($navigationRoutes['settings']) }}" aria-label="Your account settings"><span><strong>{{ auth()->user()->name }}</strong><small>{{ $areaLabel }}</small></span><span class="workspace-avatar" aria-hidden="true">{{ mb_substr(auth()->user()->name, 0, 1) }}</span></a>
         </header>
         <main id="main" class="workspace-content">
-            <p><a href="/notifications">App & notifications</a></p>
             @if($section === 'dashboard')
                 <section class="workspace-welcome">
-                    <div><p class="workspace-eyebrow">College administration</p><h1>Overview</h1><p>Welcome back, {{ explode(' ', auth()->user()->name)[0] }}. Manage student records, review registrations and keep your college workspace up to date.</p></div>
+                    <div><p class="workspace-eyebrow">College administration</p><h1>Overview</h1><p>Welcome back, {{ explode(' ', auth()->user()->name)[0] }}. Review registrations, student records and fines.</p></div>
                     <div class="workspace-welcome-mark">Mindoro State University<strong>MinSU CCS</strong>Administration workspace</div>
                 </section>
                 <div class="workspace-quick-grid">
@@ -74,7 +73,7 @@
                 @include('administration.'.$views[$section])
             @endif
         </main>
-        <footer class="workspace-footer">College of Computer Studies · Mindoro State University</footer>
+        <footer class="workspace-footer"><span>College of Computer Studies · Mindoro State University</span><button type="button" data-pwa-install hidden>Install MinSU CCS</button></footer>
     </div>
 </body>
 </html>

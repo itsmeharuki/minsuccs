@@ -6,8 +6,25 @@ export type ContentImage = {
     height: number | null;
 };
 export type SiteLink = { label: string; url: string; description?: string };
-export type FeaturedVideo = { url: string; embedUrl: string; title: string };
+export type FeaturedVideo = {
+    url: string;
+    embedUrl: string;
+    title: string;
+    thumbnail: ContentImage | null;
+};
 export type SiteContent = {
+    officers: {
+        enabled: boolean;
+        heading: string;
+        sample: boolean;
+        items: Array<{
+            name: string;
+            position: string;
+            year: string;
+            section: string;
+            photo: ContentImage | null;
+        }>;
+    };
     branding: {
         universityName: string;
         universityShort: string;

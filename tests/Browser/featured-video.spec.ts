@@ -26,7 +26,9 @@ test("CMS changes the homepage video link immediately and clearing it hides the 
             contentType: "application/javascript",
             body: `(() => {
             const callbacks = new Set();
-            window.facebookCalls = { muted: 0, played: 0 };
+            window.facebookCalls = { muted: 0, played: 0, sought: [], released: 0 };
+            const playerEvents = new Map();
+            window.emitFacebookEvent = (name) => playerEvents.get(name)?.();
             window.FB = {
                 init() {},
                 Event: { subscribe(_, callback) { callbacks.add(callback); }, unsubscribe(_, callback) { callbacks.delete(callback); } },
@@ -37,7 +39,7 @@ test("CMS changes the homepage video link immediately and clearing it hides the 
                     iframe.width = host.dataset.width;
                     iframe.height = Math.round(Number(host.dataset.width) * 9 / 16);
                     host.appendChild(iframe);
-                    callbacks.forEach(callback => callback({type:'video', id:host.id, instance:{mute(){window.facebookCalls.muted++;},play(){window.facebookCalls.played++;}}}));
+                    callbacks.forEach(callback => callback({type:'video', id:host.id, instance:{mute(){window.facebookCalls.muted++;},play(){window.facebookCalls.played++;},seek(seconds){window.facebookCalls.sought.push(seconds);},subscribe(name, callback){playerEvents.set(name,callback);return {release(){playerEvents.delete(name);window.facebookCalls.released++;}};}}}));
                 } }
             };
         })();`,
@@ -52,6 +54,37 @@ test("CMS changes the homepage video link immediately and clearing it hides the 
     await page.goto("/");
     const initial = page.locator(".featured-video-player iframe");
     await expect(initial).toHaveAttribute("src", /909640301869455/);
+    await expect(page.locator(".fb-video")).toHaveAttribute(
+        "data-lazy",
+        "false",
+    );
+    await expect(
+        page.getByRole("link", { name: "Watch on Facebook", exact: true }),
+    ).toHaveCount(0);
+    await expect(
+        page.getByRole("heading", {
+            name: "College of Computer Studies",
+            level: 2,
+            exact: true,
+        }),
+    ).toBeVisible();
+    const thumbnail = page.locator(".featured-video-player > img");
+    await expect(thumbnail).toBeVisible();
+    await expect(thumbnail).toHaveAttribute("src", /campus/);
+    await page.evaluate(() =>
+        (window as any).emitFacebookEvent("startedPlaying"),
+    );
+    await expect(thumbnail).toHaveCount(0);
+    await page.evaluate(() => {
+        (window as any).emitFacebookEvent("finishedPlaying");
+        (window as any).emitFacebookEvent("finishedPlaying");
+    });
+    expect(
+        await page.evaluate(() => (window as any).facebookCalls.sought),
+    ).toEqual([0, 0]);
+    expect(
+        await page.evaluate(() => (window as any).facebookCalls.played),
+    ).toBe(3);
     await initial.scrollIntoViewIfNeeded();
     const src = new URL((await initial.getAttribute("src"))!);
     expect(src.searchParams.get("autoplay")).toBe("true");
@@ -70,6 +103,14 @@ test("CMS changes the homepage video link immediately and clearing it hides the 
             () => document.documentElement.scrollWidth <= innerWidth,
         ),
     ).toBeTruthy();
+    await page
+        .getByRole("link", { name: "About CCS", exact: true })
+        .first()
+        .click();
+    await expect(page).toHaveURL(/\/about$/);
+    await expect
+        .poll(() => page.evaluate(() => (window as any).facebookCalls.released))
+        .toBe(2);
     await page.goto("/login");
     await page.getByLabel("Email address").fill("admin@example.test");
     await page
@@ -116,23 +157,20 @@ test("CMS changes the homepage video link immediately and clearing it hides the 
         ).toBeVisible();
         const player = page.locator(".featured-video-player iframe");
         await expect(player).toHaveAttribute("src", /123456789012345/);
-        await expect(
-            page.getByRole("link", { name: "Watch on Facebook", exact: true }),
-        ).toHaveAttribute(
-            "href",
-            "https://www.facebook.com/reel/123456789012345/",
-        );
         await page.setViewportSize({
             width: info.project.name === "desktop" ? 1100 : 360,
             height: 900,
         });
-        await expect
-            .poll(async () =>
-                new URL((await player.getAttribute("src"))!).searchParams.get(
-                    "width",
-                ),
-            )
-            .not.toBe(src.searchParams.get("width"));
+        // CSS resizes the existing player without another SDK parse or playback restart.
+        await expect(player).toHaveAttribute("src", /123456789012345/);
+        expect(
+            await page.evaluate(() => (window as any).facebookCalls.played),
+        ).toBe(1);
+        const resized = await player.boundingBox();
+        expect(resized!.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+        expect(
+            Math.abs(resized!.width / resized!.height - 16 / 9),
+        ).toBeLessThan(0.02);
         await page.goto("/cp/globals/site");
         await openVideoTab(page);
         await page
@@ -170,4 +208,26 @@ test("CMS changes the homepage video link immediately and clearing it hides the 
         );
         expect(restored.ok()).toBeTruthy();
     }
+});
+
+test("an unavailable Facebook SDK uses the eager muted iframe fallback", async ({
+    page,
+}) => {
+    await page.route("https://connect.facebook.net/en_US/sdk.js", (route) =>
+        route.abort(),
+    );
+    await page.route("https://www.facebook.com/plugins/video.php?**", (route) =>
+        route.fulfill({
+            contentType: "text/html",
+            body: "<html><body></body></html>",
+        }),
+    );
+    await page.goto("/");
+    const fallback = page.locator(".featured-video-player > iframe");
+    await expect(fallback).toHaveAttribute("loading", "eager");
+    await expect(fallback).toHaveAttribute("src", /mute=1/);
+    await expect(fallback).toHaveAttribute("allow", /autoplay/);
+    await expect(
+        page.getByRole("link", { name: "Watch on Facebook", exact: true }),
+    ).toHaveCount(0);
 });

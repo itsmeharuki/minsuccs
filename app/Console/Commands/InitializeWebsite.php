@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Statamic\Facades\AssetContainer;
 use Statamic\Facades\Entry;
+use Statamic\Facades\GlobalSet;
 
 class InitializeWebsite extends Command
 {
@@ -24,6 +25,20 @@ class InitializeWebsite extends Command
             AssetContainer::find('ccs_media')->contents()->add($path)->save();
         }
         $marker = rtrim(config('ccs_content.collections_path'), '/\\').'/.website-initialized';
+        foreach (glob(resource_path('officers/*.png')) as $source) {
+            $path = 'officers/'.basename($source);
+            if (! Storage::disk('editorial')->exists($path)) {
+                Storage::disk('editorial')->put($path, file_get_contents($source));
+            }
+            AssetContainer::find('ccs_media')->contents()->add($path)->save();
+        }
+        if (! GlobalSet::findByHandle('its')) {
+            // Existing installations keep shared content when code is deployed.
+            // Seed this new directory once; never overwrite edits or an empty list.
+            $global = GlobalSet::make('its')->title('ITS officers');
+            $global->makeLocalization('default')->data(json_decode(file_get_contents(resource_path('its-officers.json')), true, flags: JSON_THROW_ON_ERROR))->save();
+            $global->save();
+        }
         if (! is_file($marker)) {
             $defaults = json_decode(file_get_contents(resource_path('content-defaults.json')), true, flags: JSON_THROW_ON_ERROR);
             foreach ($defaults as $slug => $data) {

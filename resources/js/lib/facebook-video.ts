@@ -1,4 +1,12 @@
-export type FacebookPlayer = { mute(): void; play(): void };
+export type FacebookPlayer = {
+    mute(): void;
+    play(): void;
+    seek(seconds: number): void;
+    subscribe(
+        event: "finishedPlaying" | "startedPlaying",
+        callback: () => void,
+    ): { release(): void };
+};
 export type FacebookVideoEvent = {
     type: string;
     id: string;

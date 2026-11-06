@@ -1,0 +1,121 @@
+{
+  "title": "ITS officers",
+  "tabs": {
+    "main": {
+      "display": "ITS officers",
+      "sections": [
+        {
+          "display": "Public officers page",
+          "instructions": "These are public editorial profiles, separate from student accounts. Add, remove or drag rows to reorder. Save changes to update the officers page. Replace sample names and portraits with approved information.",
+          "fields": [
+            {
+              "handle": "enabled",
+              "field": {
+                "type": "toggle",
+                "display": "Show officers page and navigation link",
+                "default": false
+              }
+            },
+            {
+              "handle": "heading",
+              "field": {
+                "type": "text",
+                "display": "Section heading",
+                "validate": [
+                  "required",
+                  "string",
+                  "max:180"
+                ]
+              }
+            },
+            {
+              "handle": "sample",
+              "field": {
+                "type": "toggle",
+                "display": "Show sample-data notice",
+                "instructions": "Keep enabled while placeholder officers are displayed. Turn off after replacing all samples.",
+                "default": false
+              }
+            },
+            {
+              "handle": "officers",
+              "field": {
+                "type": "grid",
+                "display": "Officers",
+                "instructions": "The number of rows determines the number of cards. Up to 100 officers.",
+                "add_row": "Add officer",
+                "max_rows": 100,
+                "fields": [
+                  {
+                    "handle": "photo",
+                    "field": {
+                      "type": "assets",
+                      "display": "Photo",
+                      "container": "ccs_media",
+                      "max_files": 1,
+                      "mode": "grid",
+                      "allow_uploads": true,
+                      "restrict": true,
+                      "validate": [
+                        "nullable"
+                      ],
+                      "instructions": "Use an approved portrait. JPEG, PNG or WebP up to 5 MB. A neutral icon appears when empty."
+                    }
+                  },
+                  {
+                    "handle": "name",
+                    "field": {
+                      "type": "text",
+                      "display": "Name",
+                      "validate": [
+                        "required",
+                        "string",
+                        "max:120"
+                      ]
+                    }
+                  },
+                  {
+                    "handle": "position",
+                    "field": {
+                      "type": "text",
+                      "display": "Position",
+                      "validate": [
+                        "required",
+                        "string",
+                        "max:100"
+                      ]
+                    }
+                  },
+                  {
+                    "handle": "year",
+                    "field": {
+                      "type": "text",
+                      "display": "Year",
+                      "validate": [
+                        "required",
+                        "string",
+                        "max:40"
+                      ]
+                    }
+                  },
+                  {
+                    "handle": "section",
+                    "field": {
+                      "type": "text",
+                      "display": "Section",
+                      "validate": [
+                        "required",
+                        "string",
+                        "max:40"
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -125,7 +125,7 @@ class SemesterFineResetTest extends TestCase
             $actor = $role === 'student' ? $this->owner : User::factory()->create(['role' => $role, 'active' => true]);
             $this->actingAs($actor)->post(self::PAGE.'/reset', $payload)->assertForbidden();
         }
-        $this->admin->update(['active' => false]);
+        $this->admin->forceFill(['active' => false])->save();
         $response = $this->actingAs($this->admin)->post(self::PAGE.'/reset', $payload);
         $this->assertContains($response->status(), [302, 403]);
         $this->assertSame(0, FineReset::count());

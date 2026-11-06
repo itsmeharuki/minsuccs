@@ -22,7 +22,7 @@ export default function StudentOverview({
             <section className="workspace-welcome">
                 <div>
                     <p className="workspace-eyebrow">
-                        Welcome to your student portal
+                        College of Computer Studies
                     </p>
                     <h1>Hello, {auth.user?.name.split(" ")[0]}.</h1>
                     <p>
@@ -94,7 +94,7 @@ export default function StudentOverview({
                     <strong>{announcements?.total ?? 0}</strong>
                     <p>Published updates available to you.</p>
                     <span>
-                        Stay updated <ArrowRight aria-hidden="true" />
+                        View announcements <ArrowRight aria-hidden="true" />
                     </span>
                 </Link>
             </div>

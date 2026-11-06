@@ -41,6 +41,36 @@ for (const item of [
             .click();
         await expect(page).toHaveURL(item.start);
         await expect(page.locator("main h1")).toBeVisible();
+        if (item.start === "/fines") {
+            await page
+                .getByRole("link", { name: "Record a fine", exact: true })
+                .click();
+            const form = page.getByRole("dialog", {
+                name: "Record a fine",
+                exact: true,
+            });
+            await expect(form).toBeVisible();
+            await expect(
+                form.getByLabel("Student number", { exact: true }),
+            ).toBeFocused();
+            await expect(
+                form.getByRole("button", { name: "Record fine", exact: true }),
+            ).toBeVisible();
+            await expect
+                .poll(() =>
+                    page.evaluate(
+                        () =>
+                            document.documentElement.scrollWidth <= innerWidth,
+                    ),
+                )
+                .toBeTruthy();
+            await page.screenshot({
+                path: `test-results/workspace-fine-form-${item.role}-${info.project.name}.png`,
+                animations: "disabled",
+            });
+            await page.keyboard.press("Escape");
+            await expect(form).not.toBeVisible();
+        }
         await expect
             .poll(() =>
                 page.evaluate(

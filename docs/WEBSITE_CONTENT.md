@@ -8,7 +8,7 @@ The public website reads CMS-authored data through application content contracts
 | --- | --- | --- |
 | University/college names, short names, logos, campus background | Website settings → Identity | Public header/footer, homepage, sign-in and registration branding; department logo also supplies the browser icon |
 | Homepage heading, introduction (also search description), people photo, buttons, quick links, portal banner | Website settings → Homepage | Homepage |
-| CCS Facebook video link and video heading | Website settings -> CCS video | Featured homepage video; blank link hides the section |
+| CCS Facebook video link, video heading and thumbnail | Website settings -> CCS video | Featured homepage video; blank link hides the section |
 | Dean name, position, photo and message | Website settings → Dean message | Homepage, when Show dean message is enabled and a message is present |
 | Statistic labels and values | Website settings → Statistics | Homepage, when Show statistics is enabled |
 | Address, email, phone and map link | Website settings → Contact | Contact page |
@@ -42,11 +42,11 @@ The homepage people photo is managed in Website settings → Homepage. The suppl
 
 ## Featured homepage video
 
-Open **Website settings → CCS video** and edit **CCS Facebook video link** and optional **Video heading**, then save. Changes reach the homepage through SiteContentReader immediately; later link changes need no frontend edit or build. Clearing the link hides the complete section. The initial supplied reel is https://www.facebook.com/reel/909640301869455.
+Open **Website settings → CCS video** and edit **CCS Facebook video link** and optional **Video heading** and **Video thumbnail**, then save. The thumbnail uses an uploaded website image and falls back to the supplied campus photo when empty. It remains visible until playback starts. Changes reach the homepage through SiteContentReader immediately; later link changes need no frontend edit or build. Clearing the link hides the complete section. The initial supplied reel is https://www.facebook.com/reel/909640301869455.
 
 Only HTTPS Facebook reel/video/watch links with a numeric video ID are accepted. Links are normalized before reaching React; arbitrary iframe HTML, other hosts, credentials and custom ports are rejected. Imported invalid values fail closed. These public editorial settings use existing CMS-admin-only access and settings auditing.
 
-The player uses Meta's official JavaScript SDK (v26.0), requests autoplay, and explicitly mutes before requesting playback when ready. Visitors can enable sound using the player's controls. Browser settings, Facebook privacy/availability and mobile provider behavior can still require a tap. A direct Watch on Facebook link remains available, with a standard muted iframe if the SDK cannot load. Videos remain hosted by Facebook; no download, copied file, upload feature or new media storage is added. See [Meta's player API](https://developers.facebook.com/docs/plugins/embedded-video-player/api/) and [browser autoplay rules](https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Autoplay).
+The player uses Meta's official JavaScript SDK (v26.0), requests autoplay, and explicitly mutes before requesting playback when ready. Visitors can enable sound using the player's controls. Browser settings, Facebook privacy/availability and mobile provider behavior can still require a tap. The SDK player seeks to zero and plays again whenever the video finishes. A standard muted iframe remains available if the SDK cannot load; this fallback cannot provide SDK-driven looping. Videos remain hosted by Facebook; no video download, copied video or new media storage is added. Thumbnail uploads use the existing editorial image validation and storage. See [Meta's player API](https://developers.facebook.com/docs/plugins/embedded-video-player/api/) and [browser autoplay rules](https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Autoplay).
 
 Production globals are preserved during deployment. Existing installations can have a blank video URL even after the player and new fields are deployed. Save the intended link once under Website settings -> CCS video; an intentionally cleared link must continue to hide the section. Never overwrite other Website settings with a local globals file.
 
@@ -94,3 +94,11 @@ Application pages share subtle viewport entrance effects through page-experience
 
 
 Docker Vite accepts both localhost and 127.0.0.1 on the configured app port. External public assets are watched for automatic browser reload so motion/skeleton script updates reach open development tabs. Native built assets are checked separately on port 8000.
+
+## ITS officers
+
+Open **CMS > Website content > ITS officers** (`/cp/globals/its`) using the CMS admin account. Each row owns its photo, name, position, year and section. Add officer, remove rows or drag rows into the desired public order, then save. The number of rows controls the number of cards (maximum 100, not fixed at ten). Blank photos use a neutral icon. Choose approved JPEG/PNG/WebP portraits through the existing media picker.
+
+Use **Show officers page and navigation link** to control the public page and its automatic desktop/mobile navbar link. Hiding it preserves the roster; visiting a hidden page returns 404. An enabled page with no rows shows an availability message. **Show sample-data notice** clearly labels the ten included synthetic officers; disable that notice only after replacing the samples. Sample names and silhouettes do not identify real students or create accounts. Super admins, treasurers and students cannot edit the native CMS directory.
+
+The versioned globals are content/globals/its.yaml and content/globals/default/its.yaml; its blueprint is resources/blueprints/globals/its.yaml. resources/its-officers.json and resources/officers/*.png supply the initial samples for existing installations through `php artisan ccs:initialize-website`. Initialization preserves existing officer rows, empty rosters, settings and image edits; approved sample assets are copied only when missing. Standard deployment already calls this initializer. There is no relational migration. Visitors open **ITS officers** in the navbar to reach `/its-officers`. The homepage does not display the grid.

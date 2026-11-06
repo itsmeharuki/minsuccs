@@ -86,6 +86,21 @@ class HostingerDeploymentTest extends TestCase
         $this->assertSame('owner edit', file_get_contents($this->directory.'/shared/resources/blueprints/site.yaml'));
     }
 
+    public function test_reviewed_live_schema_can_converge_before_a_following_code_update(): void
+    {
+        $schema = '/resources/blueprints/site.yaml';
+        file_put_contents($this->directory.'/release'.$schema, 'version one');
+        $this->assertTrue($this->sync('apply')->isSuccessful());
+        file_put_contents($this->directory.'/shared'.$schema, 'reviewed server edit');
+        file_put_contents($this->directory.'/release'.$schema, 'reviewed server edit');
+        $this->assertTrue($this->sync('check')->isSuccessful());
+        $this->assertTrue($this->sync('apply')->isSuccessful());
+        file_put_contents($this->directory.'/release'.$schema, 'reviewed server edit plus code update');
+        $this->assertTrue($this->sync('check')->isSuccessful());
+        $this->assertTrue($this->sync('apply')->isSuccessful());
+        $this->assertSame('reviewed server edit plus code update', file_get_contents($this->directory.'/shared'.$schema));
+    }
+
     public function test_code_schema_updates_apply_when_live_schema_matches_the_previous_release(): void
     {
         file_put_contents($this->directory.'/release/resources/blueprints/site.yaml', 'version one');

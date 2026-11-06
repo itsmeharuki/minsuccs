@@ -151,6 +151,24 @@ class WebsiteContentTest extends TestCase
         $this->get('/')->assertInertia(fn (Assert $page) => $page->where('site.home.video.url', 'https://www.facebook.com/reel/909640301869455/'));
     }
 
+    public function test_video_thumbnail_can_be_saved_replaced_and_cleared_with_safe_asset_validation(): void
+    {
+        $values = $this->get('/cp/globals/site', ['X-Inertia' => 'true'])->assertOk()->json('props.values');
+        $values['featured_video_url'] = 'https://www.facebook.com/reel/909640301869455/';
+        foreach (['video-preview.png', 'replacement-preview.png'] as $name) {
+            $values['featured_video_thumbnail'] = [$this->upload($name)];
+            $this->patchJson('/cp/globals/site/variables', $values)->assertSuccessful();
+            $this->get('/')->assertInertia(fn (Assert $page) => $page->where('site.home.video.thumbnail.url', '/storage/editorial/'.$name));
+        }
+        $values['featured_video_thumbnail'] = ['ccs_media::missing.png'];
+        $this->patchJson('/cp/globals/site/variables', $values)->assertUnprocessable();
+        $values['featured_video_thumbnail'] = [];
+        $this->patchJson('/cp/globals/site/variables', $values)->assertSuccessful();
+        $this->get('/')->assertInertia(fn (Assert $page) => $page->where('site.home.video.thumbnail.url', '/storage/editorial/identity/campus.webp'));
+        GlobalSet::findByHandle('site')->in('default')->set('featured_video_thumbnail', '../private.png')->saveQuietly();
+        $this->get('/')->assertInertia(fn (Assert $page) => $page->where('site.home.video.thumbnail.url', '/storage/editorial/identity/campus.webp'));
+    }
+
     public function test_admin_can_replace_or_hide_the_featured_video_with_safe_muted_autoplay_props(): void
     {
         $values = $this->get('/cp/globals/site', ['X-Inertia' => 'true'])->assertOk()->json('props.values');

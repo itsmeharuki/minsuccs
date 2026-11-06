@@ -27,7 +27,14 @@ export default function PublicLayout({
 }) {
     const [open, setOpen] = useState(false);
     const { auth, site, publicUpdates = [] } = usePage<Shared>().props;
-    const nav = site.navigation.main;
+    const nav =
+        site.officers?.enabled &&
+        !site.navigation.main.some((link) => link.url === "/its-officers")
+            ? [
+                  ...site.navigation.main,
+                  { label: "ITS officers", url: "/its-officers" },
+              ]
+            : site.navigation.main;
     const footerLinks = site.footer.groups;
     const path = usePage().url.split("?")[0];
     const portal = auth.user?.homePath ?? "/login";
@@ -85,7 +92,7 @@ export default function PublicLayout({
                 <div className="public-navbar container-page flex h-16 items-center justify-between gap-2 sm:gap-4">
                     <Brand />
                     <nav
-                        className="hidden items-center gap-1 lg:flex"
+                        className="hidden shrink-0 items-center gap-0 lg:flex"
                         aria-label="Main navigation"
                     >
                         {nav.map(({ label, url: href }) => (
@@ -94,9 +101,9 @@ export default function PublicLayout({
                                 href={href}
                                 aria-current={active(href) ? "page" : undefined}
                                 className={cn(
-                                    "relative rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-ccs-green",
+                                    "relative shrink-0 whitespace-nowrap rounded-md px-1.5 py-2.5 text-[13px] leading-5 font-medium text-muted-foreground transition-colors hover:text-ccs-green xl:px-2 xl:text-sm",
                                     active(href) &&
-                                        "text-ccs-green after:absolute after:inset-x-3 after:-bottom-[13px] after:h-0.5 after:bg-ccs-yellow",
+                                        "text-ccs-green after:absolute after:inset-x-1.5 after:-bottom-3 after:h-0.5 after:bg-ccs-yellow xl:after:inset-x-2",
                                 )}
                             >
                                 {label}
@@ -232,6 +239,20 @@ export default function PublicLayout({
                         >
                             Sign in
                         </Link>
+                        <div className="mt-4">
+                            <button
+                                type="button"
+                                data-pwa-install
+                                hidden
+                                className="min-h-11 rounded-md border border-ccs-green/30 px-4 py-2 text-sm font-semibold text-ccs-green hover:bg-white"
+                            >
+                                Install MinSU CCS
+                            </button>
+                            <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+                                Install from your browser menu. On iPhone or
+                                iPad, use Share → Add to Home Screen.
+                            </p>
+                        </div>
                     </div>
                 </div>
                 <div className="border-t">
