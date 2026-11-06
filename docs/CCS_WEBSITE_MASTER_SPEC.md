@@ -5,6 +5,8 @@
 > Primary agent: Codex CLI  
 > Rule: This document is the project's source of truth unless the project owner explicitly approves a revision.
 
+> Approved update (2026-11-06): students may update their own names, year level (1-4) and section through My profile. Student ID, MinSU email and program remain protected. Assignment changes are audited and current homeroom scope follows the saved year/section; existing fine records and grade privacy remain unchanged. See the student assignment self-service decision.
+
 > Approved update (2026-11-03, ADR 060): `society_treasurer` replaces existing `fines` accounts and manages fines across all year levels/sections. `homeroom_treasurer` manages only its assigned year and exact section, including totals/history and writes. Both remain Laravel-only with no grades/CMS/provisioning access. Only super admins create staff accounts; homeroom assignment is required. Existing student approvals, CMS-only semester resets, privacy and single-Core-admin boundaries remain unchanged.
 
 > Approved update (2026-10-29, ADR 029): public website copy/identity, dean message/photo, statistics, contact, navigation and footer are CMS-authored. Native image fields support faculty portraits/positions, content covers and gallery albums. Existing static copy/supplied images are initialized without replacing owner edits. Academic data remains relational and the single-Core-admin boundary is unchanged.

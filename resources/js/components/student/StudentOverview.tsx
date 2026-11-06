@@ -11,37 +11,74 @@ import type { ContentList, Shared, StudentFineSummary } from "@/types";
 export default function StudentOverview({
     announcements,
     events,
+    profile,
 }: {
     announcements?: ContentList;
     events?: ContentList;
     fineSummary?: StudentFineSummary;
+    profile?: {
+        program: string | null;
+        year_level: number | null;
+        student_number: string;
+    } | null;
 }) {
     const { auth } = usePage<Shared>().props;
     return (
         <>
-            <section className="workspace-welcome">
-                <div>
-                    <p className="workspace-eyebrow">
-                        College of Computer Studies
-                    </p>
-                    <h1>Hello, {auth.user?.name.split(" ")[0]}.</h1>
-                    <p>
-                        Stay connected with your college. Find the latest
-                        updates and manage your student profile here.
-                    </p>
+            <section
+                className="student-overview-banner"
+                aria-label="Student overview"
+            >
+                <div className="relative">
+                    <div className="student-overview-photo">
+                        {auth.user?.avatar ? (
+                            <img src={auth.user.avatar} alt="" />
+                        ) : (
+                            <span>
+                                {auth.user?.name
+                                    .split(" ")
+                                    .map((part) => part[0])
+                                    .slice(0, 2)
+                                    .join("")}
+                            </span>
+                        )}
+                    </div>
                 </div>
-                <div className="student-welcome-aside">
-                    <span>Your account</span>
-                    <p>
-                        Student
-                        <br />
-                        profile
-                    </p>
-                    <Link href="/student/profile">
-                        View my profile <ArrowRight aria-hidden="true" />
-                    </Link>
+                <div className="min-w-0">
+                    <h1>{auth.user?.name}</h1>
+                    <div className="student-overview-details">
+                        <p>{auth.user?.email}</p>
+                        {profile?.program && <p>{profile.program}</p>}
+                        {profile?.year_level && (
+                            <p>
+                                {(
+                                    {
+                                        1: "First Year",
+                                        2: "Second Year",
+                                        3: "Third Year",
+                                        4: "Fourth Year",
+                                    } as Record<number, string>
+                                )[profile.year_level] ??
+                                    `Year ${profile.year_level}`}
+                            </p>
+                        )}
+                        {profile?.student_number && (
+                            <p>{profile.student_number}</p>
+                        )}
+                    </div>
                 </div>
             </section>
+            <div className="student-overview-actions">
+                <Link
+                    href="/student/profile#edit-profile"
+                    className="student-update-profile-link"
+                >
+                    Update profile
+                </Link>
+            </div>
+            <div className="student-services-heading">
+                <h2>Student services</h2>
+            </div>
             <div className="workspace-quick-grid">
                 <Link
                     href="/student/grades"
@@ -52,11 +89,9 @@ export default function StudentOverview({
                 >
                     <div className="student-card-top">
                         <GraduationCap aria-hidden="true" />
-                        <span>Coming soon</span>
                     </div>
-                    <small>Academic records</small>
                     <strong>My grades</strong>
-                    <p>Your grades page is under construction.</p>
+                    <p>Under construction</p>
                     <span>
                         View my grades <ArrowRight aria-hidden="true" />
                     </span>
@@ -70,11 +105,9 @@ export default function StudentOverview({
                 >
                     <div className="student-card-top">
                         <ReceiptText aria-hidden="true" />
-                        <span>Coming soon</span>
                     </div>
-                    <small>Student charges</small>
                     <strong>My fines</strong>
-                    <p>Your fines page is under construction.</p>
+                    <p>Under construction</p>
                     <span>
                         View my fines <ArrowRight aria-hidden="true" />
                     </span>
@@ -88,11 +121,9 @@ export default function StudentOverview({
                 >
                     <div className="student-card-top">
                         <Megaphone aria-hidden="true" />
-                        <span>College updates</span>
                     </div>
-                    <small>College announcements</small>
-                    <strong>{announcements?.total ?? 0}</strong>
-                    <p>Published updates available to you.</p>
+                    <strong>Announcements</strong>
+                    <p>{announcements?.total ?? 0} published updates</p>
                     <span>
                         View announcements <ArrowRight aria-hidden="true" />
                     </span>
@@ -101,7 +132,6 @@ export default function StudentOverview({
             <div className="workspace-section-heading">
                 <div>
                     <h2>From the college</h2>
-                    <p>Keep up with announcements and upcoming events.</p>
                 </div>
             </div>
             <div className="workspace-update-grid">

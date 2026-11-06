@@ -8,6 +8,8 @@ use App\Domain\Content\Contracts\AnnouncementReader;
 use App\Domain\Content\Contracts\EventReader;
 use App\Domain\Content\Contracts\PageReader;
 use App\Domain\Fines\StudentFines;
+use App\Http\Requests\UpdateStudentProfileRequest;
+use App\Services\Identity\UpdateStudentProfile;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -19,7 +21,7 @@ class PortalController
 
     public function dashboard(Request $request, StudentFines $fines)
     {
-        return Inertia::render('student/Portal', ['section' => 'dashboard', 'announcements' => $this->announcements->announcements('students'), 'events' => $this->events->events('students'), 'fineSummary' => $fines->summary($request->user())]);
+        return Inertia::render('student/Portal', ['section' => 'dashboard', 'profile' => Student::where('user_id', $request->user()->id)->first()?->only('student_number', 'program', 'year_level', 'section'), 'announcements' => $this->announcements->announcements('students'), 'events' => $this->events->events('students'), 'fineSummary' => $fines->summary($request->user())]);
     }
 
     public function fines(Request $request, StudentFines $fines)
@@ -50,7 +52,23 @@ class PortalController
 
     public function profile(Request $request)
     {
-        return Inertia::render('student/Portal', ['section' => 'profile', 'profile' => Student::where('user_id', $request->user()->id)->first()?->only('student_number', 'program', 'year_level', 'section')]);
+        $student = Student::where('user_id', $request->user()->id)->first();
+        $names = $request->user()->only('first_name', 'middle_name', 'last_name');
+        // Older accounts may only have a display name; preserve it in the editor.
+        if (! array_filter($names, fn ($value) => filled($value))) {
+            $parts = preg_split('/\s+/u', trim($request->user()->name), -1, PREG_SPLIT_NO_EMPTY);
+            $names['last_name'] = count($parts) > 1 ? array_pop($parts) : '';
+            $names['first_name'] = implode(' ', $parts);
+        }
+
+        return Inertia::render('student/Portal', ['section' => 'profile', 'profileEdit' => [...$names, ...($student?->only('year_level', 'section') ?? ['year_level' => null, 'section' => null])], 'profile' => $student?->only('student_number', 'program', 'year_level', 'section')]);
+    }
+
+    public function updateProfile(UpdateStudentProfileRequest $request, UpdateStudentProfile $update)
+    {
+        $update->handle($request->user(), $request->validated());
+
+        return redirect('/student/profile')->with('success', 'Profile updated.');
     }
 
     public function updateAvatar(Request $request)

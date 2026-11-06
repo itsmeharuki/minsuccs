@@ -1,4 +1,5 @@
 import { Head, Link, usePage } from "@inertiajs/react";
+import { DropdownMenu } from "radix-ui";
 import { useEffect, useState } from "react";
 import {
     CalendarDays,
@@ -12,7 +13,6 @@ import {
     ReceiptText,
     Settings,
     UserRound,
-    ArrowLeft,
 } from "lucide-react";
 import { CcsLogo } from "@/components/brand";
 import { labels } from "@/components/shared";
@@ -33,7 +33,6 @@ const navigation = [
     { key: "fines", label: "My fines", icon: ReceiptText },
     { key: "announcements", label: "Announcements", icon: Megaphone },
     { key: "events", label: "Events", icon: CalendarDays },
-    { key: "profile", label: "My profile", icon: UserRound },
     { key: "settings", label: "Account settings", icon: Settings },
 ];
 
@@ -44,12 +43,7 @@ function SidebarContent({
     section: string;
     onNavigate?: () => void;
 }) {
-    const { auth, site } = usePage<Shared>().props;
-    const initials = auth.user?.name
-        .split(" ")
-        .map((s) => s[0])
-        .slice(0, 2)
-        .join("");
+    const { site } = usePage<Shared>().props;
     return (
         <div className="workspace-sidebar student-sidebar">
             <Link
@@ -78,7 +72,7 @@ function SidebarContent({
                         {key === "announcements" && (
                             <p className="workspace-caption">College updates</p>
                         )}
-                        {key === "profile" && (
+                        {key === "settings" && (
                             <p className="workspace-caption">My account</p>
                         )}
                         <Link
@@ -95,29 +89,8 @@ function SidebarContent({
                 ))}
             </nav>
             <div className="workspace-sidebar-foot">
-                <div className="workspace-person">
-                    <span className="workspace-avatar" aria-hidden="true">
-                        {auth.user?.avatar ? (
-                            <img
-                                src={auth.user.avatar}
-                                alt=""
-                                className="size-full rounded-full object-cover"
-                            />
-                        ) : (
-                            initials
-                        )}
-                    </span>
-                    <span>
-                        <strong>{auth.user?.name}</strong>
-                        <small>Student</small>
-                    </span>
-                </div>
                 <Link href="/" onClick={onNavigate}>
                     College website <span aria-hidden="true">↗</span>
-                </Link>
-                <Link href="/logout" method="post" as="button">
-                    <LogOut aria-hidden="true" />
-                    Sign out
                 </Link>
             </div>
         </div>
@@ -136,14 +109,11 @@ export default function PortalLayout({
     const page = usePage<Shared>();
     const { auth, flash, site } = page.props;
     const [open, setOpen] = useState(false);
+    const [accountOpen, setAccountOpen] = useState(false);
     useEffect(() => {
         setOpen(false);
+        setAccountOpen(false);
     }, [page.url]);
-    const initials = auth.user?.name
-        .split(" ")
-        .map((s) => s[0])
-        .slice(0, 2)
-        .join("");
     const current =
         navigation.find((item) => item.key === section)?.label ??
         labels[section];
@@ -186,7 +156,6 @@ export default function PortalLayout({
                                 </Button>
                             </SheetTrigger>
                             <div className="workspace-breadcrumb">
-                                <small>Student portal</small>
                                 <strong>{current}</strong>
                             </div>
                         </div>
@@ -194,59 +163,67 @@ export default function PortalLayout({
                             <a
                                 className="student-notifications-link"
                                 href="/notifications"
+                                aria-label="Notifications"
+                                title="Notifications"
                             >
                                 <Bell aria-hidden="true" />
-                                <span>App & notifications</span>
                             </a>
-                            <Link
-                                href="/student/profile"
-                                prefetch={["hover", "click"]}
-                                cacheFor="10s"
-                                className="workspace-topbar-person"
-                                aria-label="View your student profile"
+                            <DropdownMenu.Root
+                                open={accountOpen}
+                                onOpenChange={setAccountOpen}
                             >
-                                <span>
-                                    <strong>{auth.user?.name}</strong>
-                                    <small>Student</small>
-                                </span>
-                                <span
-                                    className="workspace-avatar"
-                                    aria-hidden="true"
-                                >
-                                    {auth.user?.avatar ? (
-                                        <img src={auth.user.avatar} alt="" />
-                                    ) : (
-                                        initials
-                                    )}
-                                </span>
-                            </Link>
+                                <DropdownMenu.Trigger asChild>
+                                    <button
+                                        type="button"
+                                        className="student-account-trigger"
+                                        aria-label="Open student account menu"
+                                    >
+                                        {auth.user?.avatar ? (
+                                            <img
+                                                src={auth.user.avatar}
+                                                alt=""
+                                            />
+                                        ) : (
+                                            <span aria-hidden="true">
+                                                {auth.user?.name
+                                                    .split(" ")
+                                                    .map((part) => part[0])
+                                                    .slice(0, 2)
+                                                    .join("")}
+                                            </span>
+                                        )}
+                                    </button>
+                                </DropdownMenu.Trigger>
+                                <DropdownMenu.Portal>
+                                    <DropdownMenu.Content
+                                        className="student-account-menu"
+                                        align="end"
+                                        sideOffset={8}
+                                        collisionPadding={12}
+                                    >
+                                        <DropdownMenu.Item asChild>
+                                            <Link href="/student/profile">
+                                                <UserRound aria-hidden="true" />
+                                                My profile
+                                            </Link>
+                                        </DropdownMenu.Item>
+                                        <DropdownMenu.Separator className="student-account-separator" />
+                                        <DropdownMenu.Item asChild>
+                                            <Link
+                                                href="/logout"
+                                                method="post"
+                                                as="button"
+                                            >
+                                                <LogOut aria-hidden="true" />
+                                                Log out
+                                            </Link>
+                                        </DropdownMenu.Item>
+                                    </DropdownMenu.Content>
+                                </DropdownMenu.Portal>
+                            </DropdownMenu.Root>
                         </div>
                     </header>
                     <main id="portal-main" className="workspace-content">
-                        <nav
-                            aria-label="Page shortcuts"
-                            className="mb-5 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm font-medium text-orange-800"
-                        >
-                            {section !== "dashboard" && (
-                                <Link
-                                    href="/student/dashboard"
-                                    className="inline-flex min-h-11 items-center gap-2 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4"
-                                >
-                                    <ArrowLeft
-                                        aria-hidden="true"
-                                        className="size-4"
-                                    />
-                                    Back to overview
-                                </Link>
-                            )}
-                            <Link
-                                href="/"
-                                className="inline-flex min-h-11 items-center gap-2 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4"
-                            >
-                                College website
-                                <span aria-hidden="true">↗</span>
-                            </Link>
-                        </nav>
                         {flash.success && (
                             <Alert
                                 role="status"

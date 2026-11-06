@@ -64,6 +64,20 @@ class CcsFoundationTest extends TestCase
         $this->get('/login')->assertRedirect('/student/dashboard');
     }
 
+    public function test_dashboard_banner_uses_only_the_authenticated_student_profile(): void
+    {
+        $owner = $this->user();
+        Student::create(['user_id' => $owner->id, 'student_number' => 'SYN-OWN', 'program' => 'Synthetic Program', 'year_level' => 3, 'section' => 'A']);
+        $other = Student::create(['user_id' => $this->user()->id, 'student_number' => 'SYN-OTHER', 'program' => 'Other Program', 'year_level' => 1, 'section' => 'B']);
+        $this->actingAs($owner)->get('/student/dashboard?student_id='.$other->id)
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('profile.student_number', 'SYN-OWN')
+                ->where('profile.program', 'Synthetic Program')
+                ->where('profile.year_level', 3)
+                ->where('profile.section', 'A')
+                ->has('profile', 4));
+    }
+
     public function test_iso_release_dates_are_normalized_and_do_not_publish_early(): void
     {
         $this->travelTo(CarbonImmutable::parse('2026-10-19 12:00:00', 'Asia/Manila'));

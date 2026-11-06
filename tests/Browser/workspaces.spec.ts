@@ -22,8 +22,8 @@ for (const item of [
     {
         role: "student",
         start: "/student/dashboard",
-        label: "My profile",
-        next: "/student/profile",
+        label: "Account settings",
+        next: "/student/settings",
     },
 ]) {
     test(`${item.role} workspace navigation supports small screens and keyboard use`, async ({
@@ -70,6 +70,20 @@ for (const item of [
             });
             await page.keyboard.press("Escape");
             await expect(form).not.toBeVisible();
+        }
+        if (item.role === "student") {
+            const logout = page
+                .locator(".workspace-topbar")
+                .getByRole("button", {
+                    name: "Open student account menu",
+                    exact: true,
+                });
+            await expect(logout).toBeVisible();
+            const bounds = await logout.boundingBox();
+            expect(bounds!.height).toBeGreaterThanOrEqual(44);
+            expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(
+                page.viewportSize()!.width,
+            );
         }
         await expect
             .poll(() =>
@@ -128,7 +142,7 @@ for (const item of [
         }
         await expect(page).toHaveURL(item.next);
         await expect(page.locator("main h1")).toBeVisible();
-        if (["student", "super_admin"].includes(item.role)) {
+        if (item.role === "super_admin") {
             await expect(
                 page.getByText("Synthetic Computing Program"),
             ).toBeVisible();
@@ -145,5 +159,26 @@ for (const item of [
             fullPage: true,
             animations: "disabled",
         });
+        if (item.role === "student") {
+            const account = page.getByRole("button", {
+                name: "Open student account menu",
+            });
+            await account.focus();
+            await page.keyboard.press("Enter");
+            await page
+                .getByRole("menuitem", { name: "My profile", exact: true })
+                .click();
+            await expect(page).toHaveURL("/student/profile");
+            await expect(
+                page.getByText("Synthetic Computing Program"),
+            ).toBeVisible();
+            await account.click();
+            await page
+                .getByRole("menuitem", { name: "Log out", exact: true })
+                .click();
+            await expect(page).toHaveURL("/");
+            await page.goto("/student/dashboard");
+            await expect(page).toHaveURL("/login");
+        }
     });
 }

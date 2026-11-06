@@ -1,7 +1,18 @@
 import { Link, usePage } from "@inertiajs/react";
-import { ArrowLeft, Info, Wrench } from "lucide-react";
+import {
+    ArrowLeft,
+    Info,
+    Wrench,
+    IdCard,
+    GraduationCap,
+    Layers,
+    Users,
+} from "lucide-react";
 import PortalLayout from "@/layouts/PortalLayout";
 import StudentOverview from "@/components/student/StudentOverview";
+import StudentProfileForm, {
+    type ProfileEdit,
+} from "@/components/student/StudentProfileForm";
 import ProfileAvatarEditor from "@/components/student/ProfileAvatarEditor";
 import {
     Article,
@@ -46,6 +57,7 @@ type Grade = {
 };
 type Props = {
     section: string;
+    profileEdit?: ProfileEdit;
     announcements?: ContentList;
     events?: ContentList;
     records?: ContentList;
@@ -88,19 +100,20 @@ export default function Portal({
     finePeriod,
     fineSummary,
     profile,
+    profileEdit,
 }: Props) {
     const { auth } = usePage<Shared>().props;
     if (section === "grades" || section === "fines") {
         return (
             <PortalLayout section={section}>
                 <section
-                    className="mx-auto max-w-xl rounded-2xl border border-orange-200 bg-white p-6 text-center sm:p-10"
+                    className="mx-auto max-w-xl rounded-2xl border border-slate-200 bg-white p-6 text-center sm:p-10"
                     aria-labelledby="maintenance-title"
                 >
-                    <div className="mx-auto flex size-16 items-center justify-center rounded-2xl bg-amber-100 text-orange-700">
+                    <div className="mx-auto flex size-16 items-center justify-center rounded-2xl bg-slate-100 text-slate-600">
                         <Wrench aria-hidden="true" className="size-7" />
                     </div>
-                    <p className="mt-6 text-sm font-medium text-orange-700">
+                    <p className="mt-6 text-sm font-medium text-slate-600">
                         {labels[section]}
                     </p>
                     <h1
@@ -116,7 +129,7 @@ export default function Portal({
                     </p>
                     <Link
                         href="/student/dashboard"
-                        className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-lg bg-orange-700 px-5 text-sm font-medium text-white hover:bg-orange-800"
+                        className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-lg bg-slate-700 px-5 text-sm font-medium text-white hover:bg-slate-800"
                     >
                         <ArrowLeft aria-hidden="true" className="size-4" />
                         Back to overview
@@ -127,7 +140,7 @@ export default function Portal({
     }
     return (
         <PortalLayout section={section}>
-            {!record && section !== "dashboard" && (
+            {!record && section !== "dashboard" && section !== "profile" && (
                 <div
                     className={`workspace-heading${section === "profile" ? " student-profile-heading" : ""}`}
                 >
@@ -146,6 +159,7 @@ export default function Portal({
                     announcements={announcements}
                     events={events}
                     fineSummary={fineSummary}
+                    profile={profile}
                 />
             )}
             {section === "grades" && (
@@ -434,33 +448,62 @@ export default function Portal({
                 </Panel>
             )}
             {section === "profile" && (
-                <Panel className="student-profile-panel mx-auto w-full max-w-3xl">
+                <div className="student-profile-page">
+                    <h1 className="sr-only">My profile</h1>
                     <ProfileAvatarEditor user={auth.user} />
-                    <dl className="student-profile-details mt-8 grid gap-3 sm:grid-cols-2">
-                        {[
-                            ["Student number", profile?.student_number],
-                            ["Program", profile?.program],
-                            ["Year level", profile?.year_level],
-                            ["Section", profile?.section],
-                        ].map(([term, value]) => (
-                            <div
-                                key={String(term)}
-                                className="grid gap-2 rounded-xl border bg-stone-50/60 px-4 py-5 text-center"
-                            >
-                                <dt className="text-sm text-muted-foreground">
-                                    {term}
-                                </dt>
-                                <dd className="font-medium">
-                                    {value || "Not assigned"}
-                                </dd>
-                            </div>
-                        ))}
-                    </dl>
-                    <p className="mx-auto mt-6 max-w-lg text-center text-xs leading-relaxed text-muted-foreground">
-                        For corrections to your institutional details, contact
-                        your authorized college administrator.
-                    </p>
-                </Panel>
+                    <section
+                        className="student-information-panel"
+                        aria-labelledby="student-information-title"
+                    >
+                        <h2 id="student-information-title">
+                            Student information
+                        </h2>
+                        <dl className="student-information-grid">
+                            {[
+                                {
+                                    label: "Student number",
+                                    value: profile?.student_number,
+                                    icon: IdCard,
+                                },
+                                {
+                                    label: "Program",
+                                    value: profile?.program,
+                                    icon: GraduationCap,
+                                },
+                                {
+                                    label: "Year level",
+                                    value: profile?.year_level,
+                                    icon: Layers,
+                                },
+                                {
+                                    label: "Section",
+                                    value: profile?.section,
+                                    icon: Users,
+                                },
+                            ].map(({ label, value, icon: Icon }) => (
+                                <div
+                                    key={label}
+                                    className="student-information-row"
+                                >
+                                    <span className="student-information-icon">
+                                        <Icon aria-hidden="true" />
+                                    </span>
+                                    <div>
+                                        <dt>{label}</dt>
+                                        <dd>{value || "Not assigned"}</dd>
+                                    </div>
+                                </div>
+                            ))}
+                        </dl>
+                        <p className="student-information-note">
+                            For student ID, email or program corrections,
+                            contact your authorized college administrator.
+                        </p>
+                    </section>
+                    {profileEdit && (
+                        <StudentProfileForm profile={profileEdit} />
+                    )}
+                </div>
             )}
             {section === "settings" && <PasswordForm />}
         </PortalLayout>

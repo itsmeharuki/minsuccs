@@ -1,9 +1,8 @@
 import { router } from "@inertiajs/react";
-import { Camera, Check, Loader2, Trash2, UploadCloud, X } from "lucide-react";
+import { Camera, Loader2, Trash2, UploadCloud, X } from "lucide-react";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
-    formatBytes,
     optimizeProfileImage,
     type OptimizedImageResult,
 } from "@/lib/image-optimizer";
@@ -116,114 +115,71 @@ export default function ProfileAvatarEditor({ user }: { user: User | null }) {
     };
 
     return (
-        <div className="student-profile-identity flex flex-col items-center gap-5 text-center">
-            {/* Avatar container with drag-and-drop & camera action */}
-            <div className="relative group shrink-0">
-                <div
-                    onDragOver={(e) => {
-                        e.preventDefault();
-                        setIsDragging(true);
-                    }}
-                    onDragLeave={() => setIsDragging(false)}
-                    onDrop={handleDrop}
-                    onClick={() => !isUploading && inputRef.current?.click()}
-                    className={cn(
-                        "relative flex size-28 cursor-pointer items-center justify-center overflow-hidden rounded-full border-2 transition-all shadow-sm select-none sm:size-32",
-                        isDragging
-                            ? "border-ccs-green bg-ccs-green-soft ring-4 ring-ccs-green/20"
-                            : "border-border hover:border-ccs-green/60 hover:ring-3 hover:ring-ccs-green/15",
-                        isOptimizing && "opacity-70",
-                    )}
-                    role="button"
-                    tabIndex={0}
-                    aria-label="Upload profile picture"
-                    onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
+        <>
+            <div className="student-profile-identity">
+                {/* Avatar container with drag-and-drop & camera action */}
+                <div className="relative group shrink-0">
+                    <div
+                        onDragOver={(e) => {
                             e.preventDefault();
-                            inputRef.current?.click();
-                        }
-                    }}
-                >
-                    {currentAvatar ? (
-                        <img
-                            src={currentAvatar}
-                            alt={user?.name || "Profile picture"}
-                            className="size-full object-cover"
-                        />
-                    ) : (
-                        <span className="flex size-full items-center justify-center bg-ccs-yellow font-display text-2xl sm:text-3xl font-bold text-foreground">
-                            {initial}
-                        </span>
-                    )}
-
-                    {/* Hover overlay with camera indicator */}
-                    <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/45 text-white opacity-0 transition-opacity group-hover:opacity-100">
-                        {isOptimizing ? (
-                            <Loader2 className="size-6 animate-spin" />
+                            setIsDragging(true);
+                        }}
+                        onDragLeave={() => setIsDragging(false)}
+                        onDrop={handleDrop}
+                        className={cn(
+                            "relative flex size-28 items-center justify-center overflow-hidden rounded-full border-2 transition-all shadow-sm select-none sm:size-32",
+                            isDragging
+                                ? "border-ccs-green bg-ccs-green-soft ring-4 ring-ccs-green/20"
+                                : "border-border hover:border-ccs-green/60 hover:ring-3 hover:ring-ccs-green/15",
+                            isOptimizing && "opacity-70",
+                        )}
+                    >
+                        {currentAvatar ? (
+                            <img
+                                src={currentAvatar}
+                                alt={user?.name || "Profile picture"}
+                                className="size-full object-cover"
+                            />
                         ) : (
-                            <>
-                                <Camera className="size-5 sm:size-6" />
-                                <span className="mt-0.5 text-[10px] font-medium">
-                                    Change
-                                </span>
-                            </>
+                            <span className="flex size-full items-center justify-center bg-slate-100 font-display text-2xl sm:text-3xl font-bold text-foreground">
+                                {initial}
+                            </span>
+                        )}
+
+                        {isOptimizing && (
+                            <div className="absolute inset-0 flex items-center justify-center bg-white/70">
+                                <Loader2 className="size-6 animate-spin text-ccs-green" />
+                            </div>
                         )}
                     </div>
 
-                    {isOptimizing && (
-                        <div className="absolute inset-0 flex items-center justify-center bg-white/70">
-                            <Loader2 className="size-6 animate-spin text-ccs-green" />
-                        </div>
-                    )}
+                    <input
+                        ref={inputRef}
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp,image/jpg"
+                        className="sr-only"
+                        onChange={handleFileChange}
+                        disabled={isUploading || isOptimizing}
+                    />
                 </div>
 
-                {/* Mobile / touch camera badge */}
-                <button
-                    type="button"
-                    onClick={() => inputRef.current?.click()}
-                    className="absolute bottom-0 right-0 flex size-7 items-center justify-center rounded-full bg-ccs-green text-white shadow-md ring-2 ring-white hover:bg-ccs-green-deep sm:hidden"
-                    aria-label="Upload photo"
-                >
-                    <Camera className="size-3.5" />
-                </button>
-
-                <input
-                    ref={inputRef}
-                    type="file"
-                    accept="image/png,image/jpeg,image/webp,image/jpg"
-                    className="sr-only"
-                    onChange={handleFileChange}
-                    disabled={isUploading || isOptimizing}
-                />
+                {/* Profile info & action controls */}
+                <div className="w-full min-w-0">
+                    <div className="flex flex-col items-center gap-2">
+                        <h2 className="break-words text-2xl font-semibold tracking-tight">
+                            {user?.name}
+                        </h2>
+                    </div>
+                    <p className="mt-3 break-words text-sm text-muted-foreground">
+                        {user?.email}
+                    </p>
+                </div>
             </div>
-
-            {/* Profile info & action controls */}
-            <div className="w-full min-w-0">
-                <div className="flex flex-col items-center gap-2">
-                    <h2 className="break-words text-2xl font-semibold tracking-tight">
-                        {user?.name}
-                    </h2>
-                    <span className="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-medium text-amber-800">
-                        Student
-                    </span>
-                </div>
-                <p className="mt-3 break-words text-sm text-muted-foreground">
-                    {user?.email}
-                </p>
-
+            <div className="student-profile-toolbar">
                 {/* Optimization status & actions */}
-                <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+                <div className="flex flex-wrap items-center justify-end gap-2">
                     {optimizedResult ? (
                         <>
-                            <div className="flex items-center gap-1.5 text-xs font-medium text-ccs-green-deep bg-ccs-green-soft px-2.5 py-1 rounded-md border border-ccs-green/20">
-                                <Check className="size-3.5 text-ccs-green" />
-                                <span>
-                                    Optimized to{" "}
-                                    {formatBytes(optimizedResult.optimizedSize)}{" "}
-                                    ({optimizedResult.savingsPercent}% smaller)
-                                </span>
-                            </div>
-
                             <div className="mt-1 flex w-full items-center justify-center gap-2 sm:mt-0 sm:w-auto">
                                 <Button
                                     variant="green"
@@ -285,10 +241,6 @@ export default function ProfileAvatarEditor({ user }: { user: User | null }) {
                                     Remove
                                 </Button>
                             )}
-
-                            <span className="text-xs text-muted-foreground hidden sm:inline">
-                                Auto-optimized • PNG, JPG, or WebP
-                            </span>
                         </div>
                     )}
                 </div>
@@ -302,6 +254,6 @@ export default function ProfileAvatarEditor({ user }: { user: User | null }) {
                     </p>
                 )}
             </div>
-        </div>
+        </>
     );
 }
