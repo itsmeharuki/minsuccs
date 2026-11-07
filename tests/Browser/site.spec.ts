@@ -908,7 +908,7 @@ test("student registration requires email OTP and administrator approval", async
     browser,
 }, info) => {
     test.setTimeout(150000);
-    const email = `registration-${info.project.name}@example.test`;
+    const email = `registration-${info.project.name}@minsu.edu.ph`;
     const studentId = `QA-REG-${info.project.name}`.toUpperCase();
     await page.goto("/login");
     const signInHeight = await page

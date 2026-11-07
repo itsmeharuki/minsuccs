@@ -156,7 +156,9 @@ test("student sees opt-in controls and install guidance without an automatic per
         .fill(process.env.BROWSER_TEST_PASSWORD!);
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
     await expect(page).toHaveURL("/student/dashboard");
-    await page.getByRole("link", { name: "App & notifications" }).click();
+    await page
+        .getByRole("link", { name: "Notifications", exact: true })
+        .click();
     await expect(
         page.getByRole("heading", { name: "App & notifications" }),
     ).toBeVisible();

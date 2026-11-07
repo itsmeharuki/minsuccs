@@ -45,10 +45,24 @@ for (const view of [
             await page
                 .getByRole("button", { name: "Open portal navigation" })
                 .click();
-        await page
-            .getByRole("link", { name: view.label, exact: true })
-            .filter({ visible: true })
-            .click();
+        if (view.path === "profile") {
+            const drawer = page.getByRole("dialog");
+            if (await drawer.isVisible())
+                await drawer
+                    .getByRole("button", { name: "Close", exact: true })
+                    .click();
+            await page
+                .getByRole("button", { name: "Open student account menu" })
+                .click();
+            await page
+                .getByRole("menuitem", { name: view.label, exact: true })
+                .click();
+        } else {
+            await page
+                .getByRole("link", { name: view.label, exact: true })
+                .filter({ visible: true })
+                .click();
+        }
         await expect(page).toHaveURL("/student/" + view.path);
         const panel = page
             .locator("#portal-main")
@@ -59,17 +73,24 @@ for (const view of [
             .poll(() => panel.evaluate((node) => node.getAnimations().length))
             .toBe(1);
         expect(
-            await panel.evaluate(
-                (node) =>
-                    node
-                        .getAnimations({ subtree: true })
-                        .filter(
-                            (animation) =>
-                                (animation.effect as KeyframeEffect).target !==
-                                node,
-                        ).length,
+            await panel.evaluate((node) =>
+                Number(node.getAnimations()[0].effect?.getTiming().duration),
             ),
-        ).toBe(0);
+        ).toBe(200);
+        await expect
+            .poll(() =>
+                panel.evaluate(
+                    (node) =>
+                        node
+                            .getAnimations({ subtree: true })
+                            .filter(
+                                (animation) =>
+                                    (animation.effect as KeyframeEffect)
+                                        .target !== node,
+                            ).length,
+                ),
+            )
+            .toBe(0);
         await page.emulateMedia({ reducedMotion: "reduce" });
         await expect
             .poll(() =>
@@ -286,24 +307,8 @@ test("navigation skeleton follows the pending request and clears on finish", asy
             name: "Page content",
             exact: true,
         });
-        const controls = await skeleton
-            .locator('[data-skeleton-kind="control"]')
-            .evaluateAll((nodes) =>
-                nodes.map((node) => node.getBoundingClientRect().toJSON()),
-            );
-        const proof = await page
-            .locator("#app .automatic-skeleton-proof input")
-            .evaluate((node) => node.getBoundingClientRect().toJSON());
-        expect(
-            controls.some(
-                (rect) =>
-                    Math.abs(rect.left - proof.left) < 1 &&
-                    Math.abs(rect.top - proof.top) < 1 &&
-                    Math.abs(rect.width - proof.width) < 1 &&
-                    Math.abs(rect.height - proof.height) < 1,
-            ),
-        ).toBeTruthy();
-        await expect(skeleton).toHaveText("");
+        await expect(skeleton.locator(".ccs-loader-emblem img")).toBeVisible();
+        await expect(skeleton).toContainText("Loading");
         await expect(skeleton.locator("input")).toHaveCount(0);
     } finally {
         release();
@@ -373,8 +378,48 @@ test("scroll motion replays and respects reduced motion", async ({ page }) => {
     ).toBe(0);
 });
 
+test("initial app boot shows the ITS loader until scripts are ready", async ({
+    page,
+}, info) => {
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => {
+        release = resolve;
+    });
+    await page.route(
+        /(?:\/resources\/js\/app\.tsx|\/build\/assets\/app-[^/]+\.js)(\?.*)?$/,
+        async (route) => {
+            await gate;
+            await route.continue();
+        },
+    );
+    try {
+        await page.goto("/", { waitUntil: "commit" });
+        const loader = page.getByRole("status", {
+            name: "Page content",
+            exact: true,
+        });
+        await expect(loader).toBeVisible();
+        const logo = loader.locator("img");
+        await expect
+            .poll(() =>
+                logo.evaluate(
+                    (img: HTMLImageElement) =>
+                        img.complete && img.naturalWidth > 0,
+                ),
+            )
+            .toBeTruthy();
+        await page.screenshot({
+            path: `test-results/its-loader-${info.project.name}.png`,
+        });
+    } finally {
+        release();
+    }
+    await expect(page.locator("body")).not.toHaveAttribute("data-page-loading");
+    await expect(page.locator("#app h1")).toBeVisible();
+});
+
 for (const path of ["/login", "/register"]) {
-    test(`pure measured skeleton for ${path}`, async ({ page }) => {
+    test(`branded loading screen for ${path}`, async ({ page }) => {
         await page.goto(path);
         await expect(page.locator("#app h1")).toBeVisible();
         await expect(page.locator("body")).not.toHaveAttribute(
@@ -399,35 +444,28 @@ for (const path of ["/login", "/register"]) {
                 exact: true,
             });
             await expect(skeleton).toBeVisible();
-            await expect(skeleton).toHaveText("");
+            await expect(skeleton).toContainText(
+                "Information Technology Society",
+            );
+            await expect(skeleton).toContainText("Loading");
+            await expect(skeleton.locator("img")).toHaveAttribute(
+                "src",
+                /its-logo\.png$/,
+            );
             await expect(
-                skeleton.locator("button,input,select,textarea,img,svg,form,a"),
+                skeleton.locator("button,input,select,textarea,form,a"),
             ).toHaveCount(0);
             expect(
-                await skeleton.locator(".ccs-real-skeleton").count(),
-            ).toBeGreaterThan(0);
-            const colors = await skeleton
-                .locator(".ccs-real-skeleton")
-                .evaluateAll((nodes) => [
-                    ...new Set(
-                        nodes.map(
-                            (node) => getComputedStyle(node).backgroundColor,
-                        ),
-                    ),
-                ]);
-            expect(colors).toEqual(["rgb(232, 234, 237)"]);
+                await skeleton
+                    .locator(".ccs-loader-orbit")
+                    .evaluate((node) => getComputedStyle(node).animationName),
+            ).toBe("ccs-loader-spin");
+            await page.emulateMedia({ reducedMotion: "reduce" });
             expect(
                 await skeleton
-                    .locator("*")
-                    .evaluateAll(
-                        (nodes) =>
-                            nodes.filter(
-                                (node) =>
-                                    getComputedStyle(node).backgroundImage !==
-                                    "none",
-                            ).length,
-                    ),
-            ).toBe(0);
+                    .locator(".ccs-loader-orbit")
+                    .evaluate((node) => getComputedStyle(node).animationName),
+            ).toBe("none");
         } finally {
             release();
         }

@@ -4,6 +4,10 @@ Owner-approved extensions (ADR 016/021/023). Roles are `student`, `admin`, `supe
 
 ## Registration workflow
 
+Public student registration accepts only the exact `@minsu.edu.ph` email domain. Addresses are trimmed and lowercased before server validation; other domains and subdomains are rejected before a draft or OTP is created. The registration email field explains this requirement. This does not change existing accounts, staff sign-in or the configured SMTP sender. OTP verification and administrator approval are still required.
+
+While typing a non-school domain after `@`, the email field and its accessible instruction turn red. Sign up stays disabled until a school address is supplied. Backend validation still applies to direct requests. Unverified drafts from before this restriction cannot resend or finish verification with another domain; restart registration with a school email. For production Brevo setup and the PHP 8.4 wrapper, see [Hostinger operations](HOSTINGER_AUTODEPLOY.md#brevo-smtp-and-school-email-registration-2026-11-02).
+
 1. A student opens `/register` and supplies student ID, first/last/optional middle name, email, year, section and a confirmed password. Year choices are First year, Second year, Third year and Fourth year; the server rejects values outside 1–4.
 2. The student selects **Sign up**. The OTP form appears only after the registration request succeeds and an email code is sent. The draft is stored encrypted; no user/student is created and nothing appears in the approval queue yet.
 3. The student enters the six-digit code at `/register/verify`. Verification creates an email-verified, inactive, pending student. It does not log them in.

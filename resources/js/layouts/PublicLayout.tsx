@@ -102,8 +102,7 @@ export default function PublicLayout({
                                 aria-current={active(href) ? "page" : undefined}
                                 className={cn(
                                     "relative shrink-0 whitespace-nowrap rounded-md px-1.5 py-2.5 text-[13px] leading-5 font-medium text-muted-foreground transition-colors hover:text-ccs-green xl:px-2 xl:text-sm",
-                                    active(href) &&
-                                        "text-ccs-green after:absolute after:inset-x-1.5 after:-bottom-3 after:h-0.5 after:bg-ccs-yellow xl:after:inset-x-2",
+                                    active(href) && "font-semibold",
                                 )}
                             >
                                 {label}

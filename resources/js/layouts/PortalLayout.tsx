@@ -1,4 +1,5 @@
-import { Head, Link, usePage } from "@inertiajs/react";
+import { Head, Link, router, usePage } from "@inertiajs/react";
+import { DropdownMenu } from "radix-ui";
 import { useEffect, useState } from "react";
 import {
     CalendarDays,
@@ -24,13 +25,13 @@ import {
     SheetTrigger,
 } from "@/components/ui/sheet";
 import type { Shared } from "@/types";
+import StudentConfirmation from "@/components/student/StudentConfirmation";
 
 const navigation = [
     { key: "dashboard", label: "Overview", icon: LayoutDashboard },
     { key: "fines", label: "My fines", icon: ReceiptText },
     { key: "announcements", label: "Announcements", icon: Megaphone },
     { key: "events", label: "Events", icon: CalendarDays },
-    { key: "profile", label: "My profile", icon: UserRound },
     { key: "settings", label: "Account settings", icon: Settings },
 ];
 
@@ -41,12 +42,7 @@ function SidebarContent({
     section: string;
     onNavigate?: () => void;
 }) {
-    const { auth, site } = usePage<Shared>().props;
-    const initials = auth.user?.name
-        .split(" ")
-        .map((s) => s[0])
-        .slice(0, 2)
-        .join("");
+    const { site } = usePage<Shared>().props;
     return (
         <div className="workspace-sidebar student-sidebar">
             <Link
@@ -75,12 +71,13 @@ function SidebarContent({
                         {key === "announcements" && (
                             <p className="workspace-caption">College updates</p>
                         )}
-                        {key === "profile" && (
+                        {key === "settings" && (
                             <p className="workspace-caption">My account</p>
                         )}
                         <Link
                             href={`/student/${key}`}
-                            prefetch
+                            prefetch={["hover", "click"]}
+                            cacheFor="10s"
                             onClick={onNavigate}
                             aria-current={section === key ? "page" : undefined}
                         >
@@ -91,21 +88,8 @@ function SidebarContent({
                 ))}
             </nav>
             <div className="workspace-sidebar-foot">
-                <div className="workspace-person">
-                    <span className="workspace-avatar" aria-hidden="true">
-                        {initials}
-                    </span>
-                    <span>
-                        <strong>{auth.user?.name}</strong>
-                        <small>Student</small>
-                    </span>
-                </div>
                 <Link href="/" onClick={onNavigate}>
                     College website <span aria-hidden="true">↗</span>
-                </Link>
-                <Link href="/logout" method="post" as="button">
-                    <LogOut aria-hidden="true" />
-                    Sign out
                 </Link>
             </div>
         </div>
@@ -126,14 +110,13 @@ export default function PortalLayout({
     const page = usePage<Shared>();
     const { auth, flash, site } = page.props;
     const [open, setOpen] = useState(false);
+    const [accountOpen, setAccountOpen] = useState(false);
+    const [logoutOpen, setLogoutOpen] = useState(false);
+    const [loggingOut, setLoggingOut] = useState(false);
     useEffect(() => {
         setOpen(false);
+        setAccountOpen(false);
     }, [page.url]);
-    const initials = auth.user?.name
-        .split(" ")
-        .map((s) => s[0])
-        .slice(0, 2)
-        .join("");
     const current =
         navigation.find((item) => item.key === section)?.label ??
         labels[section];
@@ -175,7 +158,6 @@ export default function PortalLayout({
                                 </Button>
                             </SheetTrigger>
                             <div className="workspace-breadcrumb">
-                                <small>Student portal</small>
                                 <strong>{current}</strong>
                             </div>
                         </div>
@@ -183,30 +165,66 @@ export default function PortalLayout({
                             <a
                                 className="student-notifications-link"
                                 href="/notifications"
+                                aria-label="Notifications"
+                                title="Notifications"
                             >
                                 <Bell aria-hidden="true" />
-                                <span>App & notifications</span>
                             </a>
-                            <Link
-                                href="/student/profile"
-                                className="workspace-topbar-person"
-                                aria-label="View your student profile"
+                            <DropdownMenu.Root
+                                open={accountOpen}
+                                onOpenChange={setAccountOpen}
                             >
-                                <span>
-                                    <strong>{auth.user?.name}</strong>
-                                    <small>Student</small>
-                                </span>
-                                <span
-                                    className="workspace-avatar"
-                                    aria-hidden="true"
-                                >
-                                    {auth.user?.avatar ? (
-                                        <img src={auth.user.avatar} alt="" />
-                                    ) : (
-                                        initials
-                                    )}
-                                </span>
-                            </Link>
+                                <DropdownMenu.Trigger asChild>
+                                    <button
+                                        type="button"
+                                        className="student-account-trigger"
+                                        aria-label="Open student account menu"
+                                    >
+                                        {auth.user?.avatar ? (
+                                            <img
+                                                src={auth.user.avatar}
+                                                alt=""
+                                            />
+                                        ) : (
+                                            <span aria-hidden="true">
+                                                {auth.user?.name
+                                                    .split(" ")
+                                                    .map((part) => part[0])
+                                                    .slice(0, 2)
+                                                    .join("")}
+                                            </span>
+                                        )}
+                                    </button>
+                                </DropdownMenu.Trigger>
+                                <DropdownMenu.Portal>
+                                    <DropdownMenu.Content
+                                        className="student-account-menu"
+                                        align="end"
+                                        sideOffset={8}
+                                        collisionPadding={12}
+                                    >
+                                        <DropdownMenu.Item asChild>
+                                            <Link href="/student/profile">
+                                                <UserRound aria-hidden="true" />
+                                                My profile
+                                            </Link>
+                                        </DropdownMenu.Item>
+                                        <DropdownMenu.Separator className="student-account-separator" />
+                                        <DropdownMenu.Item asChild>
+                                            <button
+                                                type="button"
+                                                disabled={loggingOut}
+                                                onClick={() =>
+                                                    setLogoutOpen(true)
+                                                }
+                                            >
+                                                <LogOut aria-hidden="true" />
+                                                Log out
+                                            </button>
+                                        </DropdownMenu.Item>
+                                    </DropdownMenu.Content>
+                                </DropdownMenu.Portal>
+                            </DropdownMenu.Root>
                         </div>
                     </header>
                     <main
@@ -234,6 +252,23 @@ export default function PortalLayout({
                         </button>
                     </footer>
                 </div>
+                <StudentConfirmation
+                    open={logoutOpen}
+                    onOpenChange={setLogoutOpen}
+                    title="Log out of your account?"
+                    description="You will need to sign in again to access your student portal."
+                    action="Log out"
+                    busy={loggingOut}
+                    onConfirm={() => {
+                        if (loggingOut) return;
+                        setLoggingOut(true);
+                        router.post(
+                            "/logout",
+                            {},
+                            { onFinish: () => setLoggingOut(false) },
+                        );
+                    }}
+                />
             </div>
         </Sheet>
     );
