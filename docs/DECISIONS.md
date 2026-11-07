@@ -802,3 +802,5 @@ Owner requested a moderately larger Overview profile picture and improved layout
 ## UI improvements merge integration (2026-11-07)
 
 Merged feature/ui-improvements into main while preserving ADR 073 grade-route retirement, searchable student/staff workspaces and the working own-fines screen. Retained the responsive student identity/profile editor, account confirmations, public navigation, ITS directory and branded loader. Dashboard profile data is derived only from the authenticated student. Browser expectations follow the account menu and three displayed institutional fields. Native Statamic editorial ownership, relational academic data, role authorization and grade privacy remain unchanged.
+
+Merge validation: production TypeScript/Vite build, scoped Pint and staged conflict/whitespace checks passed. Isolated Edge profile save/reload passed at desktop and 320px. The password/logout confirmation regression failed at both widths because the expected current-password field error was absent after submission; a clean browser-suite result is not claimed. The full PHP run was stopped for a focused profile/foundation/registration run.
