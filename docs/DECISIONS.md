@@ -809,3 +809,5 @@ Merge validation: production TypeScript/Vite build, scoped Pint and staged confl
 ## Profile test isolation for deployment (2026-11-07)
 
 Production deployment stopped in CI before upload because StudentProfileTest rendered Inertia views before frontend assets were built. Its setup now disables Vite using the same Laravel test helper as existing HTTP feature suites. This preserves all profile/privacy/authorization assertions and permits a clean checkout to run tests before the independent production frontend build. No application runtime, database, credentials or Statamic ownership changes.
+
+CI follow-up: all 172 SQLite tests passed. MySQL JSON storage canonicalizes object keys, so the assignment audit assertion now compares the same expected object independently of key order. All previous/updated year/section values remain asserted; no runtime audit data or schema changes.

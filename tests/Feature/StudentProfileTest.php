@@ -86,7 +86,7 @@ class StudentProfileTest extends TestCase
         $this->assertFalse($access->fines($oldTreasurer)->whereKey($fine->id)->exists());
         $this->assertTrue($access->fines($newTreasurer)->whereKey($fine->id)->exists());
         $audit = DB::table('audit_logs')->where('action', 'student.profile_updated')->first();
-        $this->assertSame(['previous' => ['year_level' => 2, 'section' => 'A'], 'updated' => ['year_level' => 3, 'section' => 'B']], json_decode($audit->metadata, true));
+        $this->assertEquals(['previous' => ['year_level' => 2, 'section' => 'A'], 'updated' => ['year_level' => 3, 'section' => 'B']], json_decode($audit->metadata, true));
         $this->put('/student/profile', $data)->assertRedirect('/student/profile');
         $this->assertSame(1, DB::table('audit_logs')->where('action', 'student.profile_updated')->count());
     }
