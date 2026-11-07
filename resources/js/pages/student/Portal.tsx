@@ -1,13 +1,5 @@
 import { Link, usePage } from "@inertiajs/react";
-import {
-    ArrowLeft,
-    Info,
-    Wrench,
-    IdCard,
-    GraduationCap,
-    Layers,
-    Users,
-} from "lucide-react";
+import { ArrowLeft, Info, Wrench, IdCard, Layers, Users } from "lucide-react";
 import PortalLayout from "@/layouts/PortalLayout";
 import StudentOverview from "@/components/student/StudentOverview";
 import StudentProfileForm, {
@@ -466,11 +458,6 @@ export default function Portal({
                                     icon: IdCard,
                                 },
                                 {
-                                    label: "Program",
-                                    value: profile?.program,
-                                    icon: GraduationCap,
-                                },
-                                {
                                     label: "Year level",
                                     value: profile?.year_level,
                                     icon: Layers,
@@ -496,8 +483,8 @@ export default function Portal({
                             ))}
                         </dl>
                         <p className="student-information-note">
-                            For student ID, email or program corrections,
-                            contact your authorized college administrator.
+                            For student ID or email corrections, contact your
+                            authorized college administrator.
                         </p>
                     </section>
                     {profileEdit && (
@@ -505,7 +492,7 @@ export default function Portal({
                     )}
                 </div>
             )}
-            {section === "settings" && <PasswordForm />}
+            {section === "settings" && <PasswordForm confirmChanges />}
         </PortalLayout>
     );
 }

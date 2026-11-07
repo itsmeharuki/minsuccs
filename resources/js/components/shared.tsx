@@ -1,4 +1,6 @@
 import { Link, useForm } from "@inertiajs/react";
+import { useState } from "react";
+import StudentConfirmation from "@/components/student/StudentConfirmation";
 import {
     CalendarDays,
     BookOpen,
@@ -597,7 +599,12 @@ export function Field({
         </div>
     );
 }
-export function PasswordForm() {
+export function PasswordForm({
+    confirmChanges = false,
+}: {
+    confirmChanges?: boolean;
+}) {
+    const [confirmationOpen, setConfirmationOpen] = useState(false);
     const f = useForm({
         current_password: "",
         password: "",
@@ -608,12 +615,17 @@ export function PasswordForm() {
         ["password", "New password", "new-password"],
         ["password_confirmation", "Confirm new password", "new-password"],
     ] as const;
+    const save = () => {
+        if (f.processing) return;
+        f.put("/account/password", { onSuccess: () => f.reset() });
+    };
     return (
         <form
             className="grid max-w-xl gap-5 rounded-xl border bg-white p-5 sm:p-6"
             onSubmit={(e) => {
                 e.preventDefault();
-                f.put("/account/password", { onSuccess: () => f.reset() });
+                if (confirmChanges) setConfirmationOpen(true);
+                else save();
             }}
         >
             <div>
@@ -639,6 +651,17 @@ export function PasswordForm() {
             <Button variant="green" className="w-fit" disabled={f.processing}>
                 {f.processing ? "Saving…" : "Update password"}
             </Button>
+            {confirmChanges && (
+                <StudentConfirmation
+                    open={confirmationOpen}
+                    onOpenChange={setConfirmationOpen}
+                    title="Update your password?"
+                    description="Your new password will be used the next time you sign in."
+                    action="Confirm update"
+                    busy={f.processing}
+                    onConfirm={save}
+                />
+            )}
         </form>
     );
 }

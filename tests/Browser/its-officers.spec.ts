@@ -1,5 +1,39 @@
 import { test, expect } from "@playwright/test";
 
+test("officer hierarchy places leadership above officers without mobile overflow", async ({
+    page,
+}, info) => {
+    await page.goto("/its-officers");
+    const tree = page.locator(".its-officers-tree");
+    await expect(tree.locator(".its-officer-card")).toHaveCount(10);
+    const president = tree.locator('[data-tier="0"]');
+    const vicePresident = tree.locator('[data-tier="1"]');
+    const officers = tree.locator('[data-tier="2"]');
+    const representatives = tree.locator('[data-tier="4"]');
+    await expect(president.locator(".its-officer-position")).toHaveText(
+        "President",
+    );
+    const boxes = await Promise.all(
+        [president, vicePresident, officers, representatives].map((tier) =>
+            tier.boundingBox(),
+        ),
+    );
+    for (let index = 1; index < boxes.length; index++) {
+        expect(boxes[index]!.y).toBeGreaterThan(
+            boxes[index - 1]!.y + boxes[index - 1]!.height,
+        );
+    }
+    expect(
+        await page.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+    ).toBeTruthy();
+    await page.screenshot({
+        path: `test-results/officer-tree-${info.project.name}.png`,
+        fullPage: true,
+    });
+});
+
 test("public officer cards and native CMS editing work at every screen size", async ({
     page,
 }, info) => {

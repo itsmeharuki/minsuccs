@@ -708,3 +708,72 @@ Owner requested committing reviewed portal work to feature/ui-improvements in it
 Reviewed the student-only UI, authenticated profile ownership, immutable student ID/email/program, assignment audit and fine-scope consistency. Updated the earlier return-navigation regression to click the current upstream auth-back link, removing obsolete label/placeholder expectations without changing public auth UI. No migration, secret, database, dependency or production deployment change is included. Native Statamic/editorial separation and server-enforced grade privacy remain intact.
 
 Validation: production TypeScript/Vite build, scoped Pint/Prettier and staged diff checks pass. The full isolated backend suite ran 169 tests: 168 passed, and the sole local OpenSSL key-generation error passed separately (6 assertions) after setting OPENSSL_CONF to the installed Laragon configuration; no application workaround or test skip was added. Browser regression run passed 37 cases with two intentional narrow-screen CMS skips; the three obsolete return-navigation cases passed on desktop/390px/320px after the test correction, for 40 passing applicable cases overall. Validation is against the fetched main head; later upstream changes require another sync/check before merge. Main is not pushed or deployed.
+
+
+## Public hero ITS logo (2026-11-07)
+
+Owner supplied and approved the ITS logo for a large circular display behind the two homepage models. Home.tsx layers the original public/images/its-logo.png inside the existing portrait container; app.css adds a responsive white circular backing with green and gold rings and a soft shadow. The supplied campus photo, model image and CMS-authored hero content are preserved. This is a presentation-only asset change; academic authorization, grade privacy and the native Statamic content boundary remain unchanged.
+
+## Public hero ITS watermark refinement (2026-11-07)
+
+Owner requested removing the logo's white backdrop and softening its lettering. Removed the white circular backing, rings and shadow; CSS multiply blending visually removes image whites against the existing campus backdrop, with 38% opacity for a subtle watermark. The original supplied bitmap remains intact. Models stay above the logo. This CSS-only refinement preserves responsive sizing, academic privacy and native Statamic separation.
+
+## Public hero ITS logo visibility (2026-11-07)
+
+Owner clarified that the logo should be larger and clearly visible. Increased the logo container from 83% to the full portrait width, removed its inner inset and increased opacity from 38% to 90%. Multiply blending retains the backdrop-free appearance and the models remain in front. Only app.css and this log change; academic privacy and native Statamic separation remain intact.
+
+## Public hero logo removal (2026-11-07)
+
+Owner requested restoring the homepage hero without the ITS logo. Removed the logo markup, its CSS and the copied asset, restoring Home.tsx and app.css to their prior presentation. The two models and campus photo remain as before. This supersedes the three ITS hero display decisions above; native Statamic separation and academic privacy remain intact.
+
+## Student Overview bold identity details (2026-11-07)
+
+Owner requested bold name, email, year level and student ID in the student Overview identity block. Scoped student-workspace.css sets the heading and detail paragraphs to font-weight 700, preserving dynamic account data and responsive layout. No records or backend behavior change; grade privacy and native Statamic separation remain intact. CSS formatting and diff checks validate this presentation-only adjustment; no frontend rebuild is needed for the versioned public stylesheet.
+
+## Student navigation yellow active state (2026-11-07)
+
+Owner requested blended yellow active navigation. The student sidebar active link now uses a warmer yellow gradient with a dark gold icon and readable dark text. The shared student navigation covers desktop and the mobile menu. Only student-workspace.css and this log change; authorization, grade privacy and native Statamic separation remain intact. CSS formatting and diff checks passed; the versioned public stylesheet needs no frontend rebuild.
+
+## Public navigation yellow active state clarification (2026-11-07)
+
+Owner clarified the yellow active-menu request applies to the public website. Restored the preceding student-navigation palette and applied the blended yellow active background with dark text to public desktop and mobile navigation. Desktop active links use the filled highlight in place of the prior underline. Changes are in PublicLayout.tsx, app.css, student-workspace.css and this log. Academic authorization, grade privacy and native Statamic separation remain intact.
+
+## ITS officers hierarchy presentation (2026-11-07)
+
+Owner requested a tree-style officers page with President at the top and improved cards/fonts. ItsOfficers groups CMS-provided positions into President, Vice President, other officers, assistants and representatives, preserving CMS order within each visual tier. Unrecognized titles remain in the general officers tier; no reporting relationships or personal details are added to storage. The responsive chart uses connecting lines, larger leadership cards, portrait frames, Manrope headings and green/gold badges. Existing sample disclosure, empty state and CMS editing are preserved. Academic data and grade privacy remain separate from native Statamic editorial ownership.
+
+Validation: TypeScript/Vite production build and diff checks; isolated Edge hierarchy/overflow browser cases passed at desktop, 390px and 320px. The default Playwright Chromium executable is absent, so installed Edge was used. No live records, migrations or deployment changed.
+
+## Public navigation desktop simplification (2026-11-07)
+
+Owner clarified that the blended yellow active menu is mobile-only. Desktop/laptop public navigation now uses green text and a thin gold underline, without a filled background. The mobile active gradient remains. Only app.css and this log change; CMS readiness, academic separation and authorization are preserved.
+
+## Student construction page yellow theme (2026-11-07)
+
+Owner requested a blended yellow theme/button for the existing under-construction screen. Scoped student-workspace.css styles the grades/fines placeholder card, wrench icon and Back to overview link with warm yellow gradients and readable dark text, including hover and keyboard focus states. The page's existing navigation and maintenance behavior remain. Only the versioned public CSS and this log change; no frontend rebuild is required. Academic privacy and native Statamic separation remain intact.
+
+## My profile program display removal (2026-11-07)
+
+Owner requested omitting Program from Student information on My profile. Portal.tsx removes that display row and its unused icon, and adjusts the correction note to student ID/email. Program remains protected relational account data; no saved values, authorization or registration behavior change. Native Statamic separation and grade privacy are preserved.
+
+## Student logout and settings confirmations (2026-11-07)
+
+Owner requested confirmation messages for logout and settings changes. The student account menu now opens an accessible yellow-themed confirmation dialog before POST logout. Account settings requests confirmation before password submission; Cancel preserves input and sends no update. Requests retain existing server validation and success flash feedback, with in-flight controls disabled. Shared PasswordForm opts into confirmation only for the student page, preserving other workspaces. Added StudentConfirmation, updated PortalLayout/shared/Portal and added focused browser coverage. Authentication, protected identity, grade privacy and native Statamic separation remain unchanged.
+
+Validation: production TypeScript/Vite build, Prettier and diff checks passed. Three isolated Edge cases passed at desktop, 390px and 320px, covering password cancel without a request, preserved input, confirmed server validation, logout cancel without a request and confirmed logout. No live account data was changed.
+
+## ITS branded loading screen (2026-11-07)
+
+Owner requested replacing the blank/white loading screen with a creative centered loader using the supplied ITS logo. The shared Blade loading partial now renders a static ITS emblem, rotating green/gold ring, loading label and animated accent track over a soft yellow background before React boot. page-experience.js reuses that markup during real pending navigation instead of capturing component geometry. Existing navigation delay, prefetch exclusion, readiness handling and scroll motion remain; no artificial minimum delay is added. Reduced-motion disables both animations and noscript hides the overlay. The original supplied logo is copied to public/assets/images/its-logo.png without redrawing it. Shared Laravel-rendered pages receive the same presentation; native Statamic control panel is unchanged.
+
+Changed page-skeleton.blade.php, page-experience.css/js, logo asset, page-experience browser coverage and this log. JS syntax, Prettier and diff checks passed. Twelve isolated Edge navigation/prefetch/auth-loading/reduced-motion cases passed across desktop, 390px and 320px. The initial-boot test was corrected to delay only the app entry module, then passed all three sizes; screenshots reviewed. No frontend rebuild is required for these versioned public assets and Blade markup. CMS separation, role authorization and grade privacy are preserved; no live data or deployment changed.
+
+## Compact smooth ITS loader (2026-11-07)
+
+Owner requested a more moderate loader size and smoother animation. page-experience.css reduces the emblem to 96-112px, compacts typography/spacing, slows the constant-speed orbit to 2.8s and uses a continuous alternating 2.4s loading track with a short entrance fade. Reduced-motion disables all three animations. Edge presentation checks at 1440px, 390px and 320px verified emblem sizing, no horizontal overflow and reduced-motion behavior; formatting and diff checks passed. Only CSS and this log change; versioned assets need no rebuild. Native Statamic separation and grade privacy are preserved.
+
+## UI refinement commit review (2026-11-07)
+
+Owner requested committing the completed UI changes on feature/ui-improvements. The commit includes officers hierarchy/cards, responsive public active navigation, bold student identity, profile Program display removal, yellow maintenance screens, logout/password confirmations, compact branded loading feedback and related browser coverage. Updated the existing workspace regression to expect the omitted Program field and confirm logout. Pre-existing Laragon startup/docs changes and incidental package-lock metadata remain outside this commit.
+
+Final production TypeScript/Vite build and staged diff checks passed. Earlier scoped Edge checks cover officers, confirmations and loading at desktop/390px/320px. An additional workspace regression rerun stalled before test output and was stopped; no passing result is claimed for that rerun. No backend/schema/credential change, push or deployment is included. Native Statamic/editorial separation, server authorization and grade privacy remain preserved.

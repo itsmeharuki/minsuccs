@@ -170,11 +170,17 @@ for (const item of [
                 .click();
             await expect(page).toHaveURL("/student/profile");
             await expect(
-                page.getByText("Synthetic Computing Program"),
-            ).toBeVisible();
+                page
+                    .locator(".student-information-grid dt")
+                    .filter({ hasText: /^Program$/ }),
+            ).toHaveCount(0);
             await account.click();
             await page
                 .getByRole("menuitem", { name: "Log out", exact: true })
+                .click();
+            await page
+                .getByRole("alertdialog")
+                .getByRole("button", { name: "Log out", exact: true })
                 .click();
             await expect(page).toHaveURL("/");
             await page.goto("/student/dashboard");

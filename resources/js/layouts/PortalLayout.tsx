@@ -1,4 +1,4 @@
-import { Head, Link, usePage } from "@inertiajs/react";
+import { Head, Link, router, usePage } from "@inertiajs/react";
 import { DropdownMenu } from "radix-ui";
 import { useEffect, useState } from "react";
 import {
@@ -26,6 +26,7 @@ import {
     SheetTrigger,
 } from "@/components/ui/sheet";
 import type { Shared } from "@/types";
+import StudentConfirmation from "@/components/student/StudentConfirmation";
 
 const navigation = [
     { key: "dashboard", label: "Overview", icon: LayoutDashboard },
@@ -110,6 +111,8 @@ export default function PortalLayout({
     const { auth, flash, site } = page.props;
     const [open, setOpen] = useState(false);
     const [accountOpen, setAccountOpen] = useState(false);
+    const [logoutOpen, setLogoutOpen] = useState(false);
+    const [loggingOut, setLoggingOut] = useState(false);
     useEffect(() => {
         setOpen(false);
         setAccountOpen(false);
@@ -209,14 +212,16 @@ export default function PortalLayout({
                                         </DropdownMenu.Item>
                                         <DropdownMenu.Separator className="student-account-separator" />
                                         <DropdownMenu.Item asChild>
-                                            <Link
-                                                href="/logout"
-                                                method="post"
-                                                as="button"
+                                            <button
+                                                type="button"
+                                                disabled={loggingOut}
+                                                onClick={() =>
+                                                    setLogoutOpen(true)
+                                                }
                                             >
                                                 <LogOut aria-hidden="true" />
                                                 Log out
-                                            </Link>
+                                            </button>
                                         </DropdownMenu.Item>
                                     </DropdownMenu.Content>
                                 </DropdownMenu.Portal>
@@ -245,6 +250,23 @@ export default function PortalLayout({
                         </button>
                     </footer>
                 </div>
+                <StudentConfirmation
+                    open={logoutOpen}
+                    onOpenChange={setLogoutOpen}
+                    title="Log out of your account?"
+                    description="You will need to sign in again to access your student portal."
+                    action="Log out"
+                    busy={loggingOut}
+                    onConfirm={() => {
+                        if (loggingOut) return;
+                        setLoggingOut(true);
+                        router.post(
+                            "/logout",
+                            {},
+                            { onFinish: () => setLoggingOut(false) },
+                        );
+                    }}
+                />
             </div>
         </Sheet>
     );
