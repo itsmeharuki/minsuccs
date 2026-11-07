@@ -804,3 +804,8 @@ Owner requested a moderately larger Overview profile picture and improved layout
 Merged feature/ui-improvements into main while preserving ADR 073 grade-route retirement, searchable student/staff workspaces and the working own-fines screen. Retained the responsive student identity/profile editor, account confirmations, public navigation, ITS directory and branded loader. Dashboard profile data is derived only from the authenticated student. Browser expectations follow the account menu and three displayed institutional fields. Native Statamic editorial ownership, relational academic data, role authorization and grade privacy remain unchanged.
 
 Merge validation: production TypeScript/Vite build, scoped Pint and staged conflict/whitespace checks passed. Isolated Edge profile save/reload passed at desktop and 320px. The password/logout confirmation regression failed at both widths because the expected current-password field error was absent after submission; a clean browser-suite result is not claimed. The full PHP run was stopped; the focused profile/foundation/registration run passed 71 tests with 1,242 assertions using isolated in-memory SQLite.
+
+
+## Profile test isolation for deployment (2026-11-07)
+
+Production deployment stopped in CI before upload because StudentProfileTest rendered Inertia views before frontend assets were built. Its setup now disables Vite using the same Laravel test helper as existing HTTP feature suites. This preserves all profile/privacy/authorization assertions and permits a clean checkout to run tests before the independent production frontend build. No application runtime, database, credentials or Statamic ownership changes.

@@ -14,6 +14,12 @@ class StudentProfileTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->withoutVite();
+    }
+
     public function test_profile_editor_prefills_saved_details_and_legacy_display_names_without_writing(): void
     {
         $owner = User::factory()->create(['role' => 'student', 'active' => true, 'name' => 'Juan Carlos Dela Cruz', 'first_name' => null, 'middle_name' => null, 'last_name' => null]);
