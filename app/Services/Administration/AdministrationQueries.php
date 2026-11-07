@@ -39,7 +39,10 @@ final class AdministrationQueries
     {
         abort_unless(auth()->user()?->isSuperAdministrator(), 403);
 
-        return ['audits' => DB::table('audit_logs')->leftJoin('users', 'users.id', '=', 'audit_logs.actor_id')->orderByDesc('audit_logs.id')->select('audit_logs.action', 'audit_logs.subject_type', 'audit_logs.subject_id', 'audit_logs.metadata', 'audit_logs.created_at', 'users.name as actor')->paginate(25)];
+        $request->validate(['q' => 'nullable|string|max:120']);
+        $search = $request->string('q')->trim()->toString();
+
+        return ['search' => $search, 'audits' => DB::table('audit_logs')->leftJoin('users', 'users.id', '=', 'audit_logs.actor_id')->when($search !== '', fn ($query) => $query->where(fn ($q) => $q->where('audit_logs.action', 'like', '%'.$search.'%')->orWhere('users.name', 'like', '%'.$search.'%')->orWhere('audit_logs.subject_type', 'like', '%'.$search.'%')->orWhere('audit_logs.subject_id', 'like', '%'.$search.'%')))->orderByDesc('audit_logs.id')->select('audit_logs.action', 'audit_logs.subject_type', 'audit_logs.subject_id', 'audit_logs.metadata', 'audit_logs.created_at', 'users.name as actor')->paginate(25)->withQueryString()];
     }
 
     public function approvals(Request $request): array
@@ -58,6 +61,9 @@ final class AdministrationQueries
     {
         abort_unless(auth()->user()?->isSuperAdministrator(), 403);
 
-        return ['administrators' => User::whereIn('role', ['admin', 'super_admin', 'society_treasurer', 'homeroom_treasurer'])->orderBy('id')->paginate(20)];
+        $request->validate(['q' => 'nullable|string|max:120']);
+        $search = $request->string('q')->trim()->toString();
+
+        return ['search' => $search, 'administrators' => User::whereIn('role', ['admin', 'super_admin', 'society_treasurer', 'homeroom_treasurer'])->when($search !== '', fn ($query) => $query->where(fn ($q) => $q->where('name', 'like', '%'.$search.'%')->orWhere('email', 'like', '%'.$search.'%')->orWhere('role', 'like', '%'.str_replace(' ', '_', $search).'%')))->orderBy('id')->paginate(20)->withQueryString()];
     }
 }

@@ -42,7 +42,8 @@ Route::post('/logout', [AuthController::class, 'destroy'])->middleware('auth');
 Route::put('/account/password', [AuthController::class, 'password'])->middleware(['auth', 'throttle:5,1']);
 Route::middleware(['auth', 'role:student'])->prefix('student')->group(function () {
     Route::get('/dashboard', [PortalController::class, 'dashboard']);
-    Route::get('/grades', [PortalController::class, 'grades']);
+    // Retired portal module: do not return stored grade records.
+    Route::get('/grades', fn () => abort(404));
     Route::get('/fines', [PortalController::class, 'fines']);
     Route::get('/profile', [PortalController::class, 'profile']);
     Route::put('/profile', [PortalController::class, 'updateProfile'])->middleware('throttle:10,1,profile-update:');

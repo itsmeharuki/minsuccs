@@ -4,6 +4,7 @@
         <div class="cms-home-identity"><img src="{{ asset('assets/images/ccslogo.png') }}" alt="CCS department logo" width="52" height="52"><div><span class="cms-home-eyebrow">College of Computer Studies</span><h1>College overview</h1><p>Website content and student records.</p></div></div>
         <a class="cms-home-website" href="{{ url('/') }}">View website <span aria-hidden="true">↗</span></a>
     </header>
+    <form class="ccs-cms-search workspace-dashboard-search" method="get" action="{{ cp_route('utilities.student-directory') }}" role="search"><input type="search" name="q" aria-label="Search students" placeholder="Find a student by name or student number" maxlength="120"><button type="submit">Search</button></form>
     <div class="cms-home-stats" aria-label="Overview totals">
         <a href="{{ cp_route('utilities.student-approvals') }}"><span>Awaiting approval</span><strong>{{ number_format($pending) }}</strong><small>Review registrations</small></a>
         <a href="{{ cp_route('utilities.student-directory') }}"><span>Students</span><strong>{{ number_format($students) }}</strong><small>Open student directory</small></a>

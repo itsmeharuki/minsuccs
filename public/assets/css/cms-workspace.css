@@ -292,3 +292,12 @@
         grid-row: 1 / 3;
     }
 }
+
+.cms-home .workspace-dashboard-search {
+    max-width: none;
+    margin: 0 0 24px;
+}
+.cms-home .workspace-dashboard-search input {
+    min-width: 0;
+    flex: 1;
+}

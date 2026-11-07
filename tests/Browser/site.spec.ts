@@ -479,7 +479,6 @@ test("student portal protects grades and supports sign out", async ({
         animations: "disabled",
     });
     for (const path of [
-        "grades",
         "fines",
         "announcements",
         "events",
@@ -490,8 +489,8 @@ test("student portal protects grades and supports sign out", async ({
         await expect(page.locator("h1")).toBeVisible();
         await fits(page);
     }
-    await page.goto("/student/grades");
-    await expect(page.getByText("No released grades yet")).toBeVisible();
+    expect((await page.request.get("/student/grades")).status()).toBe(404);
+    await page.goto("/student/fines");
     const r = await page.request.get("/admin/dashboard");
     expect(r.status()).toBe(403);
     if (info.project.name !== "desktop")

@@ -128,7 +128,7 @@ test("manifest and root worker provide a generic offline fallback without privat
         "/assets/pwa/offline.html",
     ]);
     await context.setOffline(true);
-    await page.goto("/student/grades");
+    await page.goto("/student/fines");
     await expect(
         page.getByRole("heading", { name: "You're offline" }),
     ).toBeVisible();

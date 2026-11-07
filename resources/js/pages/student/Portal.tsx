@@ -1,5 +1,5 @@
 import { Link, usePage } from "@inertiajs/react";
-import { ArrowLeft, Info, Wrench, IdCard, Layers, Users } from "lucide-react";
+import { ArrowLeft, IdCard, Layers, Users } from "lucide-react";
 import PortalLayout from "@/layouts/PortalLayout";
 import StudentOverview from "@/components/student/StudentOverview";
 import StudentProfileForm, {
@@ -19,8 +19,8 @@ import {
     peso,
     StatusBadge,
     labels,
+    SearchBox,
 } from "@/components/shared";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
     Table,
     TableBody,
@@ -37,16 +37,6 @@ import type {
     Shared,
     StudentFineSummary,
 } from "@/types";
-type Grade = {
-    code: string;
-    title: string;
-    units: string | null;
-    academic_year: string;
-    term: string;
-    value: string;
-    remark: string | null;
-    published_at: string;
-};
 type Props = {
     section: string;
     profileEdit?: ProfileEdit;
@@ -54,7 +44,7 @@ type Props = {
     events?: ContentList;
     records?: ContentList;
     record?: Content;
-    grades?: Pagination<Grade>;
+    search?: string;
     fines?: Pagination<FineRow>;
     fineView?: "current" | "history";
     finePeriods?: Array<{
@@ -74,68 +64,30 @@ type Props = {
 };
 const intro: Record<string, string> = {
     dashboard: "Recent announcements and upcoming events.",
-    grades: "Grades released to your account.",
     fines: "Fines recorded on your account.",
     profile: "Student details on record.",
     settings: "Update your account password.",
 };
 export default function Portal({
     section,
+    profileEdit,
     announcements,
     events,
     records,
     record,
-    grades,
+    search = "",
     fines,
     fineView = "current",
     finePeriods = [],
     finePeriod,
     fineSummary,
     profile,
-    profileEdit,
 }: Props) {
     const { auth } = usePage<Shared>().props;
-    if (section === "grades" || section === "fines") {
-        return (
-            <PortalLayout section={section}>
-                <section
-                    className="mx-auto max-w-xl rounded-2xl border border-slate-200 bg-white p-6 text-center sm:p-10"
-                    aria-labelledby="maintenance-title"
-                >
-                    <div className="mx-auto flex size-16 items-center justify-center rounded-2xl bg-slate-100 text-slate-600">
-                        <Wrench aria-hidden="true" className="size-7" />
-                    </div>
-                    <p className="mt-6 text-sm font-medium text-slate-600">
-                        {labels[section]}
-                    </p>
-                    <h1
-                        id="maintenance-title"
-                        className="mt-2 text-2xl font-semibold"
-                    >
-                        This page is under construction
-                    </h1>
-                    <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                        We are preparing this page. Please check back later. You
-                        can continue browsing the student portal or college
-                        website.
-                    </p>
-                    <Link
-                        href="/student/dashboard"
-                        className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-lg bg-slate-700 px-5 text-sm font-medium text-white hover:bg-slate-800"
-                    >
-                        <ArrowLeft aria-hidden="true" className="size-4" />
-                        Back to overview
-                    </Link>
-                </section>
-            </PortalLayout>
-        );
-    }
     return (
-        <PortalLayout section={section}>
-            {!record && section !== "dashboard" && section !== "profile" && (
-                <div
-                    className={`workspace-heading${section === "profile" ? " student-profile-heading" : ""}`}
-                >
+        <PortalLayout section={section} compact={!!record}>
+            {!record && section !== "dashboard" && (
+                <div className="workspace-heading">
                     <PageHeader
                         title={
                             section === "dashboard"
@@ -151,117 +103,22 @@ export default function Portal({
                     announcements={announcements}
                     events={events}
                     fineSummary={fineSummary}
+                    search={search}
                     profile={profile}
                 />
             )}
-            {section === "grades" && (
-                <div className="grid gap-6">
-                    <Alert className="border-ccs-yellow/60 bg-[#fffaeb]">
-                        <Info className="text-ccs-green" />
-                        <AlertDescription className="text-foreground/80">
-                            Only grades released to your account appear here.
-                            This portal view is not an official transcript;
-                            official records are governed by MinSU policy.
-                        </AlertDescription>
-                    </Alert>
-                    {grades?.data.length ? (
-                        <Panel flush>
-                            <Table className="hidden md:table">
-                                <TableHeader>
-                                    <TableRow>
-                                        <TableHead>Subject</TableHead>
-                                        <TableHead>
-                                            Academic year / term
-                                        </TableHead>
-                                        <TableHead>Units</TableHead>
-                                        <TableHead>Released grade</TableHead>
-                                        <TableHead>Release date</TableHead>
-                                    </TableRow>
-                                </TableHeader>
-                                <TableBody>
-                                    {grades.data.map((g, i) => (
-                                        <TableRow key={i}>
-                                            <TableCell>
-                                                <strong className="block">
-                                                    {g.code}
-                                                </strong>
-                                                <span className="text-xs text-muted-foreground">
-                                                    {g.title}
-                                                </span>
-                                            </TableCell>
-                                            <TableCell>
-                                                {g.academic_year}
-                                                <span className="block text-xs text-muted-foreground">
-                                                    {g.term}
-                                                </span>
-                                            </TableCell>
-                                            <TableCell>
-                                                {g.units ?? "—"}
-                                            </TableCell>
-                                            <TableCell>
-                                                <strong className="font-display text-lg text-ccs-green-deep">
-                                                    {g.value}
-                                                </strong>
-                                                {g.remark && (
-                                                    <span className="block text-xs text-muted-foreground">
-                                                        {g.remark}
-                                                    </span>
-                                                )}
-                                            </TableCell>
-                                            <TableCell>
-                                                {date(g.published_at)}
-                                            </TableCell>
-                                        </TableRow>
-                                    ))}
-                                </TableBody>
-                            </Table>
-                            <ul className="divide-y md:hidden">
-                                {grades.data.map((g, i) => (
-                                    <li
-                                        key={i}
-                                        className="flex items-start justify-between gap-4 p-4"
-                                    >
-                                        <div className="min-w-0">
-                                            <strong className="block">
-                                                {g.code}
-                                            </strong>
-                                            <span className="block text-sm text-muted-foreground">
-                                                {g.title}
-                                            </span>
-                                            <span className="mt-1 block text-xs text-muted-foreground">
-                                                {g.academic_year}, {g.term}
-                                                {g.units &&
-                                                    `, ${g.units} units`}
-                                            </span>
-                                        </div>
-                                        <div className="shrink-0 text-right">
-                                            <strong className="font-display text-xl text-ccs-green-deep">
-                                                {g.value}
-                                            </strong>
-                                            {g.remark && (
-                                                <span className="block text-xs text-muted-foreground">
-                                                    {g.remark}
-                                                </span>
-                                            )}
-                                        </div>
-                                    </li>
-                                ))}
-                            </ul>
-                            <div className="px-4 pb-4">
-                                <Pager records={grades} />
-                            </div>
-                        </Panel>
-                    ) : (
-                        <Empty
-                            title="No released grades yet"
-                            text="When your authorized administrator releases a grade, it will appear here."
-                            className="workspace-empty bg-white"
-                        />
-                    )}
-                </div>
-            )}
             {section === "fines" && fines && (
                 <div className="grid gap-6">
+                    <SearchBox action="/student/fines" initial={search}>
+                        <input type="hidden" name="view" value={fineView} />
+                        {finePeriod && (
+                            <input
+                                type="hidden"
+                                name="semester"
+                                value={finePeriod}
+                            />
+                        )}
+                    </SearchBox>
                     <nav
                         className="flex flex-wrap gap-2"
                         aria-label="Fine records"
@@ -321,6 +178,7 @@ export default function Portal({
                                     name="view"
                                     value="history"
                                 />
+                                <input type="hidden" name="q" value={search} />
                                 <label
                                     htmlFor="fine-history-semester"
                                     className="grid gap-2 text-sm font-medium"
@@ -400,14 +258,18 @@ export default function Portal({
                     ) : (
                         <Empty
                             title={
-                                fineView === "history"
-                                    ? "No previous fines"
-                                    : "No fines on record"
+                                search
+                                    ? "No matching fines"
+                                    : fineView === "history"
+                                      ? "No previous fines"
+                                      : "No fines on record"
                             }
                             text={
-                                fineView === "history"
-                                    ? "Your previous semester fines will appear here after an administrator closes a semester."
-                                    : "Fines recorded by the college will appear here."
+                                search
+                                    ? "Try another keyword or clear your search."
+                                    : fineView === "history"
+                                      ? "Your previous semester fines will appear here after an administrator closes a semester."
+                                      : "Fines recorded by the college will appear here."
                             }
                             className="workspace-empty bg-white"
                         />
@@ -420,10 +282,26 @@ export default function Portal({
             )}
             {records && (
                 <Panel>
-                    <ContentCards records={records} prefix="/student" />
+                    <div className="mb-5">
+                        <SearchBox
+                            action={`/student/${section}`}
+                            initial={search}
+                        />
+                    </div>
+                    <ContentCards
+                        records={records}
+                        prefix="/student"
+                        emptyTitle={search ? "No matching updates" : undefined}
+                        emptyText={
+                            search
+                                ? "Try another keyword or clear your search."
+                                : undefined
+                        }
+                    />
                     <ContentPager
                         records={records}
                         base={`/student/${section}`}
+                        search={search}
                     />
                 </Panel>
             )}

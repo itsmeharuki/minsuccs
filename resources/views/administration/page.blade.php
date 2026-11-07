@@ -45,12 +45,13 @@
             </div>
             <a class="workspace-topbar-person" href="{{ route($navigationRoutes['settings']) }}" aria-label="Your account settings"><span><strong>{{ auth()->user()->name }}</strong><small>{{ $areaLabel }}</small></span><span class="workspace-avatar" aria-hidden="true">{{ mb_substr(auth()->user()->name, 0, 1) }}</span></a>
         </header>
-        <main id="main" class="workspace-content">
+        <main id="main" @class(['workspace-content', 'workspace-content-compact' => $section === 'settings'])>
             @if($section === 'dashboard')
                 <section class="workspace-welcome">
                     <div><p class="workspace-eyebrow">College administration</p><h1>Overview</h1><p>Welcome back, {{ explode(' ', auth()->user()->name)[0] }}. Review registrations, student records and fines.</p></div>
                     <div class="workspace-welcome-mark">Mindoro State University<strong>MinSU CCS</strong>Administration workspace</div>
                 </section>
+    <form class="ccs-cms-search workspace-dashboard-search" method="get" action="{{ route('super-admin.students') }}" role="search"><input type="search" name="q" aria-label="Search students" placeholder="Find a student by name or student number" maxlength="120"><button type="submit">Search</button></form>
                 <div class="workspace-quick-grid">
                     <a class="workspace-quick-card workspace-quick-primary" href="{{ route('super-admin.approvals') }}"><small>Registration review</small><strong>{{ number_format($pending) }}</strong><p>Students awaiting approval</p><span>Review registrations <span aria-hidden="true">→</span></span></a>
                     <a class="workspace-quick-card" href="{{ route('super-admin.students') }}"><small>Student directory</small><strong>{{ number_format($students) }}</strong><p>Student records on file</p><span>View students <span aria-hidden="true">→</span></span></a>

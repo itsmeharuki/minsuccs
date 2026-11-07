@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Student;
 
-use App\Domain\Academics\ReleasedGrades;
 use App\Domain\Academics\Student;
 use App\Domain\Content\Contracts\AnnouncementReader;
 use App\Domain\Content\Contracts\EventReader;
@@ -19,27 +18,29 @@ class PortalController
 {
     public function __construct(private AnnouncementReader $announcements, private EventReader $events) {}
 
-    public function dashboard(Request $request, StudentFines $fines)
+    public function dashboard(Request $request, StudentFines $fines, PageReader $pages)
     {
-        return Inertia::render('student/Portal', ['section' => 'dashboard', 'profile' => Student::where('user_id', $request->user()->id)->first()?->only('student_number', 'program', 'year_level', 'section'), 'announcements' => $this->announcements->announcements('students'), 'events' => $this->events->events('students'), 'fineSummary' => $fines->summary($request->user())]);
+        $request->validate(['q' => 'nullable|string|max:120']);
+        $search = $request->string('q')->trim()->toString();
+
+        return Inertia::render('student/Portal', ['section' => 'dashboard', 'search' => $search, 'announcements' => $search !== '' ? $pages->listing('announcements', 'students', $search) : $this->announcements->announcements('students'), 'events' => $search !== '' ? $pages->listing('events', 'students', $search) : $this->events->events('students'), 'fineSummary' => $fines->summary($request->user())]);
     }
 
     public function fines(Request $request, StudentFines $fines)
     {
-        $data = $request->validate(['view' => 'nullable|in:current,history', 'semester' => 'nullable|integer|min:1']);
+        $data = $request->validate(['q' => 'nullable|string|max:120', 'view' => 'nullable|in:current,history', 'semester' => 'nullable|integer|min:1']);
+        $search = $request->string('q')->trim()->toString();
         $history = ($data['view'] ?? 'current') === 'history';
 
-        return Inertia::render('student/Portal', ['section' => 'fines', 'fines' => $fines->forStudent($request->user(), $history, isset($data['semester']) ? (int) $data['semester'] : null), 'fineSummary' => $fines->summary($request->user()), 'fineView' => $history ? 'history' : 'current', 'finePeriods' => $fines->historyPeriods($request->user()), 'finePeriod' => $history ? ($data['semester'] ?? null) : null]);
-    }
-
-    public function grades(Request $request, ReleasedGrades $grades)
-    {
-        return Inertia::render('student/Portal', ['section' => 'grades', 'grades' => $grades->forStudent($request->user())]);
+        return Inertia::render('student/Portal', ['section' => 'fines', 'search' => $search, 'fines' => $fines->forStudent($request->user(), $history, isset($data['semester']) ? (int) $data['semester'] : null, $search), 'fineSummary' => $fines->summary($request->user()), 'fineView' => $history ? 'history' : 'current', 'finePeriods' => $fines->historyPeriods($request->user()), 'finePeriod' => $history ? ($data['semester'] ?? null) : null]);
     }
 
     public function content(Request $request, PageReader $pages, string $kind)
     {
-        return Inertia::render('student/Portal', ['section' => $kind, 'records' => $pages->listing($kind, 'students', page: $request->integer('page', 1))]);
+        $request->validate(['q' => 'nullable|string|max:120', 'page' => 'nullable|integer|min:1']);
+        $search = $request->string('q')->trim()->toString();
+
+        return Inertia::render('student/Portal', ['section' => $kind, 'search' => $search, 'records' => $pages->listing($kind, 'students', $search, $request->integer('page', 1))]);
     }
 
     public function detail(PageReader $pages, string $kind, string $slug)

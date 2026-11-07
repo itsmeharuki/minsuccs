@@ -59,6 +59,17 @@ class FinesTest extends TestCase
         return [...['student_number' => 'SYN-001', 'violation' => 'Absent from college assembly', 'amount' => '75.50', 'issued_on' => '2026-10-21', 'status' => 'unpaid'], ...$overrides];
     }
 
+    public function test_student_fine_search_remains_scoped_to_owner_and_keeps_totals(): void
+    {
+        [$owner, $student] = $this->student('SEARCH-OWN');
+        [, $other] = $this->student('SEARCH-OTHER');
+        $this->fine($student, ['violation' => 'Needle own fine']);
+        $this->fine($student, ['violation' => 'Unrelated own fine']);
+        $this->fine($other, ['violation' => 'Needle private fine']);
+        $this->actingAs($owner)->get('/student/fines?q=Needle')->assertInertia(fn (Assert $p) => $p->has('fines.data', 1)->where('fines.data.0.violation', 'Needle own fine')->where('fineSummary.unpaid_count', 2));
+        $this->get('/student/fines?q=private')->assertInertia(fn (Assert $p) => $p->has('fines.data', 0));
+    }
+
     public function test_admin_records_fine_in_cms_with_audit_and_overview_totals(): void
     {
         [, $student] = $this->student('SYN-001', 'Juan Synthetic');

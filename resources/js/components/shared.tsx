@@ -32,7 +32,6 @@ export const labels: Record<string, string> = {
     dashboard: "Overview",
     profile: "My profile",
     settings: "Account settings",
-    grades: "My grades",
     fines: "Fines",
 };
 const zone = "Asia/Manila";
@@ -302,7 +301,7 @@ export function ContentCards({
             </ul>
         );
     return (
-        <div className="grid gap-x-8 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="content-card-grid grid gap-x-8 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
             {records.items.slice(0, 9).map((record) => (
                 <Link
                     key={record.slug}
@@ -621,7 +620,7 @@ export function PasswordForm({
     };
     return (
         <form
-            className="grid max-w-xl gap-5 rounded-xl border bg-white p-5 sm:p-6"
+            className="grid w-full gap-5 rounded-xl border bg-white p-5 sm:p-6"
             onSubmit={(e) => {
                 e.preventDefault();
                 if (confirmChanges) setConfirmationOpen(true);

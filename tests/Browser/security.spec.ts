@@ -42,7 +42,7 @@ test("password change revokes another browser session while CSRF and current ses
             },
         });
         expect(changed.status()).toBe(302);
-        await secondPage.goto("/student/grades");
+        await secondPage.goto("/student/fines");
         await expect(secondPage).toHaveURL("/login");
         const current = await page.goto("/student/settings");
         await expect(page).toHaveURL("/student/settings");
