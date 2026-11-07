@@ -1,5 +1,7 @@
 ﻿import { useForm } from "@inertiajs/react";
 import { Input } from "@/components/ui/input";
+import { useState } from "react";
+import StudentConfirmation from "@/components/student/StudentConfirmation";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Button } from "@/components/ui/button";
 
@@ -15,6 +17,7 @@ export default function StudentProfileForm({
 }: {
     profile: ProfileEdit;
 }) {
+    const [confirmationOpen, setConfirmationOpen] = useState(false);
     const form = useForm({
         first_name: profile.first_name ?? "",
         middle_name: profile.middle_name ?? "",
@@ -32,10 +35,8 @@ export default function StudentProfileForm({
             <form
                 onSubmit={(event) => {
                     event.preventDefault();
-                    form.put("/student/profile", {
-                        preserveScroll: true,
-                        onSuccess: () => form.setDefaults(),
-                    });
+                    if (!form.processing && form.isDirty)
+                        setConfirmationOpen(true);
                 }}
             >
                 <div className="student-profile-form-grid">
@@ -163,6 +164,21 @@ export default function StudentProfileForm({
                     )}
                 </div>
             </form>
+            <StudentConfirmation
+                open={confirmationOpen}
+                onOpenChange={setConfirmationOpen}
+                title="Save your profile changes?"
+                description="Your updated name, year level and section will appear in your student profile."
+                action="Confirm save"
+                busy={form.processing}
+                onConfirm={() => {
+                    if (form.processing || !form.isDirty) return;
+                    form.put("/student/profile", {
+                        preserveScroll: true,
+                        onSuccess: () => form.setDefaults(),
+                    });
+                }}
+            />
         </section>
     );
 }

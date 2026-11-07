@@ -1,4 +1,17 @@
 /* Student-only presentation. Shared public, staff and CMS styles remain separate. */
+.student-workspace .student-password-submit {
+    background: linear-gradient(105deg, #f4c542, #ffdf7c 65%, #ffe9a3);
+    color: #403315;
+    font-weight: 650;
+}
+.student-workspace .student-password-submit:hover {
+    background: linear-gradient(105deg, #eebd30, #fbd364 65%, #ffe28b);
+}
+.student-workspace .student-password-submit:focus-visible {
+    outline: 2px solid #795719;
+    outline-offset: 3px;
+}
+
 .student-workspace section[aria-labelledby="maintenance-title"] {
     border-color: #ecd99a;
     background: linear-gradient(145deg, #fffdf5 0%, #fff4ce 65%, #ffedb0 100%);

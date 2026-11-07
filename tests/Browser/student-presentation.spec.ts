@@ -247,12 +247,36 @@ test("overview update profile opens the editor and saves student names", async (
     await page.getByLabel("Year level", { exact: true }).selectOption("3");
     const updatedSection = `SYN-${info.project.name}`;
     await page.getByLabel("Section", { exact: true }).fill(updatedSection);
+    let profileWrites = 0;
+    page.on("request", (request) => {
+        if (
+            request.method() === "PUT" &&
+            request.url().endsWith("/student/profile")
+        )
+            profileWrites++;
+    });
     await page
         .getByRole("button", { name: "Save changes", exact: true })
+        .click();
+    const confirmation = page.getByRole("alertdialog");
+    await expect(confirmation).toContainText("Save your profile changes?");
+    await confirmation
+        .getByRole("button", { name: "Cancel", exact: true })
+        .click();
+    expect(profileWrites).toBe(0);
+    await expect(page.getByLabel("First name", { exact: true })).toHaveValue(
+        updatedFirstName,
+    );
+    await page
+        .getByRole("button", { name: "Save changes", exact: true })
+        .click();
+    await confirmation
+        .getByRole("button", { name: "Confirm save", exact: true })
         .click();
     await expect(
         page.getByText("Profile updated.", { exact: true }),
     ).toBeVisible();
+    expect(profileWrites).toBe(1);
     await page.reload();
     await expect(page.getByLabel("First name", { exact: true })).toHaveValue(
         updatedFirstName,

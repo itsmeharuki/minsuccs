@@ -648,7 +648,14 @@ export function PasswordForm({
                     />
                 </Field>
             ))}
-            <Button variant="green" className="w-fit" disabled={f.processing}>
+            <Button
+                variant={confirmChanges ? "default" : "green"}
+                className={cn(
+                    "w-fit",
+                    confirmChanges && "student-password-submit",
+                )}
+                disabled={f.processing}
+            >
                 {f.processing ? "Saving…" : "Update password"}
             </Button>
             {confirmChanges && (
