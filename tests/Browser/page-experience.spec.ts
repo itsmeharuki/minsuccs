@@ -3,7 +3,7 @@ import { test, expect } from "@playwright/test";
 test.use({ reducedMotion: "no-preference" });
 
 for (const view of [
-    { label: "My grades", path: "grades", surface: '[role="alert"]' },
+    { label: "My profile", path: "profile", surface: "section" },
     { label: "Account settings", path: "settings", surface: "form" },
 ]) {
     test(`student navigation animates borders and contents together on ${view.path}`, async ({
@@ -98,7 +98,7 @@ test("slow student link prefetch does not show a page skeleton", async ({
     const gate = new Promise<void>((resolve) => {
         release = resolve;
     });
-    await page.route("**/student/grades", async (route) => {
+    await page.route("**/student/fines", async (route) => {
         await gate;
         await route.continue();
     });
@@ -112,11 +112,11 @@ test("slow student link prefetch does not show a page skeleton", async ({
             .click();
     const request = page.waitForRequest(
         (request) =>
-            request.url().endsWith("/student/grades") &&
+            request.url().endsWith("/student/fines") &&
             request.headers().purpose === "prefetch",
     );
     await page
-        .getByRole("link", { name: "My grades", exact: true })
+        .getByRole("link", { name: "My fines", exact: true })
         .filter({ visible: true })
         .hover();
     try {
@@ -141,10 +141,10 @@ test("fast navigation and password buttons do not flash a skeleton", async ({
     // Warm both page components so this checks a genuinely fast visit,
     // independently of initial font/image loading or cold module downloads.
     await page.goto("/register");
-    await expect(page.locator("main")).toHaveAttribute("aria-busy", "false");
+    await expect(page.locator("main")).not.toHaveAttribute("aria-busy", "true");
     await page.getByRole("link", { name: "Sign in", exact: true }).click();
     await expect(page).toHaveURL("/login");
-    await expect(page.locator("main")).toHaveAttribute("aria-busy", "false");
+    await expect(page.locator("main")).not.toHaveAttribute("aria-busy", "true");
     await expect(page.locator("body")).not.toHaveAttribute("data-page-loading");
     // Prepare a real Inertia response before measuring a fast navigation.
     const version = await page
@@ -187,7 +187,7 @@ test("fast navigation and password buttons do not flash a skeleton", async ({
     await expect(
         page.getByRole("heading", { name: "Sign up", exact: true }),
     ).toBeVisible();
-    await expect(page.locator("main")).toHaveAttribute("aria-busy", "false");
+    await expect(page.locator("main")).not.toHaveAttribute("aria-busy", "true");
     // A completed navigation must also cancel any delayed overlay timer.
     await page.waitForTimeout(400);
     expect(

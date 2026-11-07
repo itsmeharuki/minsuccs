@@ -1,16 +1,24 @@
 import { Link, usePage } from "@inertiajs/react";
 import { ArrowRight } from "lucide-react";
-import { ContentCards, Panel, TextLink, peso } from "@/components/shared";
+import {
+    ContentCards,
+    Panel,
+    TextLink,
+    SearchBox,
+    peso,
+} from "@/components/shared";
 import type { ContentList, Shared, StudentFineSummary } from "@/types";
 
 export default function StudentOverview({
     announcements,
     events,
     fineSummary,
+    search = "",
 }: {
     announcements?: ContentList;
     events?: ContentList;
     fineSummary?: StudentFineSummary;
+    search?: string;
 }) {
     const { auth } = usePage<Shared>().props;
     return (
@@ -21,23 +29,10 @@ export default function StudentOverview({
                         College of Computer Studies
                     </p>
                     <h1>Hello, {auth.user?.name.split(" ")[0]}.</h1>
-                    <p>View your released grades, fines and college updates.</p>
+                    <p>View your fines, announcements and upcoming events.</p>
                 </div>
             </section>
             <div className="workspace-quick-grid">
-                <Link
-                    href="/student/grades"
-                    className="workspace-quick-card workspace-quick-primary"
-                    aria-label="View my grades"
-                    prefetch
-                >
-                    <small>Academic records</small>
-                    <strong>My grades</strong>
-                    <p>Review the grades released to your account.</p>
-                    <span>
-                        View my grades <ArrowRight aria-hidden="true" />
-                    </span>
-                </Link>
                 <Link
                     href="/student/fines"
                     className="workspace-quick-card student-fines-card"
@@ -68,6 +63,18 @@ export default function StudentOverview({
                         View announcements <ArrowRight aria-hidden="true" />
                     </span>
                 </Link>
+                <Link
+                    href="/student/events"
+                    className="workspace-quick-card"
+                    prefetch
+                >
+                    <small>College events</small>
+                    <strong>{events?.total ?? 0}</strong>
+                    <p>Browse the college calendar and event details.</p>
+                    <span>
+                        View events <ArrowRight aria-hidden="true" />
+                    </span>
+                </Link>
             </div>
             <div className="workspace-section-heading">
                 <div>
@@ -75,12 +82,26 @@ export default function StudentOverview({
                     <p>Keep up with announcements and upcoming events.</p>
                 </div>
             </div>
+            <div className="mb-5">
+                <SearchBox action="/student/dashboard" initial={search} />
+            </div>
+            {search && (
+                <p className="mb-4 text-sm text-muted-foreground">
+                    Results for "{search}". Open View all to browse all matches.
+                </p>
+            )}
             <div className="workspace-update-grid">
                 <Panel
                     className="student-updates-panel"
-                    title="Latest announcements"
+                    title={
+                        search
+                            ? "Matching announcements"
+                            : "Latest announcements"
+                    }
                     action={
-                        <TextLink href="/student/announcements">
+                        <TextLink
+                            href={`/student/announcements?q=${encodeURIComponent(search)}`}
+                        >
                             View all
                         </TextLink>
                     }
@@ -89,22 +110,42 @@ export default function StudentOverview({
                         <ContentCards
                             records={announcements}
                             prefix="/student"
-                            compact
+                            compact={!search}
+                            emptyTitle={
+                                search ? "No matching updates" : undefined
+                            }
+                            emptyText={
+                                search
+                                    ? "Try another keyword or clear your search."
+                                    : undefined
+                            }
                         />
                     )}
                 </Panel>
                 <Panel
                     className="student-updates-panel"
-                    title="Upcoming events"
+                    title={search ? "Matching events" : "Upcoming events"}
                     action={
-                        <TextLink href="/student/events">View all</TextLink>
+                        <TextLink
+                            href={`/student/events?q=${encodeURIComponent(search)}`}
+                        >
+                            View all
+                        </TextLink>
                     }
                 >
                     {events && (
                         <ContentCards
                             records={events}
                             prefix="/student"
-                            compact
+                            compact={!search}
+                            emptyTitle={
+                                search ? "No matching updates" : undefined
+                            }
+                            emptyText={
+                                search
+                                    ? "Try another keyword or clear your search."
+                                    : undefined
+                            }
                         />
                     )}
                 </Panel>

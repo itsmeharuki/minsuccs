@@ -9,6 +9,7 @@ use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -36,6 +37,25 @@ class AdministrationSeparationTest extends TestCase
     {
         $this->removeCmsFiles();
         parent::tearDown();
+    }
+
+    public function test_staff_and_audit_search_are_filtered_paginated_and_role_guarded(): void
+    {
+        $super = User::factory()->create(['role' => 'super_admin', 'active' => true]);
+        $staff = User::factory()->create(['role' => 'society_treasurer', 'active' => true, 'name' => 'Needle treasurer']);
+        User::factory()->create(['role' => 'student', 'active' => true, 'name' => 'Needle student']);
+        DB::table('audit_logs')->insert([
+            ['action' => 'needle.changed', 'actor_id' => $super->id, 'subject_type' => 'fine', 'subject_id' => 1, 'created_at' => now()],
+            ['action' => 'other.changed', 'actor_id' => $super->id, 'subject_type' => 'fine', 'subject_id' => 2, 'created_at' => now()],
+        ]);
+        $this->actingAs($super)->get('/super-admin/accounts?q=Needle')->assertOk()->assertViewHas('administrators', fn ($rows) => $rows->total() === 1 && $rows->first()->id === $staff->id);
+        $this->get('/super-admin/accounts?q=society%20treasurer')->assertOk()->assertViewHas('administrators', fn ($rows) => $rows->total() === 1);
+        $this->get('/super-admin/audit-log?q=needle')->assertOk()->assertViewHas('audits', fn ($rows) => $rows->total() === 1 && $rows->first()->action === 'needle.changed');
+        foreach (['accounts', 'audit-log'] as $page) {
+            $this->get('/super-admin/'.$page.'?q='.str_repeat('x', 121))->assertSessionHasErrors('q');
+            $this->actingAs($staff)->get('/super-admin/'.$page.'?q=Needle')->assertForbidden();
+            $this->actingAs($super);
+        }
     }
 
     public function test_only_admin_is_a_cms_identity_and_core_keeps_its_native_user_limit(): void

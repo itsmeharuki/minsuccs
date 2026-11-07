@@ -129,9 +129,6 @@ export default function FeaturedVideo({ video }: { video: Video | null }) {
                     />
                 )}
             </div>
-            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                Sound is off by default. Turn it on using the player controls.
-            </p>
         </section>
     );
 }

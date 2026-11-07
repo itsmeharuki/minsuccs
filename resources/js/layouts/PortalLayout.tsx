@@ -4,7 +4,6 @@ import {
     CalendarDays,
     Bell,
     CircleCheck,
-    GraduationCap,
     LayoutDashboard,
     LogOut,
     Megaphone,
@@ -28,7 +27,6 @@ import type { Shared } from "@/types";
 
 const navigation = [
     { key: "dashboard", label: "Overview", icon: LayoutDashboard },
-    { key: "grades", label: "My grades", icon: GraduationCap },
     { key: "fines", label: "My fines", icon: ReceiptText },
     { key: "announcements", label: "Announcements", icon: Megaphone },
     { key: "events", label: "Events", icon: CalendarDays },
@@ -67,7 +65,7 @@ function SidebarContent({
                     <small>Student portal</small>
                 </span>
             </Link>
-            <p className="workspace-caption">Academic records</p>
+            <p className="workspace-caption">Student tools</p>
             <nav
                 className="workspace-navigation"
                 aria-label="Portal navigation"
@@ -118,10 +116,12 @@ export default function PortalLayout({
     section,
     children,
     title,
+    compact = false,
 }: {
     section: string;
     children: React.ReactNode;
     title?: string;
+    compact?: boolean;
 }) {
     const page = usePage<Shared>();
     const { auth, flash, site } = page.props;
@@ -155,8 +155,7 @@ export default function PortalLayout({
                         Student navigation
                     </SheetTitle>
                     <SheetDescription className="sr-only">
-                        Navigate your grades, fines, college updates and
-                        account.
+                        Navigate your fines, college updates and account.
                     </SheetDescription>
                     <SidebarContent
                         section={section}
@@ -210,7 +209,10 @@ export default function PortalLayout({
                             </Link>
                         </div>
                     </header>
-                    <main id="portal-main" className="workspace-content">
+                    <main
+                        id="portal-main"
+                        className={`workspace-content ${compact || ["profile", "settings"].includes(section) ? "workspace-content-compact" : ""}`}
+                    >
                         {flash.success && (
                             <Alert
                                 role="status"

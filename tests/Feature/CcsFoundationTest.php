@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Domain\Academics\ReleasedGrades;
 use App\Domain\Academics\Student;
 use App\Infrastructure\Content\Database\EditorialRecord;
 use App\Models\User;
@@ -58,7 +59,7 @@ class CcsFoundationTest extends TestCase
         }
         $this->get('/login')->assertRedirect('/cp');
         $this->actingAs($this->user());
-        foreach (['/student/dashboard', '/student/grades', '/student/profile', '/student/settings', '/student/events'] as $path) {
+        foreach (['/student/dashboard', '/student/fines', '/student/profile', '/student/settings', '/student/events'] as $path) {
             $this->get($path)->assertOk();
         }
         $this->get('/login')->assertRedirect('/student/dashboard');
@@ -470,7 +471,11 @@ class CcsFoundationTest extends TestCase
         $this->grade($a, 'OWN-FUTURE', future: true);
         $this->grade($b, 'OTHER-STUDENT');
         $response = $this->actingAs($a)->get('/student/grades?student_id='.$b->id);
-        $response->assertOk()->assertInertia(fn (Assert $p) => $p->has('grades.data', 1)->where('grades.data.0.value', 'OWN-RELEASED'));
+        $response->assertNotFound();
+        $grades = app(ReleasedGrades::class)->forStudent($a);
+        $this->assertCount(1, $grades['data']);
+        $this->assertSame('OWN-RELEASED', $grades['data'][0]->value);
+        $this->assertSame(4, DB::table('grades')->count());
         $this->assertStringContainsString('no-store', $response->headers->get('Cache-Control'));
         $response->assertHeader('X-Robots-Tag', 'noindex, nofollow');
         $this->get('/student/grades/1')->assertNotFound();
@@ -527,7 +532,7 @@ class CcsFoundationTest extends TestCase
 
     public function test_private_history_is_encrypted_and_logout_clears_the_history_key(): void
     {
-        $this->actingAs($this->user())->get('/student/grades')->assertViewHas('page', fn (array $page) => $page['encryptHistory'] === true);
+        $this->actingAs($this->user())->get('/student/fines')->assertViewHas('page', fn (array $page) => $page['encryptHistory'] === true);
         $this->post('/logout')->assertRedirect('/');
         $this->get('/')->assertViewHas('page', fn (array $page) => $page['clearHistory'] === true);
     }
@@ -565,6 +570,22 @@ class CcsFoundationTest extends TestCase
         $this->content(['title' => 'Unique private title', 'audience' => 'students']);
         $this->get('/announcements?q=Unique')->assertInertia(fn (Assert $p) => $p->has('records.items', 1)->where('records.total', 1));
         $this->get('/news?q='.str_repeat('x', 121))->assertSessionHasErrors('q');
+    }
+
+    public function test_student_search_filters_published_content_across_dashboard_and_lists(): void
+    {
+        $this->content(['title' => 'Needle published notice', 'audience' => 'students']);
+        $this->content(['title' => 'Needle hidden notice', 'status' => 'draft']);
+        $this->content(['title' => 'Unrelated notice']);
+        $this->content(['kind' => 'events', 'title' => 'Needle event', 'starts_at' => now()->addDay()]);
+        $this->actingAs($this->user());
+        $this->get('/student/dashboard?q=Needle')->assertInertia(fn (Assert $p) => $p->where('search', 'Needle')->has('announcements.items', 1)->has('events.items', 1)->missing('grades'));
+        $this->get('/student/announcements?q=Needle')->assertInertia(fn (Assert $p) => $p->has('records.items', 1)->where('records.items.0.title', 'Needle published notice'));
+        $this->get('/student/events?q=missing')->assertInertia(fn (Assert $p) => $p->has('records.items', 0));
+        foreach (['dashboard', 'announcements', 'events', 'fines'] as $page) {
+            $this->get('/student/'.$page.'?q='.str_repeat('x', 121))->assertSessionHasErrors('q');
+        }
+        $this->get('/student/events?page=0')->assertSessionHasErrors('page');
     }
 
     public function test_cms_pages_configure_home_about_programs_faculty_and_news_introductions(): void

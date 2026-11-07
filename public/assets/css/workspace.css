@@ -1080,3 +1080,83 @@
         border-radius: 0;
     }
 }
+
+/* Keep short forms centered and record screens comfortably filled on desktop. */
+.workspace-shell .workspace-content-compact {
+    max-width: 900px;
+}
+.workspace-update-grid {
+    align-items: start;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.workspace-update-grid > * {
+    min-width: 0;
+}
+.workspace-update-grid .grid {
+    grid-template-columns: minmax(0, 1fr);
+}
+.workspace-shell .workspace-dashboard-search {
+    max-width: none;
+    margin: 0 0 24px;
+}
+@media (min-width: 1024px) {
+    .workspace-shell .workspace-content {
+        padding: 24px;
+    }
+    .workspace-welcome {
+        padding-bottom: 20px;
+        margin-bottom: 20px;
+    }
+    .workspace-quick-card {
+        padding: 20px;
+    }
+    .workspace-shell .staff-create-form {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0 20px;
+        max-width: none;
+    }
+    .staff-create-form > fieldset,
+    .staff-create-form > p {
+        grid-column: 1 / -1;
+    }
+    .staff-create-form > button {
+        justify-self: start;
+    }
+}
+@media (max-width: 700px) {
+    .workspace-update-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (min-width: 1024px) {
+    .staff-create-form > label:nth-of-type(3) {
+        grid-column: 1 / -1;
+    }
+    .staff-create-form > fieldset {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0 20px;
+        padding: 0 16px 12px;
+        min-width: 0;
+    }
+    .staff-create-form > fieldset > p {
+        grid-column: 1 / -1;
+    }
+    .workspace-shell .staff-create-form > fieldset label {
+        margin: 4px 0;
+    }
+}
+
+.student-workspace .content-card-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+}
+.student-workspace .workspace-update-grid .content-card-grid {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.student-updates-panel > div:first-child > a {
+    flex-shrink: 0;
+    white-space: nowrap;
+}
