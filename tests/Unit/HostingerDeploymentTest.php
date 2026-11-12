@@ -121,4 +121,30 @@ class HostingerDeploymentTest extends TestCase
             }
         }
     }
+
+    public function test_packaged_collection_definitions_sync_without_copying_entries_or_markers(): void
+    {
+        $seed = $this->directory.'/release/.content-seed/collections';
+        mkdir($seed.'/research-extension', 0750, true);
+        file_put_contents($seed.'/research-extension.yaml', 'title: Research');
+        file_put_contents($seed.'/research-extension/sample.md', 'packaged sample');
+        file_put_contents($seed.'/.website-initialized', 'packaged marker');
+        $target = $this->directory.'/shared/content/collections';
+        mkdir($target.'/research-extension', 0750, true);
+        file_put_contents($target.'/research-extension/sample.md', 'owner entry');
+
+        $this->assertTrue($this->sync('check')->isSuccessful());
+        $this->assertFileDoesNotExist($target.'/research-extension.yaml');
+        $this->assertTrue($this->sync('apply')->isSuccessful());
+        $this->assertSame('title: Research', file_get_contents($target.'/research-extension.yaml'));
+        $this->assertSame('owner entry', file_get_contents($target.'/research-extension/sample.md'));
+        $this->assertFileDoesNotExist($target.'/.website-initialized');
+
+        file_put_contents($target.'/research-extension.yaml', 'title: Owner edit');
+        $this->assertTrue($this->sync('apply')->isSuccessful());
+        $this->assertSame('title: Owner edit', file_get_contents($target.'/research-extension.yaml'));
+        file_put_contents($seed.'/research-extension.yaml', 'title: Conflicting code edit');
+        $this->assertFalse($this->sync('check')->isSuccessful());
+        $this->assertSame('title: Owner edit', file_get_contents($target.'/research-extension.yaml'));
+    }
 }

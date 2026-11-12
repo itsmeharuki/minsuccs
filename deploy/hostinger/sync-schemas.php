@@ -9,8 +9,14 @@ $baselinePath = $shared.'/schema-baseline.json';
 $baseline = is_file($baselinePath) ? json_decode(file_get_contents($baselinePath), true, flags: JSON_THROW_ON_ERROR) : [];
 $next = [];
 $writes = [];
+$sources = [];
 foreach (['blueprints', 'fieldsets', 'users', 'forms'] as $directory) {
-    $source = $release.'/resources/'.$directory;
+    $sources['resources/'.$directory] = $release.'/resources/'.$directory;
+}
+// deploy.sh moves packaged content aside before linking the shared CMS tree.
+// Only collection definitions are schema; nested entries remain owner content.
+$sources['content/collections'] = (is_dir($release.'/.content-seed') ? $release.'/.content-seed' : $release.'/content').'/collections';
+foreach ($sources as $prefix => $source) {
     if (! is_dir($source)) {
         continue;
     }
@@ -19,7 +25,10 @@ foreach (['blueprints', 'fieldsets', 'users', 'forms'] as $directory) {
         if (! $file->isFile() || $file->isLink()) {
             continue;
         }
-        $relative = 'resources/'.$directory.'/'.substr($file->getPathname(), strlen($source) + 1);
+        if ($prefix === 'content/collections' && ($file->getPath() !== $source || $file->getExtension() !== 'yaml')) {
+            continue;
+        }
+        $relative = $prefix.'/'.substr($file->getPathname(), strlen($source) + 1);
         $destination = $shared.'/'.$relative;
         $codeHash = hash_file('sha256', $file->getPathname());
         $liveHash = is_file($destination) ? hash_file('sha256', $destination) : null;
