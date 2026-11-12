@@ -1,12 +1,23 @@
 @php($formStatus = old('status', $editing?->status ?? 'unpaid'))
+@php($homeroomStudentSelector = auth()->user()->role === 'homeroom_treasurer')
 <form method="post" action="{{ $editing ? $administrationRoute('utilities.student-fines.update', ['id' => $editing->id]) : $administrationRoute('utilities.student-fines.store') }}" class="ccs-cms-form fine-entry-form" @if(($enhancedFines ?? false) || ($finesArea ?? false)) data-fine-form @endif>
     @csrf
     @if($editing)@method('PUT')@endif
     <div class="fine-field fine-field-wide">
         <label for="fine-student-number">Student number</label>
+        @if($homeroomStudentSelector)
+        <select id="fine-student-number" name="student_number" required @disabled($students->isEmpty()) aria-describedby="fine-student-help @error('student_number') fine-student-error @enderror" @error('student_number') aria-invalid="true" @enderror>
+            <option value="">{{ $students->isEmpty() ? 'No students in your assigned class' : 'Select a student' }}</option>
+            @foreach($students as $student)
+            <option value="{{ $student->student_number }}" data-name="{{ $student->name }}" @selected(old('student_number', $editing?->student?->student_number) === $student->student_number)>{{ $student->student_number }} — {{ $student->name }}</option>
+            @endforeach
+        </select>
+        <small id="fine-student-help" data-student-name aria-live="polite">{{ $students->isEmpty() ? 'No students match your assigned year and section. Ask a super admin to check the class assignment and student records.' : 'Only students in Year '.auth()->user()->fines_year_level.', Section '.auth()->user()->fines_section.' are listed.' }}</small>
+        @else
         <input id="fine-student-number" name="student_number" list="ccs-student-numbers" required maxlength="64" autocomplete="off" value="{{ old('student_number', $editing?->student?->student_number) }}" placeholder="Enter student number" aria-describedby="fine-student-help @error('student_number') fine-student-error @enderror" @error('student_number') aria-invalid="true" @enderror>
         <datalist id="ccs-student-numbers">@foreach($students as $student)<option value="{{ $student->student_number }}" data-name="{{ $student->name }}">{{ $student->name }}</option>@endforeach</datalist>
         <small id="fine-student-help" data-student-name aria-live="polite">Use the student's registered ID number.</small>
+        @endif
         @error('student_number')<span id="fine-student-error" class="fine-field-error">{{ $message }}</span>@enderror
     </div>
     <div class="fine-field fine-field-wide">
@@ -49,7 +60,7 @@
     </div>
     <div class="fine-form-actions fine-field-wide">
         @if($finesArea ?? false)<a href="{{ $fineReturnUrl }}" data-close-dialog>Cancel</a>@endif
-        <button type="submit">{{ $editing ? 'Save fine' : 'Record fine' }}</button>
+        <button type="submit" @disabled($homeroomStudentSelector && $students->isEmpty())>{{ $editing ? 'Save fine' : 'Record fine' }}</button>
         @if(!($finesArea ?? false) && $editing)<a href="{{ $administrationRoute('utilities.student-fines', array_filter(['status' => $status, 'q' => $search])) }}">Cancel editing</a>@endif
     </div>
 </form>

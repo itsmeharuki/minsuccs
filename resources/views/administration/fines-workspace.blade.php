@@ -49,7 +49,7 @@
     </div>
     <dialog id="fine-dialog" class="staff-modal fines-entry" aria-labelledby="fine-form" aria-describedby="fine-modal-description" data-staff-dialog data-return-url="{{ $fineReturnUrl }}" @if($editing || $errors->any() || request()->boolean('create')) open data-auto-open @endif>
         <div class="staff-modal-heading">
-            <div><p class="fines-eyebrow">{{ $editing ? 'Update record' : 'New record' }}</p><h2 id="fine-form">{{ $editing ? 'Edit fine' : 'Record a fine' }}</h2><p id="fine-modal-description">{{ $editing ? 'Update the details or change the status.' : 'Enter the student number and fine details.' }}</p></div>
+            <div><p class="fines-eyebrow">{{ $editing ? 'Update record' : 'New record' }}</p><h2 id="fine-form">{{ $editing ? 'Edit fine' : 'Record a fine' }}</h2><p id="fine-modal-description">{{ $editing ? 'Update the details or change the status.' : (auth()->user()->role === 'homeroom_treasurer' ? 'Select a student from your assigned class and enter the fine details.' : 'Enter the student number and fine details.') }}</p></div>
             <a class="staff-modal-close" href="{{ $fineReturnUrl }}" data-close-dialog aria-label="Close fine form">×</a>
         </div>
         <div class="staff-modal-body">

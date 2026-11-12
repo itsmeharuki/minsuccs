@@ -3,7 +3,8 @@
     if (form) {
         const student = form.elements.namedItem("student_number");
         const studentName = form.querySelector("[data-student-name]");
-        const options = Array.from(form.querySelectorAll("datalist option"));
+        const studentHelp = studentName.textContent;
+        const options = Array.from(form.querySelectorAll("option[data-name]"));
         const status = form.elements.namedItem("status");
         const settlement = form.querySelector("[data-settlement]");
         const issued = form.elements.namedItem("issued_on");
@@ -13,9 +14,7 @@
             const match = options.find(
                 (option) => option.value === student.value.trim(),
             );
-            studentName.textContent = match
-                ? match.dataset.name
-                : "Use the student's registered ID number.";
+            studentName.textContent = match ? match.dataset.name : studentHelp;
             studentName.toggleAttribute("data-matched", Boolean(match));
         }
 
@@ -34,6 +33,7 @@
         }
 
         student.addEventListener("input", matchStudent);
+        student.addEventListener("change", matchStudent);
         status.addEventListener("change", () => showSettlement());
         issued.addEventListener("change", setSettlementMinimum);
         form.addEventListener("submit", () => {
@@ -43,7 +43,7 @@
         });
         window.addEventListener("pageshow", () => {
             const button = form.querySelector('button[type="submit"]');
-            button.disabled = false;
+            button.disabled = student.disabled;
             button.textContent = form.querySelector('input[name="_method"]')
                 ? "Save fine"
                 : "Record fine";
