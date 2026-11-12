@@ -105,6 +105,45 @@ class ItsOfficersTest extends TestCase
         }
     }
 
+    public function test_unknown_class_details_can_remain_blank_in_the_cms(): void
+    {
+        $this->admin();
+        $values = $this->values();
+        $values['officers'][0]['year'] = '';
+        $values['officers'][0]['section'] = '';
+        $this->patchJson('/cp/globals/its/variables', $values)->assertSuccessful();
+        $this->get('/its-officers')->assertInertia(fn (Assert $page) => $page
+            ->where('site.officers.items.0.year', '')->where('site.officers.items.0.section', ''));
+    }
+
+    public function test_supplied_roster_import_is_explicit_backed_up_and_survives_initialization(): void
+    {
+        Storage::fake('local');
+        $previous = GlobalSet::findByHandle('its')->in('default')->data()->all();
+        $this->artisan('ccs:import-its-officers')->assertExitCode(1);
+        $this->assertSame($previous, GlobalSet::findByHandle('its')->in('default')->data()->all());
+        $this->artisan('ccs:import-its-officers', ['--replace' => true])->assertExitCode(0);
+        $this->get('/its-officers')->assertInertia(fn (Assert $page) => $page
+            ->has('site.officers.items', 22)->where('site.officers.sample', false)
+            ->where('site.officers.items.0.name', 'Jay Mark Magbanua')
+            ->where('site.officers.items.0.year', '')->where('site.officers.items.0.section', '')
+            ->where('site.officers.items.0.photo.url', '/storage/editorial/officers/supplied/jay-mark-magbanua.webp')
+            ->where('site.officers.items.12.year', 'Year 3')->where('site.officers.items.12.section', 'F1')
+            ->where('site.officers.items.21.position', 'Adviser')
+            ->missing('site.officers.items.0.source')->missing('site.officers.items.0.sourceIndex'));
+        $backups = Storage::disk('local')->allFiles('its-imports');
+        $this->assertCount(1, $backups);
+        $this->assertSame($previous, json_decode(Storage::disk('local')->get($backups[0]), true));
+        $variables = GlobalSet::findByHandle('its')->in('default');
+        $rows = $variables->get('officers');
+        $rows[0]['name'] = 'Owner edited name';
+        $variables->set('officers', $rows)->set('enabled', false)->saveQuietly();
+        Artisan::call('ccs:initialize-website');
+        $this->assertSame('Owner edited name', GlobalSet::findByHandle('its')->in('default')->get('officers')[0]['name']);
+        $this->assertFalse(GlobalSet::findByHandle('its')->in('default')->get('enabled'));
+        $this->assertDatabaseCount('users', 0);
+    }
+
     public function test_missing_global_and_untrusted_imported_rows_fail_safely(): void
     {
         $variables = GlobalSet::findByHandle('its')->in('default');

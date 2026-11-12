@@ -128,8 +128,8 @@ class StatamicServiceProvider extends ServiceProvider
                 Validator::make($data, [
                     'enabled' => 'required|boolean', 'sample' => 'required|boolean', 'heading' => 'required|string|max:180',
                     'officers' => 'nullable|array|max:100', 'officers.*.name' => 'required|string|max:120',
-                    'officers.*.position' => 'required|string|max:100', 'officers.*.year' => 'required|string|max:40',
-                    'officers.*.section' => 'required|string|max:40',
+                    'officers.*.position' => 'required|string|max:100', 'officers.*.year' => 'nullable|string|max:40',
+                    'officers.*.section' => 'nullable|string|max:40',
                     'officers.*.photo' => ['nullable', function ($attribute, $value, $fail) {
                         if (! app(EditorialImages::class)->find($value)) {
                             $fail('Select an uploaded website image.');

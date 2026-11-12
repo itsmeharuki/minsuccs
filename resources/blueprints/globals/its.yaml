@@ -92,10 +92,11 @@
                       "type": "text",
                       "display": "Year",
                       "validate": [
-                        "required",
+                        "nullable",
                         "string",
                         "max:40"
-                      ]
+                      ],
+                      "instructions": "Leave blank when not supplied. Do not use placeholder class details."
                     }
                   },
                   {
@@ -104,10 +105,11 @@
                       "type": "text",
                       "display": "Section",
                       "validate": [
-                        "required",
+                        "nullable",
                         "string",
                         "max:40"
-                      ]
+                      ],
+                      "instructions": "Leave blank when not supplied. Do not use placeholder class details."
                     }
                   }
                 ]

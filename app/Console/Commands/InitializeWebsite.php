@@ -32,6 +32,13 @@ class InitializeWebsite extends Command
             }
             AssetContainer::find('ccs_media')->contents()->add($path)->save();
         }
+        foreach (glob(resource_path('officers/supplied/*.webp')) as $source) {
+            $path = 'officers/supplied/'.basename($source);
+            if (! Storage::disk('editorial')->exists($path)) {
+                Storage::disk('editorial')->put($path, file_get_contents($source));
+            }
+            AssetContainer::find('ccs_media')->contents()->add($path)->save();
+        }
         if (! GlobalSet::findByHandle('its')) {
             // Existing installations keep shared content when code is deployed.
             // Seed this new directory once; never overwrite edits or an empty list.

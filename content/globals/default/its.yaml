@@ -1,77 +1,136 @@
-{
-  "enabled": true,
-  "heading": "Information Technology Society officers",
-  "sample": true,
-  "officers": [
-    {
-      "name": "Sample Officer 01",
-      "year": "Year 3",
-      "section": "F1",
-      "position": "President",
-      "photo": "officers/sample-1.png"
-    },
-    {
-      "name": "Sample Officer 02",
-      "year": "Year 3",
-      "section": "F2",
-      "position": "Vice president",
-      "photo": "officers/sample-2.png"
-    },
-    {
-      "name": "Sample Officer 03",
-      "year": "Year 3",
-      "section": "F1",
-      "position": "Secretary",
-      "photo": "officers/sample-3.png"
-    },
-    {
-      "name": "Sample Officer 04",
-      "year": "Year 3",
-      "section": "F2",
-      "position": "Assistant secretary",
-      "photo": "officers/sample-4.png"
-    },
-    {
-      "name": "Sample Officer 05",
-      "year": "Year 3",
-      "section": "F1",
-      "position": "Treasurer",
-      "photo": "officers/sample-5.png"
-    },
-    {
-      "name": "Sample Officer 06",
-      "year": "Year 3",
-      "section": "F2",
-      "position": "Auditor",
-      "photo": "officers/sample-6.png"
-    },
-    {
-      "name": "Sample Officer 07",
-      "year": "Year 3",
-      "section": "F1",
-      "position": "Public relations officer",
-      "photo": "officers/sample-7.png"
-    },
-    {
-      "name": "Sample Officer 08",
-      "year": "Year 2",
-      "section": "F2",
-      "position": "Business manager",
-      "photo": "officers/sample-8.png"
-    },
-    {
-      "name": "Sample Officer 09",
-      "year": "Year 3",
-      "section": "F1",
-      "position": "Third-year representative",
-      "photo": "officers/sample-9.png"
-    },
-    {
-      "name": "Sample Officer 10",
-      "year": "Year 1",
-      "section": "F2",
-      "position": "First-year representative",
-      "photo": "officers/sample-10.png"
-    }
-  ]
-}
+enabled: true
+heading: 'Information Technology Society officers'
+sample: false
+officers:
+  -
+    name: 'Jay Mark Magbanua'
+    position: President
+    year: ''
+    section: ''
+    photo: officers/supplied/jay-mark-magbanua.webp
+  -
+    name: 'Keizy Aala'
+    position: 'Vice president'
+    year: ''
+    section: ''
+    photo: officers/supplied/keizy-aala.webp
+  -
+    name: 'Regine Mendoza'
+    position: Secretary
+    year: ''
+    section: ''
+    photo: officers/supplied/regine-mendoza.webp
+  -
+    name: 'Zyreen Mae Castillo'
+    position: Treasurer
+    year: ''
+    section: ''
+    photo: officers/supplied/zyreen-mae-castillo.webp
+  -
+    name: 'Betty Mae Inao'
+    position: Auditor
+    year: ''
+    section: ''
+    photo: officers/supplied/betty-mae-inao.webp
+  -
+    name: 'Jeremiah Tabaday'
+    position: 'Public information officer'
+    year: ''
+    section: ''
+    photo: officers/supplied/jeremiah-tabaday.webp
+  -
+    name: 'Jorejen May Marasigan'
+    position: 'Business manager'
+    year: ''
+    section: ''
+    photo: officers/supplied/jorejen-may-marasigan.webp
+  -
+    name: 'John Michael Giliado'
+    position: 'Business manager'
+    year: ''
+    section: ''
+    photo: officers/supplied/john-michael-giliado.webp
+  -
+    name: 'Reymart Vedaño'
+    position: Sentinel
+    year: ''
+    section: ''
+    photo: officers/supplied/reymart-vedano.webp
+  -
+    name: 'Jed Chrixtian Osapdin'
+    position: Sentinel
+    year: ''
+    section: ''
+    photo: officers/supplied/jed-chrixtian-osapdin.webp
+  -
+    name: 'Hanz Gian Gines'
+    position: 'Mr. Information Technology'
+    year: ''
+    section: ''
+    photo: officers/supplied/hanz-gian-gines.webp
+  -
+    name: 'Angelica Resorecion'
+    position: 'Ms. Information Technology'
+    year: ''
+    section: ''
+    photo: officers/supplied/angelica-resorecion.webp
+  -
+    name: 'Bea Mae Inao'
+    position: 'Third-year representative'
+    year: 'Year 3'
+    section: F1
+    photo: officers/supplied/bea-mae-inao.webp
+  -
+    name: 'Iverson Alutang'
+    position: 'Third-year representative'
+    year: 'Year 3'
+    section: F2
+    photo: officers/supplied/iverson-alutang.webp
+  -
+    name: 'Jenalyn Mendoza'
+    position: 'Third-year representative'
+    year: 'Year 3'
+    section: F3
+    photo: officers/supplied/jenalyn-mendoza.webp
+  -
+    name: 'Christian Lian'
+    position: 'Second-year representative'
+    year: 'Year 2'
+    section: F1
+    photo: officers/supplied/christian-lian.webp
+  -
+    name: 'Shann Marc Mendoza'
+    position: 'Second-year representative'
+    year: 'Year 2'
+    section: F2
+    photo: officers/supplied/shann-marc-mendoza.webp
+  -
+    name: 'Jan Aizelle Gandia'
+    position: 'First-year representative'
+    year: 'Year 1'
+    section: F1
+    photo: officers/supplied/jan-aizelle-gandia.webp
+  -
+    name: 'Ioramm Andrew Dalire'
+    position: 'First-year representative'
+    year: 'Year 1'
+    section: F2
+    photo: officers/supplied/ioramm-andrew-dalire.webp
+  -
+    name: 'Alexis Sarabia'
+    position: 'First-year representative'
+    year: 'Year 1'
+    section: F3
+    photo: officers/supplied/alexis-sarabia.webp
+  -
+    name: 'Steve Lawrence Villanueva'
+    position: 'First-year representative'
+    year: 'Year 1'
+    section: F4
+    photo: officers/supplied/steve-lawrence-villanueva.webp
+  -
+    name: 'Anthony Villena'
+    position: Adviser
+    year: ''
+    section: ''
+    photo: officers/supplied/anthony-villena.webp

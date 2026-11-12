@@ -1,0 +1,203 @@
+{
+    "source": "docs/itsofficers",
+    "officers": [
+        {
+            "sourceIndex": 8,
+            "source": "789347914_1610627784190576_2604060509402631159_n.jpg",
+            "name": "Jay Mark Magbanua",
+            "position": "President",
+            "year": "",
+            "section": "",
+            "photo": "officers/supplied/jay-mark-magbanua.webp"
+        },
+        {
+            "sourceIndex": 11,
+            "source": "789594479_1610627787523909_970008884635157202_n.jpg",
+            "name": "Keizy Aala",
+            "position": "Vice president",
+            "year": "",
+            "section": "",
+            "photo": "officers/supplied/keizy-aala.webp"
+        },
+        {
+            "sourceIndex": 7,
+            "source": "789250682_1610627790857242_3637608273286918683_n.jpg",
+            "name": "Regine Mendoza",
+            "position": "Secretary",
+            "year": "",
+            "section": "",
+            "photo": "officers/supplied/regine-mendoza.webp"
+        },
+        {
+            "sourceIndex": 17,
+            "source": "790505803_1610627880857233_7481007988310156158_n.jpg",
+            "name": "Zyreen Mae Castillo",
+            "position": "Treasurer",
+            "year": "",
+            "section": "",
+            "photo": "officers/supplied/zyreen-mae-castillo.webp"
+        },
+        {
+            "sourceIndex": 15,
+            "source": "790317958_1610627854190569_3751671408225507104_n.jpg",
+            "name": "Betty Mae Inao",
+            "position": "Auditor",
+            "year": "",
+            "section": "",
+            "photo": "officers/supplied/betty-mae-inao.webp"
+        },
+        {
+            "sourceIndex": 3,
+            "source": "788213047_1610627997523888_3519691808068297743_n.jpg",
+            "name": "Jeremiah Tabaday",
+            "position": "Public information officer",
+            "year": "",
+            "section": "",
+            "photo": "officers/supplied/jeremiah-tabaday.webp"
+        },
+        {
+            "sourceIndex": 12,
+            "source": "789844073_1610729440847077_4453921534566456646_n.jpg",
+            "name": "Jorejen May Marasigan",
+            "position": "Business manager",
+            "year": "",
+            "section": "",
+            "photo": "officers/supplied/jorejen-may-marasigan.webp"
+        },
+        {
+            "sourceIndex": 16,
+            "source": "790317968_1610627967523891_2113340475557751583_n.jpg",
+            "name": "John Michael Giliado",
+            "position": "Business manager",
+            "year": "",
+            "section": "",
+            "photo": "officers/supplied/john-michael-giliado.webp"
+        },
+        {
+            "sourceIndex": 4,
+            "source": "788640043_1610628177523870_375899846260404390_n.jpg",
+            "name": "Reymart Vedaño",
+            "position": "Sentinel",
+            "year": "",
+            "section": "",
+            "photo": "officers/supplied/reymart-vedano.webp"
+        },
+        {
+            "sourceIndex": 21,
+            "source": "790650904_1610628007523887_5464844721036763590_n.jpg",
+            "name": "Jed Chrixtian Osapdin",
+            "position": "Sentinel",
+            "year": "",
+            "section": "",
+            "photo": "officers/supplied/jed-chrixtian-osapdin.webp"
+        },
+        {
+            "sourceIndex": 1,
+            "source": "787904017_1610628627523825_3758297953725564481_n.jpg",
+            "name": "Hanz Gian Gines",
+            "position": "Mr. Information Technology",
+            "year": "",
+            "section": "",
+            "photo": "officers/supplied/hanz-gian-gines.webp"
+        },
+        {
+            "sourceIndex": 9,
+            "source": "789424939_1610628677523820_7056958461865545564_n.jpg",
+            "name": "Angelica Resorecion",
+            "position": "Ms. Information Technology",
+            "year": "",
+            "section": "",
+            "photo": "officers/supplied/angelica-resorecion.webp"
+        },
+        {
+            "sourceIndex": 2,
+            "source": "787993122_1610628504190504_5281685470661597387_n.jpg",
+            "name": "Bea Mae Inao",
+            "position": "Third-year representative",
+            "year": "Year 3",
+            "section": "F1",
+            "photo": "officers/supplied/bea-mae-inao.webp"
+        },
+        {
+            "sourceIndex": 13,
+            "source": "789925135_1610628527523835_8442650842536710337_n.jpg",
+            "name": "Iverson Alutang",
+            "position": "Third-year representative",
+            "year": "Year 3",
+            "section": "F2",
+            "photo": "officers/supplied/iverson-alutang.webp"
+        },
+        {
+            "sourceIndex": 20,
+            "source": "790591137_1610730067513681_7929725731114329444_n.jpg",
+            "name": "Jenalyn Mendoza",
+            "position": "Third-year representative",
+            "year": "Year 3",
+            "section": "F3",
+            "photo": "officers/supplied/jenalyn-mendoza.webp"
+        },
+        {
+            "sourceIndex": 14,
+            "source": "790226011_1610628357523852_2608711392563628164_n.jpg",
+            "name": "Christian Lian",
+            "position": "Second-year representative",
+            "year": "Year 2",
+            "section": "F1",
+            "photo": "officers/supplied/christian-lian.webp"
+        },
+        {
+            "sourceIndex": 6,
+            "source": "788764931_1610628377523850_5514766215661398975_n.jpg",
+            "name": "Shann Marc Mendoza",
+            "position": "Second-year representative",
+            "year": "Year 2",
+            "section": "F2",
+            "photo": "officers/supplied/shann-marc-mendoza.webp"
+        },
+        {
+            "sourceIndex": 22,
+            "source": "790650904_1610628220857199_761233226321447516_n.jpg",
+            "name": "Jan Aizelle Gandia",
+            "position": "First-year representative",
+            "year": "Year 1",
+            "section": "F1",
+            "photo": "officers/supplied/jan-aizelle-gandia.webp"
+        },
+        {
+            "sourceIndex": 18,
+            "source": "790505805_1610628204190534_4758750318327266909_n.jpg",
+            "name": "Ioramm Andrew Dalire",
+            "position": "First-year representative",
+            "year": "Year 1",
+            "section": "F2",
+            "photo": "officers/supplied/ioramm-andrew-dalire.webp"
+        },
+        {
+            "sourceIndex": 10,
+            "source": "789581063_1610628280857193_3470408629148900606_n.jpg",
+            "name": "Alexis Sarabia",
+            "position": "First-year representative",
+            "year": "Year 1",
+            "section": "F3",
+            "photo": "officers/supplied/alexis-sarabia.webp"
+        },
+        {
+            "sourceIndex": 19,
+            "source": "790591123_1610628324190522_5366304688359011448_n.jpg",
+            "name": "Steve Lawrence Villanueva",
+            "position": "First-year representative",
+            "year": "Year 1",
+            "section": "F4",
+            "photo": "officers/supplied/steve-lawrence-villanueva.webp"
+        },
+        {
+            "sourceIndex": 5,
+            "source": "788705143_1610628654190489_6008513493290216597_n.jpg",
+            "name": "Anthony Villena",
+            "position": "Adviser",
+            "year": "",
+            "section": "",
+            "photo": "officers/supplied/anthony-villena.webp"
+        }
+    ]
+}
