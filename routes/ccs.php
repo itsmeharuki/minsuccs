@@ -24,7 +24,7 @@ Route::get('/its-officers', [SiteController::class, 'officers'])->name('its-offi
 foreach (['about', 'contact', 'privacy', 'accessibility'] as $slug) {
     Route::get('/'.$slug, [SiteController::class, 'page'])->defaults('slug', $slug);
 }
-$kinds = 'programs|faculty|announcements|news|events|gallery';
+$kinds = 'programs|faculty|announcements|news|events|gallery|research-extension';
 Route::get('/{kind}', [SiteController::class, 'listing'])->where('kind', $kinds);
 Route::get('/{kind}/{slug}', [SiteController::class, 'detail'])->where('kind', $kinds);
 Route::middleware('guest')->group(function () {

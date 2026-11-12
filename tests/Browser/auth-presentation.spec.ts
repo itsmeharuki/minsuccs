@@ -158,13 +158,18 @@ test("account forms remain readable and usable on narrow screens", async ({
     expect(errors).toEqual([]);
 });
 
-test("homepage hero keeps its composition with larger readable text and photo", async ({
+test("homepage hero keeps the desktop portrait and hides it on phones", async ({
     page,
 }, info) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.route("https://connect.facebook.net/**", (route) =>
+        route.abort(),
+    );
+    await page.route("https://www.facebook.com/**", (route) => route.abort());
     await page.goto("/");
     const hero = page.locator(".home-hero");
     const heading = hero.locator("h1");
+    await expect(heading).toBeVisible();
     expect(
         await heading.evaluate((el) =>
             parseFloat(getComputedStyle(el).fontSize),
@@ -185,8 +190,11 @@ test("homepage hero keeps its composition with larger readable text and photo", 
         expect(photo!.x).toBeGreaterThanOrEqual(text!.x + text!.width);
         expect(photo!.width).toBeGreaterThan(500);
     } else {
-        expect(photo!.y).toBeGreaterThanOrEqual(text!.y + text!.height - 1);
-        expect(photo!.width).toBeGreaterThan(page.viewportSize()!.width * 0.85);
+        await expect(hero.locator(".home-hero-portrait")).toBeHidden();
+        expect(photo).toBeNull();
+        expect((await hero.boundingBox())!.height).toBeLessThan(
+            text!.height + 24,
+        );
     }
     expect(
         await page.evaluate(

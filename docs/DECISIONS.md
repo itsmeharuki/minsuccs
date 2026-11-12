@@ -837,3 +837,51 @@ Validation: production TypeScript/Vite build and formatting/diff checks passed. 
 The owner requested much larger cards on laptops while retaining mobile sizing. Only breakpoints at 1024px and wider change: regular portraits are 112px, President 144px and Vice president 128px, with 16px names and 12px role/class text. Tiers use five, six or eight cards across as width grows. The connected tree and full portraits remain; the page scrolls vertically to accommodate the larger roster. Earlier single-viewport fitting is superseded by this readability preference. All sizing below 1024px is preserved, including 72px mobile portraits and 14px names. CMS fields, content, roles and private academic records remain unchanged.
 
 Validation: production TypeScript/Vite build, Prettier and diff checks passed. Six isolated hierarchy/supplied-roster browser cases passed across desktop, 390px and 320px. Laptop checks at 1024px, 1280px, 1366px, 1440px and 1600px confirmed the enlarged portrait/name sizes and no horizontal overflow. Mobile checks confirmed the existing 72px portraits and 14px names, with all 22 images loading and CMS roster saving intact. Laptop screenshot reviewed.
+
+## Public Research and Extension activities (2026-11-12)
+
+The owner requested a Research and Extension page with native CMS management, supplying the Project KUL-AI photo and the title Knowledge and Understanding of AI Tools and Their Uses. The research-extension Statamic collection owns public activity reports, optional Research/Extension type, cover and additional images, optional date conducted/venue, text and publication controls. Existing application-owned PageReader/ContentData boundaries provide listing/search/pagination and detail routes. Draft, scheduled, expired and archived records use the existing server publication filters; only the CMS admin can write. Academic/student records remain separate.
+
+Website initialization installs the supplied photo and initializes the intro/sample and navigation link once using an independent marker. Existing entries (including drafts), image replacements, changed navigation and deliberate deletions survive later initialization. Release time is publication metadata; the activity's unknown date and venue remain empty. The original supplied photo remains in resources/research-extension. Shared public navigation uses the mobile drawer below 1440px so the additional link fits, with a wider desktop navbar. CMS navigation labels and the page introduction remain editable.
+
+Initialization also refreshes a stale Stache on first installation and merges the new navbar link into the actual saved settings file. A regression check covers direct file edits made after settings were cached. The existing local CMS settings were restored after this issue was found during verification.
+
+Validation: production TypeScript/Vite build, scoped Pint, Prettier and diff checks passed. Focused backend runs cover five ResearchExtensionTest cases, native collection CRUD across all eight collections, CMS navigation/content/media and database-free public access. The final five dedicated feature tests passed with 158 assertions. Three isolated browser checks passed at desktop, 390px and 320px, covering navigation, the supplied image, detail view, search, native admin creation/deletion and horizontal overflow. Desktop/phone screenshots reviewed; local content initialized. No remote push or deployment is included.
+
+## Project KUL-AI sample cover in Docker (2026-11-12)
+
+The owner attached the same photo again and requested it in the sample data. Its checksum matches the retained original. Restored only the missing image reference on the locally edited Project KUL-AI entry, preserving the owner's title and other edits. Installed the supplied asset in Docker's separate media volume and corrected ownership of that new media folder for the web user. Docker listing, detail and image requests returned 200 with the expected image reference; no code or database changes were needed.
+
+## Owner-supplied About CCS copy (2026-11-12)
+
+Replaced the About page placeholder with the owner's Program Objectives (four numbered objectives), Program Goal, College Mission and College Vision in the supplied order and wording. The native CMS body field remains the editorial source; its summary describes the new content. Updated resources/content-defaults.json for fresh installations without changing initialization's preservation of existing entries. Docker /about returned 200, with public body text matching the seed copy exactly and all four objectives present. Content-only update; native CMS roles and academic privacy remain unchanged.
+
+## Hide the homepage portrait on phones (2026-11-12)
+
+The owner requested removing the foreground student photograph in mobile view. app.css hides the portrait frame below 768px, allowing the hero to end after its text and actions without an empty image row. Tablet/desktop presentation and the supplied campus background remain; the CMS-selected portrait is retained for larger viewports. Updated existing hero/polish browser expectations for the mobile visibility change. No content, role or academic privacy changes.
+
+Validation: production TypeScript/Vite build and diff checks passed. Three isolated hero browser checks passed at 1440px, 390px and 320px, confirming the desktop portrait remains visible, mobile portraits have no layout space, action links remain available and there is no horizontal overflow. Mobile screenshot reviewed.
+
+## Restore homepage portrait sizing (2026-11-12)
+
+The owner reported that the homepage student photograph was zoomed in and requested its original sizing. Removed the 1.12 image transform and restored the earlier desktop column ratio of 1:1.15 and 40rem portrait width limit. The original photograph, campus background, gradient blend and existing phone visibility remain. Only presentation changes; native Statamic ownership, content boundaries and academic privacy are preserved.
+
+Validation: production TypeScript/Vite build and diff checks passed. Standalone checks using the built stylesheet passed at 1440px, 1024px, 768px, 390px and 320px, confirming no image scaling, matching frame/image widths, retained phone hiding and no horizontal overflow. The live Docker/Vite preview loaded inconsistently and timed out, so a complete live-page browser pass is not claimed.
+
+## Final project paper from the supplied course guide (2026-11-12)
+
+Prepared a 35-page project paper in docs/paper using the seven-page FINAL PROJECT REQUIREMENTS.pdf, current routes/services/migrations and dated verification records. Deliverables include editable DOCX, fixed PDF, source manuscript, ten design/wireframe figures and a guide-coverage matrix. The revenue model and financial figures are explicitly proposed assumptions; no billing, live-delivery, survey, performance or institutional-acceptance result is fabricated. Five authenticated roles and the retirement of the grade interface match the current implementation. Title-page authors come from README; instructor and submission date remain marked for completion.
+
+Validation: the PDF has 35 pages with all section headings in their expected positions and ten figure captions. Print-source measurements found no vertical or horizontal overflow. Selected full pages and contact sheets were reviewed; the DOCX XML is valid and contains 17 tables, 11 embedded images and separate front/main numbering sections. Application dependencies and runtime files were not changed; generator packages are isolated in ignored testing storage. No application tests, pushes or deployments were needed for this documentation task.
+
+## Actual UI screenshots in the SIA presentation (2026-11-12)
+
+Owner requested the PPT UI match the actual website. Replaced the interface schematic with three screenshot slides for public desktop/mobile, student overview and native CMS overview, increasing the local deck/PDF from 16 to 18 slides. Captures render the current application without reconstructing controls; protected screens use isolated synthetic accounts and no real student records. Images retain original proportions and are embedded byte-for-byte. Screenshot provenance and validation are in docs/presentation/screenshots. The prior cloud Canva copy is separate and unchanged.
+
+Validation: the production frontend build and isolated capture passed. Installed Microsoft PowerPoint opened the updated deck and exported an 18-page PDF; all slides were rendered and the UI slides visually reviewed. Four embedded image hashes match the original captures. Source syntax, formatting and diff checks passed. No application UI, live account, database, push or deployment changes were required.
+
+## Modern bullet-form Canva presentation (2026-11-12)
+
+Redesigned the 18-slide SIA deck with larger headings, consistent spacing, concise native bullet paragraphs and the CCS palette. Architecture and data-flow diagrams retain their visual structure. All four actual application screenshots are embedded unchanged and retain their proportions. Authors follow the owner's latest Canva title-slide edits: Jeremie Bacay and Harry Olores. The revision is a separate Canva design (DAHat3Q6Qdo), preserving the earlier copy. Editable PowerPoint, PDF, contact sheet, generator and validation record are in docs/presentation under MinSU_CCS_SIA_Modern.
+
+Validation: installed PowerPoint exported all 18 slides; all-slide renders and selected full slides were reviewed and crowded bullet spacing corrected. Native bullet XML and all four screenshot hashes passed verification. Canva import confirmed 18 pages; selected imported text, author names and page previews were checked. No runtime application changes, full application test run, push or deployment were needed.

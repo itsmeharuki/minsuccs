@@ -314,7 +314,7 @@ class CcsFoundationTest extends TestCase
             $this->get('/cp/collections/'.$kind.'/entries')->assertOk();
             $this->postJson('/cp/collections/'.$kind.'/entries/default', $this->payload(['_blueprint' => $kind, 'slug' => 'synthetic-'.$kind, 'starts_at' => $kind === 'events' ? now()->addDay()->utc()->format('Y-m-d\TH:i:s.v\Z') : null]))->assertSuccessful();
         }
-        $this->assertCount(7, Entry::all());
+        $this->assertCount(count(config('ccs_content.kinds')), Entry::all());
         $this->assertDatabaseCount('editorial_records', 0);
     }
 

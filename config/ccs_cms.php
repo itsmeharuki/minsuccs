@@ -9,6 +9,7 @@ return [
         'news' => ['label' => 'News', 'description' => 'College news and updates.'],
         'events' => ['label' => 'Events', 'description' => 'Event dates, venues and details.'],
         'gallery' => ['label' => 'Gallery', 'description' => 'Published gallery entries.'],
+        'research-extension' => ['label' => 'Research & Extension', 'description' => 'Research and extension activities, photos and reports.'],
     ],
     'student_tools' => [
         'student-approvals' => ['label' => 'Student approvals', 'description' => 'Review verified student registrations.'],

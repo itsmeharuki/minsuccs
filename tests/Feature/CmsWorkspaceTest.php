@@ -34,8 +34,8 @@ class CmsWorkspaceTest extends TestCase
         $response = $this->get('/cp/utilities/college-overview', ['X-Inertia' => 'true'])->assertOk();
         $sections = collect($response->json('props._statamic.nav'));
         $items = $sections->flatMap(fn ($section) => $section['items']);
-        $this->assertCount(15, $items);
-        $this->assertEqualsCanonicalizing(['Overview', 'About & pages', 'Programs', 'Faculty', 'Announcements', 'News', 'Events', 'Gallery', 'Website settings', 'ITS officers', 'Student approvals', 'Student directory', 'Student fines', 'Account settings', 'App & notifications'], $items->pluck('display')->all());
+        $this->assertCount(16, $items);
+        $this->assertEqualsCanonicalizing(['Overview', 'About & pages', 'Programs', 'Faculty', 'Announcements', 'News', 'Events', 'Gallery', 'Research & Extension', 'Website settings', 'ITS officers', 'Student approvals', 'Student directory', 'Student fines', 'Account settings', 'App & notifications'], $items->pluck('display')->all());
         $this->assertContains(url('/notifications'), $items->pluck('url')->all());
         foreach (array_keys(config('ccs_cms.collections')) as $handle) {
             $this->assertContains(cp_route('collections.show', $handle), $items->pluck('url')->all());

@@ -8,6 +8,8 @@ use Illuminate\Support\Str;
 use Statamic\Facades\AssetContainer;
 use Statamic\Facades\Entry;
 use Statamic\Facades\GlobalSet;
+use Statamic\Facades\Stache;
+use Symfony\Component\Yaml\Yaml;
 
 class InitializeWebsite extends Command
 {
@@ -17,6 +19,10 @@ class InitializeWebsite extends Command
 
     public function handle(): int
     {
+        // New collections must be discovered even when an older deployment cached the Stache.
+        if (! is_file(rtrim(config('ccs_content.collections_path'), '/\\').'/.research-extension-initialized')) {
+            Stache::clear();
+        }
         foreach (['ccs-logo' => 'ccs-logo-512', 'school-seal' => 'school-seal-512', 'campus' => 'campus-1920', 'dean' => 'dean-800', 'ccs-models' => 'ccs-models-800'] as $name => $source) {
             $path = 'identity/'.$name.'.webp';
             if (! Storage::disk('editorial')->exists($path)) {
@@ -25,6 +31,7 @@ class InitializeWebsite extends Command
             AssetContainer::find('ccs_media')->contents()->add($path)->save();
         }
         $marker = rtrim(config('ccs_content.collections_path'), '/\\').'/.website-initialized';
+        $this->initializeResearchExtension();
         foreach (glob(resource_path('officers/*.png')) as $source) {
             $path = 'officers/'.basename($source);
             if (! Storage::disk('editorial')->exists($path)) {
@@ -61,5 +68,34 @@ class InitializeWebsite extends Command
         $this->info('Website content initialized. Existing entries and image files were preserved.');
 
         return self::SUCCESS;
+    }
+
+    private function initializeResearchExtension(): void
+    {
+        $photo = 'research-extension/project-kul-ai.webp';
+        if (! Storage::disk('editorial')->exists($photo)) {
+            Storage::disk('editorial')->put($photo, file_get_contents(resource_path($photo)));
+        }
+        AssetContainer::find('ccs_media')->contents()->add($photo)->save();
+        $marker = rtrim(config('ccs_content.collections_path'), '/\\').'/.research-extension-initialized';
+        if (is_file($marker)) {
+            return;
+        }
+        $defaults = json_decode(file_get_contents(resource_path('research-extension/defaults.json')), true, flags: JSON_THROW_ON_ERROR);
+        foreach ([['pages', 'research-extension', 'intro'], ['research-extension', 'project-kul-ai', 'activity']] as [$kind, $slug, $key]) {
+            if (! Entry::query()->where('collection', $kind)->where('slug', $slug)->first()) {
+                Entry::make()->id((string) Str::uuid())->collection($kind)->slug($slug)->published(true)
+                    ->data([...$defaults[$key], 'audience' => 'public', 'is_archived' => false, 'released_at' => now()->format('Y-m-d H:i:s')])->save();
+            }
+        }
+        if (($site = GlobalSet::findByHandle('site')?->in('default')) && is_file($site->path())) {
+            // Merge into the actual owner file, including edits newer than cached settings.
+            $site->data(Yaml::parseFile($site->path()));
+            $navigation = $site->get('navigation') ?? [];
+            if (! collect($navigation)->contains('url', '/research-extension')) {
+                $site->set('navigation', [...$navigation, ['label' => 'Research & Extension', 'url' => '/research-extension']])->save();
+            }
+        }
+        file_put_contents($marker, now()->toIso8601String());
     }
 }

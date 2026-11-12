@@ -116,3 +116,15 @@ The public ITS page uses a compact grid: leadership appears first, followed by o
 Owner clarification: the compact ITS display retains the original connected leadership tree, centered President/Vice president and portrait-above-text cards. The flat-grid note above is superseded. Cards wrap within their position tier as screen width or roster size changes.
 
 Laptop/desktop officer portraits and text are enlarged from 1024px; the full tree scrolls vertically. Phone card sizes remain unchanged.
+
+## Research and Extension
+
+Open CMS > Website content > Research & Extension to add/edit/delete activities. Select Research or Extension; enter title, summary and body; choose a cover and optional additional photos. Date conducted and venue are optional. Use Publication to schedule release, expire or archive an entry, and save as draft or publish. Only released, unarchived public entries appear at /research-extension; visitors can search and open each report.
+
+Edit the page heading, summary and introduction in About & pages > Research & Extension. Edit the navbar link in Website settings > Navigation. Website initialization installs the supplied Project KUL-AI photo, intro, sample entry and link once. Later initialization preserves edits, hidden/deleted entries and navigation changes. The local marker is content/collections/.research-extension-initialized. Project KUL-AI's activity date and venue were not supplied, so they remain blank.
+
+Docker stores editorial media in its own storage volume. After adding supplied sample assets, install them with docker compose exec --user www-data app php artisan ccs:initialize-website. Running as the web user keeps new image folders and their Statamic metadata writable. Selecting or removing a cover in the CMS controls whether it appears on the sample entry.
+
+The About CCS page contains the owner-supplied Program Objectives, Program Goal, College Mission and College Vision. Edit these sections in CMS > About & pages > About CCS > Body. The plain-text body preserves heading and numbered-objective line breaks. Fresh installation defaults include the same copy.
+
+The homepage foreground student portrait is hidden below 768px. The chosen CMS photo remains visible on tablet/desktop; mobile keeps the text, action buttons and campus background.

@@ -25,6 +25,9 @@ final class EditorialLifecycle
             abort_unless($actor->isAdministrator(), 403);
         }
         $data = $entry->data()->all();
+        if ($entry->collectionHandle() === 'research-extension') {
+            Validator::make($data, ['activity_type' => 'nullable|in:research,extension'])->validate();
+        }
         foreach (['body', 'summary'] as $field) {
             if (isset($data[$field]) && is_string($data[$field])) {
                 $data[$field] = trim(strip_tags($data[$field]));

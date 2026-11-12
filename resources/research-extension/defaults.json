@@ -1,0 +1,15 @@
+{
+    "intro": {
+        "title": "Research & Extension",
+        "summary": "Research and extension activities of the College of Computer Studies.",
+        "body": "Explore the college's research and extension projects and activities."
+    },
+    "activity": {
+        "title": "PROJECT KUL-AI",
+        "activity_type": "extension",
+        "summary": "Knowledge and Understanding of AI Tools and Their Uses.",
+        "body": "PROJECT KUL-AI\n\nKnowledge and Understanding of AI Tools and Their Uses.",
+        "image": "research-extension/project-kul-ai.webp",
+        "image_alt": "Participants during a Project KUL-AI session."
+    }
+}

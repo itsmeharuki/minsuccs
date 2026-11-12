@@ -37,7 +37,7 @@ final class StatamicContentReader implements AnnouncementReader, EventReader, Me
         $images = app(EditorialImages::class);
         $gallery = collect($entry->get('images') ?? [])->map(fn ($path) => $images->find($path, (string) $entry->get('title')))->filter()->values()->all();
 
-        return new $class($entry->slug(), (string) $entry->get('title'), (string) $entry->get('summary'), (string) $entry->get('body'), $date($entry->get('released_at')), $date($entry->get('starts_at')), $entry->get('venue'), $kind, $images->find($entry->get('image'), (string) $entry->get('title'), $entry->get('image_alt')) ?? ($gallery[0] ?? null), $gallery, $entry->get('position'), $date($entry->get('ends_at')));
+        return new $class($entry->slug(), (string) $entry->get('title'), (string) $entry->get('summary'), (string) $entry->get('body'), $date($entry->get('released_at')), $date($entry->get('starts_at')), $entry->get('venue'), $kind, $images->find($entry->get('image'), (string) $entry->get('title'), $entry->get('image_alt')) ?? ($gallery[0] ?? null), $gallery, $entry->get('position'), $date($entry->get('ends_at')), in_array($entry->get('activity_type'), ['research', 'extension'], true) ? $entry->get('activity_type') : null);
     }
 
     public function find(string $kind, string $slug, string $audience = 'public'): ?ContentData

@@ -435,3 +435,7 @@ The owner requested fitting the supplied roster on screen. The officers page pre
 Owner clarification (2026-11-12): preserve the original centered ITS leadership tree and portrait-above-text card format. Compact dimensions and responsive tier wrapping reduce its height. This supersedes the single flat grid in the preceding presentation update; native CMS fields and dynamic officer counts remain unchanged.
 
 Owner refinement (2026-11-12): laptop/desktop ITS cards and portraits are larger from 1024px, retaining the leadership tree and normal vertical page scrolling. Mobile/tablet sizing below that breakpoint stays unchanged. This supersedes fitting every officer within a single laptop viewport.
+
+## Research and Extension page (2026-11-12)
+
+Owner-approved public /research-extension and /research-extension/{slug} pages show CMS-authored research and extension activities. Native CMS admin manages the dedicated collection, type, photos, report, optional activity date/venue and draft/publication/archive state. Search and pagination reuse the public editorial contract. The supplied Project KUL-AI entry initializes once without guessing activity details or overwriting future CMS edits. Existing roles, academic privacy and editorial separation remain unchanged.

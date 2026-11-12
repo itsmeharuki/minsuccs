@@ -73,8 +73,8 @@ test("public pages, empty states and sign in fit the viewport", async ({
         page.locator(".content-empty .empty-symbol").first(),
     ).toBeHidden();
     const portrait = page.locator(".home-hero-portrait");
-    await expect(portrait).toBeVisible();
-    {
+    if (page.viewportSize()!.width >= 768) {
+        await expect(portrait).toBeVisible();
         await expect(portrait).toHaveCSS("overflow", "hidden");
         await expect(portrait.locator("img")).toHaveCSS(
             "transform",
@@ -105,6 +105,8 @@ test("public pages, empty states and sign in fit the viewport", async ({
             const after = await portrait.boundingBox();
             expect(Math.abs(after!.height - frame!.height)).toBeLessThan(1);
         }
+    } else {
+        await expect(portrait).toBeHidden();
     }
     const menu = page.getByRole("button", {
         name: "Open navigation",

@@ -92,7 +92,7 @@ export default function PublicLayout({
                 <div className="public-navbar container-page flex h-16 items-center justify-between gap-2 sm:gap-4">
                     <Brand />
                     <nav
-                        className="hidden shrink-0 items-center gap-0 lg:flex"
+                        className="hidden shrink-0 items-center gap-0 min-[1440px]:flex"
                         aria-label="Main navigation"
                     >
                         {nav.map(({ label, url: href }) => (
@@ -124,7 +124,7 @@ export default function PublicLayout({
                                 <Button
                                     variant="ghost"
                                     size="icon"
-                                    className="size-11 shrink-0 lg:hidden"
+                                    className="size-11 shrink-0 min-[1440px]:hidden"
                                     aria-label="Open navigation"
                                 >
                                     <Menu className="size-5" />

@@ -33,7 +33,7 @@ class SiteController
     {
         $request->validate(['q' => ['nullable', 'string', 'max:120'], 'page' => ['nullable', 'integer', 'min:1']]);
 
-        return $this->render('public/Listing', ['kind' => $kind, 'records' => $pages->listing($kind, search: $request->string('q')->toString(), page: $request->integer('page', 1)), 'search' => $request->string('q')->toString(), 'introPage' => $pages->find('pages', $kind)]);
+        return $this->render($kind === 'research-extension' ? 'public/ResearchExtension' : 'public/Listing', ['kind' => $kind, 'records' => $pages->listing($kind, search: $request->string('q')->toString(), page: $request->integer('page', 1)), 'search' => $request->string('q')->toString(), 'introPage' => $pages->find('pages', $kind)]);
     }
 
     public function officers(SiteContentReader $site): Response

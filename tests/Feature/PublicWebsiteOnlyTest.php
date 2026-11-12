@@ -14,7 +14,7 @@ class PublicWebsiteOnlyTest extends TestCase
         DB::purge();
         config(['database.connections.sqlite.database' => '/nonexistent/ccs-no-database.sqlite']);
 
-        foreach (['/', '/about', '/programs', '/faculty', '/announcements', '/news', '/events', '/gallery', '/contact'] as $path) {
+        foreach (['/', '/about', '/programs', '/faculty', '/announcements', '/news', '/events', '/gallery', '/contact', '/research-extension'] as $path) {
             $this->get($path)->assertOk();
         }
         foreach (['/login', '/register', '/cp', '/student/dashboard', '/super-admin', '/fines', '/!/auth/login'] as $path) {

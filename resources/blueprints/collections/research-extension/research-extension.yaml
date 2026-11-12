@@ -1,0 +1,203 @@
+{
+  "title": "Research & Extension",
+  "tabs": {
+    "main": {
+      "display": "Content",
+      "sections": [
+        {
+          "fields": [
+            {
+              "handle": "title",
+              "field": {
+                "type": "text",
+                "display": "Title",
+                "validate": [
+                  "required",
+                  "max:180"
+                ]
+              }
+            },
+            {
+              "handle": "activity_type",
+              "field": {
+                "type": "select",
+                "display": "Activity type",
+                "options": {
+                  "research": "Research",
+                  "extension": "Extension"
+                },
+                "default": "extension",
+                "validate": [
+                  "nullable",
+                  "in:research,extension"
+                ]
+              }
+            },
+            {
+              "handle": "image",
+              "field": {
+                "type": "assets",
+                "display": "Cover image",
+                "container": "ccs_media",
+                "max_files": 1,
+                "mode": "grid",
+                "allow_uploads": true,
+                "restrict": true,
+                "validate": [
+                  "nullable"
+                ],
+                "instructions": "JPG, PNG or WebP, up to 5 MB. Remove the current selection before uploading a replacement."
+              }
+            },
+            {
+              "handle": "image_alt",
+              "field": {
+                "type": "text",
+                "display": "Image description",
+                "validate": [
+                  "nullable",
+                  "string",
+                  "max:255"
+                ]
+              }
+            },
+            {
+              "handle": "summary",
+              "field": {
+                "type": "textarea",
+                "display": "Short summary",
+                "validate": [
+                  "required",
+                  "max:500"
+                ]
+              }
+            },
+            {
+              "handle": "body",
+              "field": {
+                "type": "textarea",
+                "display": "Body",
+                "validate": [
+                  "required",
+                  "max:30000"
+                ],
+                "instructions": "Plain text. Paragraph breaks are preserved. Do not enter student records or grades."
+              }
+            },
+            {
+              "handle": "starts_at",
+              "field": {
+                "type": "date",
+                "display": "Date conducted",
+                "time_enabled": false,
+                "format": "Y-m-d",
+                "validate": [
+                  "nullable",
+                  "date"
+                ],
+                "instructions": "Leave blank when the activity date is not confirmed."
+              }
+            },
+            {
+              "handle": "venue",
+              "field": {
+                "type": "text",
+                "display": "Venue",
+                "validate": [
+                  "nullable",
+                  "string",
+                  "max:255"
+                ]
+              }
+            },
+            {
+              "handle": "images",
+              "field": {
+                "type": "assets",
+                "display": "Additional photos",
+                "container": "ccs_media",
+                "max_files": 24,
+                "mode": "grid",
+                "allow_uploads": true,
+                "restrict": true,
+                "validate": [
+                  "nullable",
+                  "array",
+                  "max:24"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "publication": {
+      "display": "Publication",
+      "sections": [
+        {
+          "fields": [
+            {
+              "handle": "released_at",
+              "field": {
+                "type": "date",
+                "display": "Release date and time",
+                "time_enabled": true,
+                "format": "Y-m-d H:i:s",
+                "instructions": "Optional for drafts. If blank when publishing, release time is set to now. Future releases stay hidden until that time.",
+                "validate": [
+                  "nullable",
+                  "date"
+                ],
+                "time_seconds_enabled": true
+              }
+            },
+            {
+              "handle": "expires_at",
+              "field": {
+                "type": "date",
+                "display": "Expiry date",
+                "time_enabled": true,
+                "format": "Y-m-d H:i:s",
+                "validate": [
+                  "nullable",
+                  "date",
+                  "after:released_at"
+                ],
+                "time_seconds_enabled": true
+              }
+            },
+            {
+              "handle": "is_archived",
+              "field": {
+                "type": "toggle",
+                "display": "Archived",
+                "default": false,
+                "instructions": "Archived content is hidden from both public and student readers."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "sidebar": {
+      "sections": [
+        {
+          "fields": [
+            {
+              "handle": "slug",
+              "field": {
+                "type": "slug",
+                "display": "Slug",
+                "validate": [
+                  "required",
+                  "alpha_dash:ascii",
+                  "max:180"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -26,6 +26,7 @@ export const labels: Record<string, string> = {
     news: "News",
     events: "Events",
     gallery: "Campus gallery",
+    "research-extension": "Research & Extension",
     pages: "Public pages",
     "audit-logs": "Audit logs",
     students: "Students",
@@ -466,7 +467,11 @@ export function Article({ record }: { record: Content }) {
         <article className="max-w-3xl">
             <p className="text-sm text-muted-foreground">
                 <span className="font-semibold text-ccs-green">
-                    {labels[record.kind]}
+                    {record.activityType === "research"
+                        ? "Research"
+                        : record.activityType === "extension"
+                          ? "Extension"
+                          : labels[record.kind]}
                 </span>
                 {record.publishedAt &&
                     !["faculty", "programs", "pages"].includes(record.kind) && (
@@ -502,7 +507,9 @@ export function Article({ record }: { record: Content }) {
                                 "w-full rounded-lg object-cover",
                                 record.kind === "faculty"
                                     ? "aspect-[4/5] object-top"
-                                    : "max-h-[32rem]",
+                                    : record.kind === "research-extension"
+                                      ? "h-auto object-contain"
+                                      : "max-h-[32rem]",
                             )}
                         />
                         {record.image.caption && (
@@ -515,30 +522,34 @@ export function Article({ record }: { record: Content }) {
             <p className="mt-4 text-lg text-muted-foreground">
                 {record.summary}
             </p>
-            {record.startsAt && (
+            {(record.startsAt || record.venue) && (
                 <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 rounded-lg border-l-4 border-ccs-yellow bg-ccs-soft px-4 py-3 text-sm">
-                    <span className="flex items-center gap-2 font-medium">
-                        <CalendarDays
-                            className="size-4 text-ccs-green"
-                            aria-hidden
-                        />
-                        {new Intl.DateTimeFormat("en-PH", {
-                            dateStyle: "medium",
-                            timeStyle: "short",
-                            timeZone: zone,
-                        }).format(new Date(record.startsAt))}
-                        {record.endsAt && (
-                            <>
-                                {" "}
-                                –{" "}
-                                {new Intl.DateTimeFormat("en-PH", {
-                                    dateStyle: "medium",
-                                    timeStyle: "short",
-                                    timeZone: zone,
-                                }).format(new Date(record.endsAt))}
-                            </>
-                        )}
-                    </span>
+                    {record.startsAt && (
+                        <span className="flex items-center gap-2 font-medium">
+                            <CalendarDays
+                                className="size-4 text-ccs-green"
+                                aria-hidden
+                            />
+                            {record.kind === "research-extension"
+                                ? date(record.startsAt)
+                                : new Intl.DateTimeFormat("en-PH", {
+                                      dateStyle: "medium",
+                                      timeStyle: "short",
+                                      timeZone: zone,
+                                  }).format(new Date(record.startsAt))}
+                            {record.endsAt && (
+                                <>
+                                    {" "}
+                                    –{" "}
+                                    {new Intl.DateTimeFormat("en-PH", {
+                                        dateStyle: "medium",
+                                        timeStyle: "short",
+                                        timeZone: zone,
+                                    }).format(new Date(record.endsAt))}
+                                </>
+                            )}
+                        </span>
+                    )}
                     {record.venue && (
                         <span className="flex items-center gap-2">
                             <MapPin

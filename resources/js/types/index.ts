@@ -84,6 +84,7 @@ export type Content = {
     images: ContentImage[];
     position: string | null;
     endsAt: string | null;
+    activityType?: "research" | "extension" | null;
 };
 export type ContentList = {
     items: Content[];
