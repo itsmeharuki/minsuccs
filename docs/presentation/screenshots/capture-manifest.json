@@ -1,0 +1,43 @@
+{
+  "capturedAt": "2026-11-12T15:07:40.302Z",
+  "renderer": "Playwright Chromium",
+  "content": "Current application code and CMS settings; synthetic protected accounts only.",
+  "captures": [
+    {
+      "file": "public-desktop.png",
+      "route": "/",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "source": "Actual rendered application; isolated demo accounts and database."
+    },
+    {
+      "file": "public-mobile.png",
+      "route": "/",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "source": "Actual rendered application; isolated demo accounts and database."
+    },
+    {
+      "file": "student-dashboard.png",
+      "route": "/student/dashboard",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "source": "Actual rendered application; isolated demo accounts and database."
+    },
+    {
+      "file": "cms-overview.png",
+      "route": "/cp/utilities/college-overview",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "source": "Actual rendered application; isolated demo accounts and database."
+    }
+  ]
+}

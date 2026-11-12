@@ -1,0 +1,14 @@
+﻿{
+    "Slides":  18,
+    "UI":  "Actual screenshots on slides 11-13",
+    "ExactEmbeddedScreenshots":  [
+                                     "cms-overview.png",
+                                     "public-desktop.png",
+                                     "public-mobile.png",
+                                     "student-dashboard.png"
+                                 ],
+    "PDF":  "Exported by installed Microsoft PowerPoint; 18 pages verified",
+    "Review":  "All-slide preview and UI slides reviewed",
+    "Capture":  "One isolated browser capture check passed",
+    "CloudCopy":  "Existing Canva design was not modified"
+}
