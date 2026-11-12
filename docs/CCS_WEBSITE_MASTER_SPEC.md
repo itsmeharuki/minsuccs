@@ -423,3 +423,15 @@ Authentication binds sessions to password hashes and validates stale sessions, r
 ### Public Information Technology Society officers (2026-11-05, ADR 070)
 
 The public /its-officers page includes a responsive portrait-card ITS directory, linked from desktop and mobile navigation managed through native CMS > Website content > ITS officers. Public rows expose only photo, name, year, section and position. The CMS admin can add/remove/reorder up to 100 officers, replace photos, change the heading and hide the page and its automatic navigation link. Ten clearly marked sample officers and silhouette images initialize missing content without replacing owner edits. Records remain native Statamic editorial globals, independent of academic student identities and private grades.
+
+### Supplied ITS portrait roster (2026-11-12)
+
+The owner-supplied ITS posters supply public names/positions and cleaned editorial portraits. Original files are preserved; poster overlay text and detached branding are removed from separate image assets while keeping the people and campus/light effects. Year/section remains blank unless supplied explicitly. Native CMS editing and role boundaries remain unchanged. Deployment may install media through website initialization; replacing a current roster requires the deliberate backed-up ccs:import-its-officers --replace operation. Academic student data never becomes the source of these profiles.
+
+## Compact ITS officer presentation (2026-11-12)
+
+The owner requested fitting the supplied roster on screen. The officers page presents smaller cards in a compact grid, with leadership first and CMS order retained within position groups. Laptop/wide desktop layouts use five/six columns, and mobile uses two columns with normal scrolling. Complete portraits and editable names/positions/class details stay visible; CMS roster size remains dynamic. This replaces the previous tall visual tree only.
+
+Owner clarification (2026-11-12): preserve the original centered ITS leadership tree and portrait-above-text card format. Compact dimensions and responsive tier wrapping reduce its height. This supersedes the single flat grid in the preceding presentation update; native CMS fields and dynamic officer counts remain unchanged.
+
+Owner refinement (2026-11-12): laptop/desktop ITS cards and portraits are larger from 1024px, retaining the leadership tree and normal vertical page scrolling. Mobile/tablet sizing below that breakpoint stays unchanged. This supersedes fitting every officer within a single laptop viewport.

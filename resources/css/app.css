@@ -1455,44 +1455,36 @@
     }
 }
 
-/* CMS-authored officers arranged in visual leadership tiers. */
+/* Compact officer tree preserves the original leadership tiers. */
 .public-site .its-officers {
-    padding-block: clamp(3rem, 6vw, 6rem);
+    --officer-photo-size: 4.5rem;
+    padding-block: 1rem;
     background: radial-gradient(ellipse at 50% 0%, #ffedb0 0%, #fffaf0 45%, #faf8f1 100%);
     border-block: 1px solid #f1e4be;
 }
-.public-site .its-officers-heading {
-    max-width: 48rem;
-    margin: 0 auto 3rem;
-    text-align: center;
-}
+.public-site .its-officers > .container-page { max-width: 88rem; }
+.public-site .its-officers-heading { margin-bottom: 1rem; text-align: center; }
 .public-site .its-officers-heading h1 {
     font-family: var(--font-display);
-    font-size: clamp(2rem, 4.5vw, 3.5rem);
+    font-size: clamp(1.5rem, 2.5vw, 1.75rem);
     font-weight: 750;
-    line-height: 1.12;
-    letter-spacing: -.045em;
+    line-height: 1.2;
+    letter-spacing: -.035em;
     text-wrap: balance;
 }
 .public-site .its-officers-heading p {
-    margin-top: 1rem;
+    margin-top: .5rem;
     color: #775124;
-    font-size: .875rem;
-    line-height: 1.7;
+    font-size: .8125rem;
+    line-height: 1.5;
 }
-.public-site .its-officers-tree {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 3.5rem;
-}
+.public-site .its-officers-tree { display: flex; flex-direction: column; gap: 1.5rem; }
 .public-site .its-officers-grid {
     position: relative;
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 2rem 1.25rem;
-    width: 100%;
+    gap: .75rem .5rem;
     list-style: none;
     padding: 0;
     margin: 0;
@@ -1500,16 +1492,16 @@
 .public-site .its-officers-grid + .its-officers-grid::before {
     content: "";
     position: absolute;
-    height: 3.5rem;
-    width: 2px;
-    left: calc(50% - 1px);
-    top: -3.5rem;
-    background: linear-gradient(#d4ac43, #b9c5a1);
+    width: 1px;
+    height: 1.5rem;
+    top: -1.5rem;
+    left: 50%;
+    background: #c7ba8d;
 }
 .public-site .its-officers-grid:has(> li:nth-child(2))::after {
     content: "";
     position: absolute;
-    top: -1rem;
+    top: -.5rem;
     left: 10%;
     right: 10%;
     height: 1px;
@@ -1517,122 +1509,95 @@
 }
 .public-site .its-officer-card {
     position: relative;
-    flex: 0 1 13rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .375rem;
+    flex: 0 1 calc(50% - .25rem);
     min-width: 0;
+    padding: .5rem;
     border: 1px solid #e5ddc7;
-    border-radius: 1.25rem;
+    border-radius: .875rem;
     background: #fffefb;
-    box-shadow: 0 8px 28px #5945120a;
+    box-shadow: 0 3px 12px #59451206;
 }
 .public-site .its-officer-card::before {
     content: "";
     position: absolute;
-    top: -1rem;
+    height: .5rem;
+    width: 1px;
+    top: -.5rem;
     left: 50%;
-    width: 2px;
-    height: 1rem;
     background: #c7ba8d;
 }
-.public-site .its-officers-grid[data-tier="0"] .its-officer-card {
-    flex-basis: 17rem;
-    border-color: #d5ac3a;
-    box-shadow: 0 12px 40px #b58a2220;
-}
-.public-site .its-officers-grid[data-tier="0"] .its-officer-card::before {
-    display: none;
-}
-.public-site .its-officers-grid[data-tier="1"] .its-officer-card {
-    flex-basis: 15rem;
-}
+.public-site .its-officers-grid[data-tier="0"] .its-officer-card { flex-basis: 10.5rem; border-color: #d5ac3a; background: #fffdf3; }
+.public-site .its-officers-grid[data-tier="0"] .its-officer-card::before { display: none; }
+.public-site .its-officers-grid[data-tier="1"] .its-officer-card { flex-basis: 10rem; }
+.public-site .its-officers-grid[data-tier="5"] .its-officer-card { flex-basis: 10rem; }
 .public-site .its-officer-portrait {
+    width: var(--officer-photo-size);
     aspect-ratio: 1;
-    margin: .65rem .65rem 0;
-    border-radius: .85rem;
+    border-radius: .5rem;
     background: linear-gradient(145deg, #fff1c7, #e7eddf);
     overflow: hidden;
     display: grid;
     place-items: center;
 }
-.public-site .its-officer-portrait img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center 25%;
-}
-.public-site .its-officer-portrait > svg {
-    width: 42%;
-    height: 42%;
-    color: #9a813b;
-    stroke-width: 1;
-}
-.public-site .its-officer-details {
-    padding: 1.1rem .85rem 1.25rem;
-    text-align: center;
-    overflow-wrap: anywhere;
-}
+.public-site .its-officer-portrait img { width: 100%; height: 100%; object-fit: contain; }
+.public-site .its-officer-portrait > svg { width: 42%; height: 42%; color: #9a813b; stroke-width: 1; }
+.public-site .its-officer-details { min-width: 0; text-align: center; overflow-wrap: anywhere; }
 .public-site .its-officer-position {
     display: inline-block;
-    padding: .3rem .7rem;
-    border-radius: 2rem;
+    padding: .125rem .375rem;
+    border-radius: 1rem;
     background: #fff0bc;
     color: #70531a;
     font-size: .6875rem;
-    font-weight: 750;
-    letter-spacing: .055em;
-    text-transform: uppercase;
-    line-height: 1.5;
+    font-weight: 650;
+    line-height: 1.3;
 }
-.public-site .its-officers-grid[data-tier="0"] .its-officer-position {
-    background: #176b46;
-    color: #fff8dc;
-}
+.public-site .its-officers-grid[data-tier="0"] .its-officer-position { color: #fff8dc; background: #176b46; font-weight: 750; }
 .public-site .its-officer-details h3 {
     font-family: var(--font-display);
-    font-size: 1.0625rem;
+    font-size: .875rem;
     font-weight: 750;
-    line-height: 1.35;
-    letter-spacing: -.025em;
-    margin-top: .75rem;
+    line-height: 1.3;
+    letter-spacing: -.02em;
+    margin-top: .25rem;
     color: #27392d;
-    text-wrap: balance;
 }
-.public-site .its-officers-grid[data-tier="0"] h3 {
-    font-size: 1.3rem;
-}
-.public-site .its-officer-class {
-    margin-top: .5rem;
-    color: #756e5b;
-    font-size: .75rem;
-    line-height: 1.6;
-}
-@media (max-width: 639px) {
-    .public-site .its-officers-grid {
-        gap: 1.5rem .75rem;
-    }
-    .public-site .its-officer-card {
-        flex-basis: calc(50% - .375rem);
-    }
-    .public-site .its-officer-details {
-        padding-inline: .5rem;
-    }
-    .public-site .its-officer-details h3 {
-        font-size: .9375rem;
-    }
-    .public-site .its-officer-position {
-        font-size: .625rem;
-        padding-inline: .5rem;
-        letter-spacing: .025em;
-    }
+.public-site .its-officer-class { margin-top: .125rem; color: #756e5b; font-size: .6875rem; line-height: 1.3; }
+@media (min-width: 640px) {
+    .public-site .its-officer-card { flex-basis: calc((100% - 1.5rem) / 4); }
 }
 @media (min-width: 1024px) {
+    .public-site .its-officers {
+        --officer-photo-size: 7rem;
+        padding-block: 1.5rem;
+    }
+    .public-site .its-officers-heading { margin-bottom: 1.5rem; }
+    .public-site .its-officers-heading h1 { font-size: 2rem; }
     .public-site .its-officer-card {
-        flex-basis: calc((100% - 5rem) / 5);
-        max-width: 13rem;
+        flex-basis: calc((100% - 2rem) / 5);
+        padding: .5rem;
+        gap: .5rem;
     }
     .public-site .its-officers-grid[data-tier="0"] .its-officer-card {
-        max-width: 17rem;
+        --officer-photo-size: 9rem;
+        flex-basis: 13rem;
     }
     .public-site .its-officers-grid[data-tier="1"] .its-officer-card {
-        max-width: 15rem;
+        --officer-photo-size: 8rem;
+        flex-basis: 12rem;
     }
+    .public-site .its-officers-grid[data-tier="5"] .its-officer-card { flex-basis: 12rem; }
+    .public-site .its-officer-details h3 { font-size: 1rem; }
+    .public-site .its-officer-position,
+    .public-site .its-officer-class { font-size: .75rem; }
+}
+@media (min-width: 1280px) {
+    .public-site .its-officer-card { flex-basis: calc((100% - 2.5rem) / 6); }
+}
+@media (min-width: 1600px) {
+    .public-site .its-officer-card { flex-basis: calc((100% - 3.5rem) / 8); }
 }

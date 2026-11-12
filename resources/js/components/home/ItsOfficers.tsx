@@ -6,6 +6,7 @@ function officerTier(position: string) {
     const title = position.trim().toLowerCase().replace(/[-_]/g, " ");
     if (title === "president") return 0;
     if (/^vice\s*president\b/.test(title)) return 1;
+    if (title === "adviser" || title === "advisor") return 5;
     if (title.includes("representative")) return 4;
     if (title.includes("assistant")) return 3;
     return 2;
@@ -14,7 +15,7 @@ function officerTier(position: string) {
 export default function ItsOfficers() {
     const { officers } = usePage<Shared>().props.site;
     if (!officers?.enabled) return null;
-    const tiers = [0, 1, 2, 3, 4]
+    const tiers = [0, 1, 2, 3, 4, 5]
         .map((rank) => ({
             rank,
             items: officers.items.filter(
@@ -43,9 +44,9 @@ export default function ItsOfficers() {
                 <div className="its-officers-tree">
                     {tiers.map(({ rank, items }) => (
                         <ul
-                            key={rank}
                             className="its-officers-grid"
                             data-tier={rank}
+                            key={rank}
                         >
                             {items.map((officer, index) => (
                                 <li
@@ -75,11 +76,13 @@ export default function ItsOfficers() {
                                             {officer.position}
                                         </p>
                                         <h3>{officer.name}</h3>
-                                        <p className="its-officer-class">
-                                            {[officer.year, officer.section]
-                                                .filter(Boolean)
-                                                .join(" · ")}
-                                        </p>
+                                        {(officer.year || officer.section) && (
+                                            <p className="its-officer-class">
+                                                {[officer.year, officer.section]
+                                                    .filter(Boolean)
+                                                    .join(" · ")}
+                                            </p>
+                                        )}
                                     </div>
                                 </li>
                             ))}

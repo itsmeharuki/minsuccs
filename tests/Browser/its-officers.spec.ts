@@ -1,22 +1,22 @@
 import { test, expect } from "@playwright/test";
 
-test("officer hierarchy places leadership above officers without mobile overflow", async ({
+test("compact officer tree keeps leadership above officers without mobile overflow", async ({
     page,
 }, info) => {
     await page.goto("/its-officers");
-    const tree = page.locator(".its-officers-tree");
-    await expect(tree.locator(".its-officer-card")).toHaveCount(10);
-    const president = tree.locator('[data-tier="0"]');
-    const vicePresident = tree.locator('[data-tier="1"]');
-    const officers = tree.locator('[data-tier="2"]');
-    const representatives = tree.locator('[data-tier="4"]');
-    await expect(president.locator(".its-officer-position")).toHaveText(
+    const cards = page.locator(".its-officers-grid .its-officer-card");
+    await expect(cards).toHaveCount(10);
+    await expect(cards.first().locator(".its-officer-position")).toHaveText(
         "President",
     );
+    await expect(cards.nth(1).locator(".its-officer-position")).toHaveText(
+        "Vice president",
+    );
+    await expect(cards.first()).toBeInViewport({ ratio: 1 });
+    await expect(cards.nth(1)).toBeInViewport({ ratio: 1 });
+    const tiers = page.locator(".its-officers-tree > .its-officers-grid");
     const boxes = await Promise.all(
-        [president, vicePresident, officers, representatives].map((tier) =>
-            tier.boundingBox(),
-        ),
+        (await tiers.all()).map((tier) => tier.boundingBox()),
     );
     for (let index = 1; index < boxes.length; index++) {
         expect(boxes[index]!.y).toBeGreaterThan(
@@ -29,7 +29,7 @@ test("officer hierarchy places leadership above officers without mobile overflow
         ),
     ).toBeTruthy();
     await page.screenshot({
-        path: `test-results/officer-tree-${info.project.name}.png`,
+        path: `test-results/officer-grid-${info.project.name}.png`,
         fullPage: true,
     });
 });
