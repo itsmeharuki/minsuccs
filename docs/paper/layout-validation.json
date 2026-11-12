@@ -1,0 +1,251 @@
+{
+  "pages": 35,
+  "overflowing": [],
+  "metrics": [
+    {
+      "page": 1,
+      "heading": "MinSU CCS: A CMS-Integrated College Website and Student Services Portal",
+      "used": 652.25,
+      "available": 888.2047,
+      "horizontalOverflow": false
+    },
+    {
+      "page": 2,
+      "heading": "Abstract",
+      "used": 505.953125,
+      "available": 888.2047,
+      "horizontalOverflow": false
+    },
+    {
+      "page": 3,
+      "heading": "Contents",
+      "used": 852.65625,
+      "available": 888.2047,
+      "horizontalOverflow": false
+    },
+    {
+      "page": 4,
+      "heading": "1. Introduction",
+      "used": 556.609375,
+      "available": 888.2047,
+      "horizontalOverflow": false
+    },
+    {
+      "page": 5,
+      "heading": "1.4 Objectives, scope and limitations",
+      "used": 593.046875,
+      "available": 888.2047,
+      "horizontalOverflow": false
+    },
+    {
+      "page": 6,
+      "heading": "2. Business proposal",
+      "used": 619.984375,
+      "available": 888.2047,
+      "horizontalOverflow": false
+    },
+    {
+      "page": 7,
+      "heading": "2.4 Proposed revenue model",
+      "used": 553.484375,
+      "available": 888.2047,
+      "horizontalOverflow": false
+    },
+    {
+      "page": 8,
+      "heading": "2.5 Operating model and feasibility",
+      "used": 552.671875,
+      "available": 888.2047,
+      "horizontalOverflow": false
+    },
+    {
+      "page": 9,
+      "heading": "3. System Requirements Specification",
+      "used": 548.890625,
+      "available": 888.2047,
+      "horizontalOverflow": false
+    },
+    {
+      "page": 10,
+      "heading": "3.3 Functional requirements: public content and CMS",
+      "used": 528.59375,
+      "available": 888.2047,
+      "horizontalOverflow": false
+    },
+    {
+      "page": 11,
+      "heading": "3.4 Functional requirements: identity and student services",
+      "used": 469.9375,
+      "available": 888.2047,
+      "horizontalOverflow": false
+    },
+    {
+      "page": 12,
+      "heading": "3.5 Functional requirements: fines, reports and integration",
+      "used": 455.78125,
+      "available": 888.2047,
+      "horizontalOverflow": false
+    },
+    {
+      "page": 13,
+      "heading": "3.6 Non-functional requirements",
+      "used": 550.28125,
+      "available": 888.2047,
+      "horizontalOverflow": false
+    },
+    {
+      "page": 14,
+      "heading": "3.7 Representative use case specifications",
+      "used": 579.96875,
+      "available": 888.2047,
+      "horizontalOverflow": false
+    },
+    {
+      "page": 15,
+      "heading": "4. System design: context diagram",
+      "used": 731.953125,
+      "available": 888.2047,
+      "horizontalOverflow": false
+    },
+    {
+      "page": 16,
+      "heading": "4.1 Use case diagram",
+      "used": 829.296875,
+      "available": 888.2047,
+      "horizontalOverflow": false
+    },
+    {
+      "page": 17,
+      "heading": "4.2 Architecture diagram",
+      "used": 845.953125,
+      "available": 888.2047,
+      "horizontalOverflow": false
+    },
+    {
+      "page": 18,
+      "heading": "4.3 Entity-relationship diagram: core services",
+      "used": 853.296875,
+      "available": 888.2047,
+      "horizontalOverflow": false
+    },
+    {
+      "page": 19,
+      "heading": "4.4 Entity-relationship diagram: notifications",
+      "used": 739.8125,
+      "available": 888.2047,
+      "horizontalOverflow": false
+    },
+    {
+      "page": 20,
+      "heading": "4.5 Database schema: identity and registration",
+      "used": 515.6875,
+      "available": 888.2047,
+      "horizontalOverflow": false
+    },
+    {
+      "page": 21,
+      "heading": "4.6 Database schema: fines and semester history",
+      "used": 558.703125,
+      "available": 888.2047,
+      "horizontalOverflow": false
+    },
+    {
+      "page": 22,
+      "heading": "4.7 Database schema: notification and audit operations",
+      "used": 485.890625,
+      "available": 888.2047,
+      "horizontalOverflow": false
+    },
+    {
+      "page": 23,
+      "heading": "4.8 CMS integration and storage design",
+      "used": 507.90625,
+      "available": 888.2047,
+      "horizontalOverflow": false
+    },
+    {
+      "page": 24,
+      "heading": "4.9 Wireframe: public home page",
+      "used": 791.953125,
+      "available": 888.2047,
+      "horizontalOverflow": false
+    },
+    {
+      "page": 25,
+      "heading": "4.10 Wireframe: registration and verification",
+      "used": 791.953125,
+      "available": 888.2047,
+      "horizontalOverflow": false
+    },
+    {
+      "page": 26,
+      "heading": "4.11 Wireframe: native CMS editor",
+      "used": 791.953125,
+      "available": 888.2047,
+      "horizontalOverflow": false
+    },
+    {
+      "page": 27,
+      "heading": "4.12 Wireframe: student fines and history",
+      "used": 781.953125,
+      "available": 888.2047,
+      "horizontalOverflow": false
+    },
+    {
+      "page": 28,
+      "heading": "4.13 Wireframe: Research & Extension",
+      "used": 781.953125,
+      "available": 888.2047,
+      "horizontalOverflow": false
+    },
+    {
+      "page": 29,
+      "heading": "5. Implementation and system integration",
+      "used": 497.953125,
+      "available": 888.2047,
+      "horizontalOverflow": false
+    },
+    {
+      "page": 30,
+      "heading": "5.4 Verification evidence",
+      "used": 477.234375,
+      "available": 888.2047,
+      "horizontalOverflow": false
+    },
+    {
+      "page": 31,
+      "heading": "5.5 Acceptance and operational validation plan",
+      "used": 439.265625,
+      "available": 888.2047,
+      "horizontalOverflow": false
+    },
+    {
+      "page": 32,
+      "heading": "6. Conclusions and recommendations",
+      "used": 526.140625,
+      "available": 888.2047,
+      "horizontalOverflow": false
+    },
+    {
+      "page": 33,
+      "heading": "References",
+      "used": 392.609375,
+      "available": 888.2047,
+      "horizontalOverflow": false
+    },
+    {
+      "page": 34,
+      "heading": "Appendix A. Guide-to-paper coverage",
+      "used": 509.125,
+      "available": 888.2047,
+      "horizontalOverflow": false
+    },
+    {
+      "page": 35,
+      "heading": "Appendix B. Submission and evidence checklist",
+      "used": 558.609375,
+      "available": 888.2047,
+      "horizontalOverflow": false
+    }
+  ]
+}

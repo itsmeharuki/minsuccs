@@ -1,0 +1,15 @@
+{
+  "institution": "Mindoro State University – Main Campus",
+  "college": "College of Computer Studies",
+  "title": "MinSU CCS: A CMS-Integrated College Website and Student Services Portal",
+  "subtitle": "Business Proposal, System Requirements Specification and System Design",
+  "courses": ["Web Systems and Technologies 2", "System Integration and Architecture 1"],
+  "authors": [
+    {"name": "Jeremie Bacay", "section": "BSIT III – F1"},
+    {"name": "John Joshua M. Escarez", "section": "BSIT III – F2"},
+    {"name": "Jonash C. Ramirez", "section": "BSIT III – F3"}
+  ],
+  "instructor": "[Instructor’s name]",
+  "submissionDate": "[Submission date]",
+  "snapshotDate": "12 November 2026"
+}

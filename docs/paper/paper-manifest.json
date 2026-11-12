@@ -1,0 +1,239 @@
+{
+  "title": "MinSU CCS: A CMS-Integrated College Website and Student Services Portal",
+  "guide": "docs/FINAL PROJECT REQUIREMENTS.pdf",
+  "guidePages": 7,
+  "paperPages": 35,
+  "sourceRevision": "3e87ccc1514487108be5124b953960610c515ec7",
+  "scope": "Reviewed working copy including local changes; not a claim about the deployed remote.",
+  "snapshotDate": "12 November 2026",
+  "bodyFont": "Times New Roman 12 pt",
+  "paper": "A4",
+  "margins": "25.4 mm",
+  "lineSpacing": "1.5 for body paragraphs",
+  "requiredReview": [
+    "Author names and sections",
+    "Instructor name",
+    "Submission date",
+    "Instructor approval of departmental service/revenue interpretation",
+    "Operational acceptance evidence"
+  ],
+  "figures": [
+    {
+      "file": "context",
+      "caption": "Figure 1. System context and external information flows. The central process is the application; private stores are internal and appear in later diagrams."
+    },
+    {
+      "file": "use-cases",
+      "caption": "Figure 2. Principal application use cases. Lines show actor participation; the permission matrix in Section 3.1 supplies finer-grained restrictions and scope."
+    },
+    {
+      "file": "architecture",
+      "caption": "Figure 3. Application architecture and the boundary between editorial content, private records and external services."
+    },
+    {
+      "file": "erd-core",
+      "caption": "Figure 4. Core relational entities. PK identifies a primary key and FK a foreign key. Endpoint labels express cardinality; nullable references permit optional participation."
+    },
+    {
+      "file": "erd-push",
+      "caption": "Figure 5. Notification delivery relationships. Each notice can have many delivery rows, with one unique row per notice/subscription pair."
+    },
+    {
+      "file": "wireframe-home",
+      "caption": "Figure 6. Low-fidelity desktop and mobile home-page wireframes. These are design schematics, not screenshots or measured user-study results."
+    },
+    {
+      "file": "wireframe-registration",
+      "caption": "Figure 7. Registration/OTP flow and separate pending-approval outcome. All example fields are placeholders."
+    },
+    {
+      "file": "wireframe-cms",
+      "caption": "Figure 8. CMS activity editor with editorial fields and publication controls. This schematic represents the configured native CMS workflow."
+    },
+    {
+      "file": "wireframe-student",
+      "caption": "Figure 9. Student fines/history interface. Placeholder records illustrate structure and do not disclose real student accounts or financial information."
+    },
+    {
+      "file": "wireframe-research",
+      "caption": "Figure 10. Public activity listing and report detail. The Project KUL-AI title is supplied demonstration content; its unknown date and venue are not fabricated."
+    }
+  ],
+  "sections": [
+    {
+      "physicalPage": 1,
+      "printedPage": "",
+      "title": "Title page"
+    },
+    {
+      "physicalPage": 2,
+      "printedPage": "i",
+      "title": "Abstract"
+    },
+    {
+      "physicalPage": 3,
+      "printedPage": "ii",
+      "title": "Contents"
+    },
+    {
+      "physicalPage": 4,
+      "printedPage": "1",
+      "title": "1. Introduction"
+    },
+    {
+      "physicalPage": 5,
+      "printedPage": "2",
+      "title": "1.4 Objectives, scope and limitations"
+    },
+    {
+      "physicalPage": 6,
+      "printedPage": "3",
+      "title": "2. Business proposal"
+    },
+    {
+      "physicalPage": 7,
+      "printedPage": "4",
+      "title": "2.4 Proposed revenue model"
+    },
+    {
+      "physicalPage": 8,
+      "printedPage": "5",
+      "title": "2.5 Operating model and feasibility"
+    },
+    {
+      "physicalPage": 9,
+      "printedPage": "6",
+      "title": "3. System Requirements Specification"
+    },
+    {
+      "physicalPage": 10,
+      "printedPage": "7",
+      "title": "3.3 Functional requirements: public content and CMS"
+    },
+    {
+      "physicalPage": 11,
+      "printedPage": "8",
+      "title": "3.4 Functional requirements: identity and student services"
+    },
+    {
+      "physicalPage": 12,
+      "printedPage": "9",
+      "title": "3.5 Functional requirements: fines, reports and integration"
+    },
+    {
+      "physicalPage": 13,
+      "printedPage": "10",
+      "title": "3.6 Non-functional requirements"
+    },
+    {
+      "physicalPage": 14,
+      "printedPage": "11",
+      "title": "3.7 Representative use case specifications"
+    },
+    {
+      "physicalPage": 15,
+      "printedPage": "12",
+      "title": "4. System design: context diagram"
+    },
+    {
+      "physicalPage": 16,
+      "printedPage": "13",
+      "title": "4.1 Use case diagram"
+    },
+    {
+      "physicalPage": 17,
+      "printedPage": "14",
+      "title": "4.2 Architecture diagram"
+    },
+    {
+      "physicalPage": 18,
+      "printedPage": "15",
+      "title": "4.3 Entity-relationship diagram: core services"
+    },
+    {
+      "physicalPage": 19,
+      "printedPage": "16",
+      "title": "4.4 Entity-relationship diagram: notifications"
+    },
+    {
+      "physicalPage": 20,
+      "printedPage": "17",
+      "title": "4.5 Database schema: identity and registration"
+    },
+    {
+      "physicalPage": 21,
+      "printedPage": "18",
+      "title": "4.6 Database schema: fines and semester history"
+    },
+    {
+      "physicalPage": 22,
+      "printedPage": "19",
+      "title": "4.7 Database schema: notification and audit operations"
+    },
+    {
+      "physicalPage": 23,
+      "printedPage": "20",
+      "title": "4.8 CMS integration and storage design"
+    },
+    {
+      "physicalPage": 24,
+      "printedPage": "21",
+      "title": "4.9 Wireframe: public home page"
+    },
+    {
+      "physicalPage": 25,
+      "printedPage": "22",
+      "title": "4.10 Wireframe: registration and verification"
+    },
+    {
+      "physicalPage": 26,
+      "printedPage": "23",
+      "title": "4.11 Wireframe: native CMS editor"
+    },
+    {
+      "physicalPage": 27,
+      "printedPage": "24",
+      "title": "4.12 Wireframe: student fines and history"
+    },
+    {
+      "physicalPage": 28,
+      "printedPage": "25",
+      "title": "4.13 Wireframe: Research & Extension"
+    },
+    {
+      "physicalPage": 29,
+      "printedPage": "26",
+      "title": "5. Implementation and system integration"
+    },
+    {
+      "physicalPage": 30,
+      "printedPage": "27",
+      "title": "5.4 Verification evidence"
+    },
+    {
+      "physicalPage": 31,
+      "printedPage": "28",
+      "title": "5.5 Acceptance and operational validation plan"
+    },
+    {
+      "physicalPage": 32,
+      "printedPage": "29",
+      "title": "6. Conclusions and recommendations"
+    },
+    {
+      "physicalPage": 33,
+      "printedPage": "30",
+      "title": "References"
+    },
+    {
+      "physicalPage": 34,
+      "printedPage": "31",
+      "title": "Appendix A. Guide-to-paper coverage"
+    },
+    {
+      "physicalPage": 35,
+      "printedPage": "32",
+      "title": "Appendix B. Submission and evidence checklist"
+    }
+  ]
+}

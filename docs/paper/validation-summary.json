@@ -1,0 +1,18 @@
+﻿{
+    "Guide":  "docs/FINAL PROJECT REQUIREMENTS.pdf",
+    "GuidePages":  7,
+    "PdfPages":  35,
+    "LayoutOverflowCount":  0,
+    "PdfHeadings":  "35 page positions checked",
+    "FigureCaptions":  10,
+    "DocxTables":  17,
+    "DocxEmbeddedImages":  11,
+    "DocxOpenXml":  "Validated",
+    "DocxSections":  "Cover, Roman front matter, Arabic main pages",
+    "VisualReview":  "Contact sheets and selected full pages reviewed",
+    "PendingTitleFields":  [
+                               "Instructor name",
+                               "Submission date"
+                           ],
+    "AuthorSource":  "README.md; confirm names and sections before submission"
+}
