@@ -6,7 +6,8 @@ Mindoro State University – Main Campus — College of Computer Studies
 
 Jeremie Bacay (BSIT III – F1); John Joshua M. Escarez (BSIT III – F2); Jonash C. Ramirez (BSIT III – F3)
 
-Instructor: [Instructor’s name]  
+Instructor: [Instructor’s name]
+
 Submission: [Submission date]
 
 ## Abstract
