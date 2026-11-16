@@ -2,7 +2,13 @@ import { Link } from "@inertiajs/react";
 import { date, Empty, TextLink } from "@/components/shared";
 import type { ContentList } from "@/types";
 
-function UpdateList({ records }: { records: ContentList }) {
+function UpdateList({
+    records,
+    events = false,
+}: {
+    records: ContentList;
+    events?: boolean;
+}) {
     return (
         <ul className="updates-list">
             {records.items.slice(0, 3).map((record, index) => (
@@ -10,9 +16,29 @@ function UpdateList({ records }: { records: ContentList }) {
                     <Link
                         href={`/${record.kind}/${record.slug}`}
                         prefetch
-                        className="update-story group"
+                        className={`update-story group ${events ? "update-event" : "update-announcement"}`}
                     >
-                        {index === 0 && record.image && (
+                        {events && record.startsAt && (
+                            <time
+                                className="update-date"
+                                dateTime={record.startsAt}
+                                aria-label={date(record.startsAt)}
+                            >
+                                <span>
+                                    {new Intl.DateTimeFormat("en-PH", {
+                                        month: "short",
+                                        timeZone: "Asia/Manila",
+                                    }).format(new Date(record.startsAt))}
+                                </span>
+                                <strong>
+                                    {new Intl.DateTimeFormat("en-PH", {
+                                        day: "numeric",
+                                        timeZone: "Asia/Manila",
+                                    }).format(new Date(record.startsAt))}
+                                </strong>
+                            </time>
+                        )}
+                        {!events && index === 0 && record.image && (
                             <img
                                 src={record.image.url}
                                 alt={record.image.alt}
@@ -32,6 +58,7 @@ function UpdateList({ records }: { records: ContentList }) {
                                         undefined
                                     }
                                 >
+                                    {!events && "Posted "}
                                     {date(
                                         record.startsAt || record.publishedAt,
                                     )}
@@ -45,9 +72,7 @@ function UpdateList({ records }: { records: ContentList }) {
                                 </span>
                             )}
                             <span className="update-read">
-                                {record.kind === "events"
-                                    ? "View event"
-                                    : "Read announcement"}
+                                {events ? "View event" : "Read announcement"}
                             </span>
                         </div>
                     </Link>
@@ -77,12 +102,15 @@ export default function CollegeUpdates({
                     <h2 id="college-updates-heading">{heading}</h2>
                 </div>
                 <div className="updates-grid">
-                    <article className="updates-panel">
+                    <article
+                        className="updates-panel updates-announcements"
+                        aria-labelledby="announcements-heading"
+                    >
                         <div className="updates-panel-heading">
-                            <h3>Latest announcements</h3>
-                            <TextLink href="/announcements">
-                                All announcements
-                            </TextLink>
+                            <h3 id="announcements-heading">
+                                Latest announcements
+                            </h3>
+                            <p>Notices and updates from CCS.</p>
                         </div>
                         {announcements.items.length ? (
                             <UpdateList records={announcements} />
@@ -93,14 +121,22 @@ export default function CollegeUpdates({
                                 text="Check back for the latest notices from the college."
                             />
                         )}
+                        <div className="updates-panel-footer">
+                            <TextLink href="/announcements">
+                                All announcements
+                            </TextLink>
+                        </div>
                     </article>
-                    <article className="updates-panel">
+                    <article
+                        className="updates-panel updates-events"
+                        aria-labelledby="events-heading"
+                    >
                         <div className="updates-panel-heading">
-                            <h3>Upcoming events</h3>
-                            <TextLink href="/events">All events</TextLink>
+                            <h3 id="events-heading">Upcoming events</h3>
+                            <p>Dates to keep on your calendar.</p>
                         </div>
                         {events.items.length ? (
-                            <UpdateList records={events} />
+                            <UpdateList records={events} events />
                         ) : (
                             <Empty
                                 kind="events"
@@ -108,6 +144,9 @@ export default function CollegeUpdates({
                                 text="New dates and event details will be shared here."
                             />
                         )}
+                        <div className="updates-panel-footer">
+                            <TextLink href="/events">All events</TextLink>
+                        </div>
                     </article>
                 </div>
             </div>

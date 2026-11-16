@@ -577,25 +577,46 @@
 }
 .updates-grid {
     display: grid;
-    gap: 3rem;
+    align-items: start;
+    gap: 2rem;
 }
 .updates-panel {
     min-width: 0;
 }
 .updates-panel-heading {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem 1rem;
-    border-top: 2px solid #e6c14b;
-    padding-top: 1rem;
-    margin-bottom: 1rem;
+    display: block;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid #e6dfd1;
 }
 .updates-panel-heading h3 {
     font-size: clamp(1.375rem, 2vw, 1.625rem);
     font-weight: 600;
     letter-spacing: -0.035em;
+}
+.updates-panel-heading > p {
+    margin-top: 0.5rem;
+    color: #656158;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+}
+.public-site .college-updates .updates-panel {
+    padding: clamp(1.25rem, 2.5vw, 2rem);
+    border: 1px solid #e6dfd1;
+    border-top: 3px solid #e6c14b;
+    border-radius: 0.75rem;
+    background: #fff;
+}
+.public-site .college-updates .updates-events {
+    border-color: #d7e3d8;
+    border-top-color: #176b46;
+    background: #f3f7f1;
+}
+.public-site .college-updates .updates-panel > div:first-child {
+    margin-bottom: 0;
+}
+.updates-panel-footer {
+    border-top: 1px solid #e6dfd1;
+    padding-top: 0.75rem;
 }
 .updates-list > li + li {
     border-top: 1px solid #e6dfd1;
@@ -604,6 +625,34 @@
     display: block;
     padding-block: 1.5rem;
     overflow-wrap: anywhere;
+}
+.update-event {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+}
+.update-copy {
+    min-width: 0;
+}
+.update-date {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 0 0 3.5rem;
+    padding-block: 0.5rem;
+    border: 1px solid #d0dfcf;
+    border-radius: 0.375rem;
+    background: #fff;
+    color: #176b46;
+}
+.update-date span {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+.update-date strong {
+    font-size: 1.75rem;
+    line-height: 1.2;
 }
 .update-cover {
     width: 100%;
@@ -620,13 +669,17 @@
 }
 .update-copy h4 {
     margin-top: 0.625rem;
-    font-size: 1.375rem;
+    font-size: 1.5rem;
     line-height: 1.35;
     font-weight: 600;
     letter-spacing: -0.03em;
 }
-.updates-list > li:first-child h4 {
-    font-size: clamp(1.5rem, 2.3vw, 2rem);
+.updates-announcements .updates-list > li:first-child h4 {
+    font-size: clamp(1.5rem, 2.3vw, 1.75rem);
+}
+.update-event .update-copy h4 {
+    margin-top: 0.375rem;
+    font-size: 1.5rem;
 }
 .update-copy p {
     margin-top: 0.75rem;
@@ -643,7 +696,7 @@
 }
 .update-read {
     display: inline-block;
-    margin-top: 1.25rem;
+    margin-top: 0.875rem;
     font-size: 0.875rem;
     font-weight: 600;
     text-decoration: underline;
@@ -678,30 +731,57 @@
     min-height: 3rem;
 }
 @media (min-width: 768px) {
-    .updates-grid {
-        grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-        gap: 3.5rem;
-    }
-    .public-site .college-updates .updates-panel {
-        padding: 0;
-    }
     .home-hero-portrait {
         aspect-ratio: 1.05;
     }
 }
 @media (max-width: 639px) {
-    .public-site .college-updates .updates-panel {
-        padding: 0;
-    }
-    .public-site .college-updates .updates-panel > div:first-child {
-        margin-bottom: 0.5rem;
-    }
     .updates-intro {
         margin-bottom: 2rem;
+    }
+    .update-event:has(.update-date) {
+        display: grid;
+        grid-template-columns: 3.5rem minmax(0, 1fr);
+        gap: 0 1rem;
+    }
+    .update-event:has(.update-date) .update-copy {
+        display: contents;
+    }
+    .update-event:has(.update-date) .update-copy > * {
+        grid-column: 1 / -1;
+    }
+    .update-event:has(.update-date) .update-copy > time {
+        grid-column: 2;
+        grid-row: 1;
+        align-self: center;
+    }
+    .update-event:has(.update-date) .update-copy h4 {
+        margin-top: 1rem;
     }
     .public-site .home-hero-portrait {
         width: min(100%, 26rem);
         margin-top: 0;
+    }
+}
+@media (min-width: 1024px) {
+    .updates-grid {
+        grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    }
+    .update-announcement:has(.update-cover) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 7rem;
+        gap: 1.25rem;
+        align-items: start;
+    }
+    .update-announcement .update-cover {
+        grid-column: 2;
+        grid-row: 1;
+        aspect-ratio: 1;
+        margin-bottom: 0;
+    }
+    .update-announcement .update-copy {
+        grid-column: 1;
+        grid-row: 1;
     }
 }
 
