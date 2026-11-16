@@ -151,3 +151,57 @@ test("public officer cards and native CMS editing work at every screen size", as
     });
     expect(restored.ok()).toBeTruthy();
 });
+
+test("officer background meets the footer without empty white space", async ({
+    page,
+}) => {
+    await page.goto("/its-officers");
+    await expect(page.locator(".its-officers")).toBeVisible();
+    await page.evaluate(() =>
+        window.scrollTo(0, document.documentElement.scrollHeight),
+    );
+    await expect
+        .poll(() =>
+            page.evaluate(() => {
+                const section = document
+                    .querySelector(".its-officers")!
+                    .getBoundingClientRect();
+                const footer = document
+                    .querySelector("footer")!
+                    .getBoundingClientRect();
+                return Math.abs(footer.top - section.bottom);
+            }),
+        )
+        .toBeLessThanOrEqual(1);
+    await expect
+        .poll(() =>
+            page.evaluate(() => {
+                const footer = document
+                    .querySelector("footer")!
+                    .getBoundingClientRect();
+                return (
+                    document.documentElement.scrollHeight -
+                    (footer.bottom + window.scrollY)
+                );
+            }),
+        )
+        .toBeLessThanOrEqual(1);
+    // A tall viewport must also keep the section background filling the main area.
+    await page.setViewportSize({
+        width: page.viewportSize()!.width,
+        height: 2400,
+    });
+    await expect
+        .poll(() =>
+            page.evaluate(() => {
+                const section = document
+                    .querySelector(".its-officers")!
+                    .getBoundingClientRect();
+                const footer = document
+                    .querySelector("footer")!
+                    .getBoundingClientRect();
+                return Math.abs(footer.top - section.bottom);
+            }),
+        )
+        .toBeLessThanOrEqual(1);
+});

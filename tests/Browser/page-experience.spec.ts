@@ -262,7 +262,7 @@ test("statistics replay after actual wheel scrolling", async ({ page }) => {
     }
 });
 
-test("navigation skeleton follows the pending request and clears on finish", async ({
+test("slow navigation keeps content visible without a loading overlay", async ({
     page,
 }) => {
     await page.goto("/");
@@ -300,16 +300,12 @@ test("navigation skeleton follows the pending request and clears on finish", asy
         .filter({ visible: true });
     const click = link.click();
     try {
-        await expect(
-            page.getByRole("status", { name: "Page content", exact: true }),
-        ).toBeVisible();
-        const skeleton = page.getByRole("status", {
-            name: "Page content",
-            exact: true,
-        });
-        await expect(skeleton.locator(".ccs-loader-emblem img")).toBeVisible();
-        await expect(skeleton).toContainText("Loading");
-        await expect(skeleton.locator("input")).toHaveCount(0);
+        await page.waitForTimeout(450);
+        await expect(page.locator(".ccs-page-skeleton")).toHaveCount(0);
+        await expect(page.locator("body")).not.toHaveAttribute(
+            "data-page-loading",
+        );
+        await expect(page.locator(".automatic-skeleton-proof")).toBeVisible();
     } finally {
         release();
     }
@@ -378,9 +374,9 @@ test("scroll motion replays and respects reduced motion", async ({ page }) => {
     ).toBe(0);
 });
 
-test("initial app boot shows the ITS loader until scripts are ready", async ({
+test("initial app boot has no loading overlay while scripts are pending", async ({
     page,
-}, info) => {
+}) => {
     let release!: () => void;
     const gate = new Promise<void>((resolve) => {
         release = resolve;
@@ -394,23 +390,11 @@ test("initial app boot shows the ITS loader until scripts are ready", async ({
     );
     try {
         await page.goto("/", { waitUntil: "commit" });
-        const loader = page.getByRole("status", {
-            name: "Page content",
-            exact: true,
-        });
-        await expect(loader).toBeVisible();
-        const logo = loader.locator("img");
-        await expect
-            .poll(() =>
-                logo.evaluate(
-                    (img: HTMLImageElement) =>
-                        img.complete && img.naturalWidth > 0,
-                ),
-            )
-            .toBeTruthy();
-        await page.screenshot({
-            path: `test-results/its-loader-${info.project.name}.png`,
-        });
+        await page.waitForTimeout(450);
+        await expect(page.locator(".ccs-page-skeleton")).toHaveCount(0);
+        await expect(page.locator("body")).not.toHaveAttribute(
+            "data-page-loading",
+        );
     } finally {
         release();
     }
@@ -419,7 +403,7 @@ test("initial app boot shows the ITS loader until scripts are ready", async ({
 });
 
 for (const path of ["/login", "/register"]) {
-    test(`branded loading screen for ${path}`, async ({ page }) => {
+    test(`no loading overlay when leaving ${path}`, async ({ page }) => {
         await page.goto(path);
         await expect(page.locator("#app h1")).toBeVisible();
         await expect(page.locator("body")).not.toHaveAttribute(
@@ -439,33 +423,12 @@ for (const path of ["/login", "/register"]) {
             .first()
             .click();
         try {
-            const skeleton = page.getByRole("status", {
-                name: "Page content",
-                exact: true,
-            });
-            await expect(skeleton).toBeVisible();
-            await expect(skeleton).toContainText(
-                "Information Technology Society",
+            await page.waitForTimeout(450);
+            await expect(page.locator(".ccs-page-skeleton")).toHaveCount(0);
+            await expect(page.locator("body")).not.toHaveAttribute(
+                "data-page-loading",
             );
-            await expect(skeleton).toContainText("Loading");
-            await expect(skeleton.locator("img")).toHaveAttribute(
-                "src",
-                /its-logo\.png$/,
-            );
-            await expect(
-                skeleton.locator("button,input,select,textarea,form,a"),
-            ).toHaveCount(0);
-            expect(
-                await skeleton
-                    .locator(".ccs-loader-orbit")
-                    .evaluate((node) => getComputedStyle(node).animationName),
-            ).toBe("ccs-loader-spin");
-            await page.emulateMedia({ reducedMotion: "reduce" });
-            expect(
-                await skeleton
-                    .locator(".ccs-loader-orbit")
-                    .evaluate((node) => getComputedStyle(node).animationName),
-            ).toBe("none");
+            await expect(page.locator("#app h1")).toBeVisible();
         } finally {
             release();
         }

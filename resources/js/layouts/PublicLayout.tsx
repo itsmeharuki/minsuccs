@@ -37,6 +37,7 @@ export default function PublicLayout({
             : site.navigation.main;
     const footerLinks = site.footer.groups;
     const path = usePage().url.split("?")[0];
+    const isOfficersPage = path === "/its-officers";
     const portal = auth.user?.homePath ?? "/login";
     const active = (href: string) =>
         href === "/" ? path === "/" : path.startsWith(href);
@@ -196,10 +197,22 @@ export default function PublicLayout({
                     </div>
                 </div>
             </header>
-            <main id="main" className="min-w-0 flex-1">
+            <main
+                id="main"
+                className={cn(
+                    "min-w-0 flex-1",
+                    isOfficersPage && "flex flex-col [&>.its-officers]:flex-1",
+                )}
+            >
                 {children}
             </main>
-            <footer className="mt-10 bg-ccs-soft sm:mt-16">
+            <footer
+                style={isOfficersPage ? { marginTop: 0 } : undefined}
+                className={cn(
+                    "bg-ccs-soft",
+                    isOfficersPage ? "overflow-clip" : "mt-10 sm:mt-16",
+                )}
+            >
                 <div className="ccs-band" />
                 <div className="container-page grid grid-cols-2 gap-x-5 gap-y-8 py-10 sm:gap-10 sm:py-12 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
                     <div className="col-span-2 max-w-sm lg:col-span-1">
