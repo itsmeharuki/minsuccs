@@ -40,6 +40,8 @@ class SaveFineRequest extends FormRequest
 
     public function messages(): array
     {
-        return ['student_number.exists' => 'No student has this student number. Check the number and try again.'];
+        return ['student_number.exists' => $this->user()?->role === 'homeroom_treasurer'
+            ? 'Select a student from your assigned year and section.'
+            : 'No student has this student number. Check the number and try again.'];
     }
 }

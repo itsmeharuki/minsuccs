@@ -67,7 +67,55 @@ class TreasurerScopeTest extends TestCase
         $home->forceFill(['fines_section' => null])->save();
         $student = $this->student('SCOPE-EMPTY', 3, 'F1');
         $this->assertSame(0, app(FineAccess::class)->students($home)->count());
+        $response = $this->actingAs($home)->get('/fines?create=1')->assertOk()
+            ->assertSee('No students in your assigned class')
+            ->assertSee('Ask a super admin to check the class assignment and student records.');
+        $document = new \DOMDocument;
+        @$document->loadHTML($response->getContent());
+        $xpath = new \DOMXPath($document);
+        $this->assertSame(1, $xpath->query('//select[@name="student_number" and @disabled]')->length);
+        $this->assertSame(1, $xpath->query('//form[@data-fine-form]//button[@type="submit" and @disabled]')->length);
         $this->actingAs($home)->postJson('/fines', $this->payload($student->student_number))->assertUnprocessable();
+    }
+
+    public function test_homeroom_dropdown_preserves_selection_and_never_offers_other_classes(): void
+    {
+        $first = $this->student('SELECT-3F1-A', 3, 'F1');
+        $second = $this->student('SELECT-3F1-B', 3, 'F1');
+        $first->user->forceFill(['name' => 'Synthetic <Student> & Family'])->save();
+        foreach ([['SELECT-2F1', 2, 'F1'], ['SELECT-3F2', 3, 'F2'], ['SELECT-3F10', 3, 'F10']] as [$number, $year, $section]) {
+            $this->student($number, $year, $section);
+        }
+        $this->actingAs($this->treasurer());
+        $response = $this->get('/fines?create=1&q=no-matching-fines')->assertOk()
+            ->assertSee('Only students in Year 3, Section F1 are listed.')
+            ->assertDontSee('SELECT-2F1')->assertDontSee('SELECT-3F2')->assertDontSee('SELECT-3F10');
+        $document = new \DOMDocument;
+        @$document->loadHTML($response->getContent());
+        $xpath = new \DOMXPath($document);
+        $options = $xpath->query('//select[@name="student_number"]/option[@data-name]');
+        $this->assertSame(2, $options->length);
+        $this->assertSame('SELECT-3F1-A', $options->item(0)->getAttribute('value'));
+        $this->assertSame('SELECT-3F1-A — Synthetic <Student> & Family', $options->item(0)->textContent);
+        $this->assertSame(0, $xpath->query('//input[@name="student_number"]')->length);
+
+        $this->from('/fines?create=1')->post('/fines', [...$this->payload($second->student_number), 'amount' => '0'])
+            ->assertSessionHasErrors('amount');
+        $response = $this->get('/fines?create=1')->assertOk();
+        @$document->loadHTML($response->getContent());
+        $xpath = new \DOMXPath($document);
+        $this->assertSame('SELECT-3F1-B', $xpath->query('//select[@name="student_number"]/option[@selected]')->item(0)?->getAttribute('value'));
+        $this->post('/fines', $this->payload($second->student_number))->assertRedirect('/fines');
+        $fine = Fine::sole();
+        $response = $this->get('/fines?edit='.$fine->id)->assertOk();
+        @$document->loadHTML($response->getContent());
+        $xpath = new \DOMXPath($document);
+        $this->assertSame('SELECT-3F1-B', $xpath->query('//select[@name="student_number"]/option[@selected]')->item(0)?->getAttribute('value'));
+
+        $second->update(['year_level' => 2]);
+        $this->postJson('/fines', $this->payload($second->student_number))->assertUnprocessable()
+            ->assertJsonValidationErrors('student_number')->assertJsonPath('errors.student_number.0', 'Select a student from your assigned year and section.');
+        $this->assertDatabaseCount('fines', 1);
     }
 
     public function test_homeroom_history_does_not_expose_college_reset_totals_or_other_sections(): void
