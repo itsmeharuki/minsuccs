@@ -13,6 +13,10 @@ class FinesPortalController
 {
     public function index(Request $request, FineReports $reports, string $section = 'fines'): View
     {
+        if ($section === 'history' || ($section === 'fines' && $request->input('view') === 'activity')) {
+            $section = 'history';
+            $request->merge(['view' => 'activity']);
+        }
         $routes = [
             'utilities.student-fines' => 'fines.index',
             'utilities.student-fines.store' => 'fines.store',
@@ -20,10 +24,18 @@ class FinesPortalController
             'utilities.account-security.password' => 'fines.password',
         ];
 
-        return view('administration.page', ($section === 'fines' ? $reports->page($request) : []) + [
+        return view('administration.page', (in_array($section, ['fines', 'history'], true) ? $reports->page($request) : []) + [
             'section' => $section,
             'area' => 'fines',
-            'administrationRoute' => fn ($name, $parameters = []) => route($routes[$name], $parameters),
+            'administrationRoute' => function ($name, $parameters = []) use ($routes) {
+                if ($name === 'utilities.student-fines' && ($parameters['view'] ?? null) === 'activity') {
+                    unset($parameters['view']);
+
+                    return route('fines.history', $parameters);
+                }
+
+                return route($routes[$name], $parameters);
+            },
         ]);
     }
 

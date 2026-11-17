@@ -5,6 +5,7 @@
         'approvals' => 'M9 3H5v18h14V3h-4 M9 3v4h6V3z M8 14l3 3 5-6',
         'fines' => 'M6 3h12v18l-3-2-3 2-3-2-3 2z M9 8h6 M9 12h6',
         'audit-log' => 'M6 3h12v18H6z M9 8h6 M9 12h6 M9 16h4',
+        'history' => 'M3 11a9 9 0 1 1 3 7 M3 4v7h7 M12 7v5l3 2',
         'accounts' => 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8a4 4 0 0 0 0 8 M18 8h4 M20 6v4',
         'settings' => 'M12 8a4 4 0 1 0 0 8a4 4 0 0 0 0-8 M12 2v3 M12 19v3 M2 12h3 M19 12h3 M5 5l2 2 M17 17l2 2 M5 19l2-2 M17 7l2-2',
     ];

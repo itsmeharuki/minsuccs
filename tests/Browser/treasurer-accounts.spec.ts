@@ -37,11 +37,16 @@ test("homeroom fine form selects an assigned student and retains the selection w
     );
     const violation = `Dropdown check ${info.project.name}`;
     await form.getByLabel("Violation", { exact: true }).fill(violation);
+
     await form.getByLabel("Amount (₱)").fill("25");
     await expect
         .poll(() =>
             page.evaluate(
-                () => document.documentElement.scrollWidth <= innerWidth,
+                () =>
+                    Math.max(
+                        document.documentElement.scrollWidth,
+                        document.body.scrollWidth,
+                    ) <= innerWidth,
             ),
         )
         .toBeTruthy();
@@ -71,9 +76,8 @@ test("homeroom fine form selects an assigned student and retains the selection w
     await expect(
         page.getByRole("row").filter({ hasText: `${violation} revised` }),
     ).toBeVisible();
-    await page
-        .getByRole("link", { name: "Movement history", exact: true })
-        .click();
+    await page.getByRole("link", { name: "View history", exact: true }).click();
+    await expect(page).toHaveURL("/fines/history");
     await expect(
         page.getByRole("heading", { name: "Movement history", exact: true }),
     ).toBeVisible();
@@ -82,18 +86,33 @@ test("homeroom fine form selects an assigned student and retains the selection w
             .locator(".fine-movement")
             .filter({ hasText: `${violation} revised` }),
     ).toBeVisible();
+    const movement = page
+        .locator(".fine-movement")
+        .filter({ hasText: `${violation} revised` });
+    await movement.locator("summary").click();
+    await expect(movement.locator("details")).toHaveAttribute("open", "");
+    await expect(movement.getByText(violation, { exact: true })).toBeVisible();
+    await expect(page.getByRole("table")).toBeVisible();
     await expect(
         page.getByRole("combobox", { name: "Filter by year level" }),
     ).toHaveCount(0);
     await expect
         .poll(() =>
             page.evaluate(
-                () => document.documentElement.scrollWidth <= innerWidth,
+                () =>
+                    Math.max(
+                        document.documentElement.scrollWidth,
+                        document.body.scrollWidth,
+                    ) <= innerWidth,
             ),
         )
         .toBeTruthy();
+    await page.locator(".fine-history-table-wrap").evaluate((element) => {
+        element.scrollLeft = 0;
+    });
     await page.screenshot({
         path: `test-results/fine-movement-${info.project.name}.png`,
+        fullPage: true,
         animations: "disabled",
     });
 });
@@ -122,26 +141,36 @@ test("society fines filter by year and section and expose movement history", asy
     await page.getByRole("button", { name: "Search", exact: true }).click();
     await page.getByRole("link", { name: "Unpaid", exact: true }).click();
     await expect(page).toHaveURL(/year_level=2/);
+    const recordHistory = page.locator(".fine-record-history").first();
+    await expect(recordHistory).toBeVisible();
     await expect(
         page.getByRole("combobox", { name: "Filter by section" }),
     ).toHaveValue("SYN-2A");
     await expect
         .poll(() =>
             page.evaluate(
-                () => document.documentElement.scrollWidth <= innerWidth,
+                () =>
+                    Math.max(
+                        document.documentElement.scrollWidth,
+                        document.body.scrollWidth,
+                    ) <= innerWidth,
             ),
         )
         .toBeTruthy();
     await page.screenshot({
         path: `test-results/fine-filters-${info.project.name}.png`,
+        fullPage: true,
         animations: "disabled",
     });
-    await page
-        .getByRole("link", { name: "Movement history", exact: true })
-        .click();
+    await page.getByRole("link", { name: "View history", exact: true }).click();
+    await expect(page).toHaveURL("/fines/history");
     await expect(
         page.getByRole("heading", { name: "Movement history", exact: true }),
     ).toBeVisible();
+    await page
+        .getByLabel("Movement", { exact: true })
+        .selectOption("fine.updated");
+    await page.getByLabel("Fine number", { exact: true }).fill("999999");
     await page
         .getByRole("combobox", { name: "Filter by year level" })
         .selectOption("4");
@@ -190,7 +219,11 @@ test("super admin creates a homeroom treasurer with a visible section scope", as
     await expect
         .poll(() =>
             page.evaluate(
-                () => document.documentElement.scrollWidth <= innerWidth,
+                () =>
+                    Math.max(
+                        document.documentElement.scrollWidth,
+                        document.body.scrollWidth,
+                    ) <= innerWidth,
             ),
         )
         .toBeTruthy();

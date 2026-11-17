@@ -29,7 +29,7 @@ final class FineReports
     public function page(Request $request): array
     {
         $this->authorize();
-        $request->validate(['q' => 'nullable|string|max:120', 'status' => 'nullable|in:unpaid,paid,waived', 'edit' => 'nullable|integer', 'view' => 'nullable|in:current,history,activity', 'semester' => 'nullable|integer|min:1', 'year_level' => 'nullable|integer|between:1,4', 'section' => 'nullable|string|max:40']);
+        $request->validate(['q' => 'nullable|string|max:120', 'status' => 'nullable|in:unpaid,paid,waived', 'edit' => 'nullable|integer', 'view' => 'nullable|in:current,history,activity', 'semester' => 'nullable|integer|min:1', 'year_level' => 'nullable|integer|between:1,4', 'section' => 'nullable|string|max:40', 'fine_id' => 'nullable|integer|min:1', 'movement' => 'nullable|in:fine.created,fine.updated,fine.archived']);
         $history = $request->input('view') === 'history';
         $scopedStudents = app(FineAccess::class)->students(auth()->user())
             ->when($request->filled('year_level'), fn ($q) => $q->where('students.year_level', $request->integer('year_level')))
@@ -41,6 +41,8 @@ final class FineReports
             ->join('students as owners', 'owners.id', '=', 'records.student_id')
             ->join('users as student_users', 'student_users.id', '=', 'owners.user_id')
             ->where('audit_logs.subject_type', 'fine')
+            ->when($request->filled('fine_id'), fn ($q) => $q->where('audit_logs.subject_id', $request->integer('fine_id')))
+            ->when($request->filled('movement'), fn ($q) => $q->where('audit_logs.action', $request->input('movement')))
             ->whereIn('audit_logs.action', ['fine.created', 'fine.updated', 'fine.archived'])
             ->whereIn('audit_logs.subject_id', app(FineAccess::class)->fines(auth()->user())->whereIn('fines.student_id', (clone $scopedStudents)->select('students.id'))->select('fines.id'))
             // Both sides of a student reassignment must remain within the viewer's scope.

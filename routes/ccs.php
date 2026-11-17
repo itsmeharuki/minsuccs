@@ -71,6 +71,7 @@ Route::middleware(['auth', 'role:super_admin'])->prefix('super-admin')->name('su
 // Fines staff use Laravel without becoming CMS users or administrators.
 Route::middleware(['auth', 'role:fines'])->prefix('fines')->name('fines.')->group(function () {
     Route::get('/', [FinesPortalController::class, 'index'])->name('index');
+    Route::get('/history', [FinesPortalController::class, 'index'])->defaults('section', 'history')->name('history');
     Route::get('/settings', [FinesPortalController::class, 'index'])->defaults('section', 'settings')->name('settings');
     Route::post('/', [FinesPortalController::class, 'save'])->middleware('throttle:30,1')->name('store');
     Route::put('/{id}', [FinesPortalController::class, 'save'])->whereNumber('id')->middleware('throttle:30,1')->name('update');

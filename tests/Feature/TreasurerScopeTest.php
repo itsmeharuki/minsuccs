@@ -57,6 +57,34 @@ class TreasurerScopeTest extends TestCase
             ->assertViewHas('fines', fn ($rows) => $rows->total() === 0);
     }
 
+    public function test_dedicated_history_page_filters_records_and_actions_without_expanding_homeroom_scope(): void
+    {
+        $society = $this->treasurer('society_treasurer');
+        $own = $this->student('TRACE-OWN', 3, 'F1');
+        $outside = $this->student('TRACE-OUTSIDE', 3, 'F2');
+        $save = app(SaveFine::class);
+        $fine = $save->execute($society, $this->payload($own->student_number));
+        $save->execute($society, [...$this->payload($own->student_number), 'status' => 'paid'], $fine);
+        $otherFine = $save->execute($society, $this->payload($outside->student_number));
+        $this->actingAs($society)->get('/fines/history?fine_id='.$fine->id.'&movement=fine.updated')->assertOk()
+            ->assertViewHas('section', 'history')->assertViewHas('activity', true)
+            ->assertViewHas('movements', fn ($rows) => $rows->total() === 1 && $rows->first()->subject_id === $fine->id)
+            ->assertSee('Date &amp; time', false)->assertSee('Recorded by')->assertSee('Status:')->assertSee('Paid')
+            ->assertSee('aria-current="page"', false);
+        $this->get('/fines/history?view=current')->assertOk()->assertViewHas('activity', true);
+        $this->get('/fines')->assertOk()->assertSee('/fines/history?fine_id='.$fine->id, false);
+        $this->getJson('/fines/history?fine_id=-1')->assertUnprocessable();
+        $this->getJson('/fines/history?movement=account.provisioned')->assertUnprocessable();
+        $this->actingAs($this->treasurer())->get('/fines/history')->assertOk()
+            ->assertSee('TRACE-OWN')->assertDontSee('TRACE-OUTSIDE')
+            ->assertViewHas('movements', fn ($rows) => $rows->total() === 2);
+        $this->get('/fines/history?fine_id='.$otherFine->id)->assertOk()
+            ->assertViewHas('movements', fn ($rows) => $rows->total() === 0);
+        $this->actingAs($this->treasurer('student'))->get('/fines/history')->assertForbidden();
+        auth()->logout();
+        $this->get('/fines/history')->assertRedirect('/login');
+    }
+
     public function test_movements_capture_all_edits_and_both_treasurers_see_only_authorized_fine_history(): void
     {
         $society = $this->treasurer('society_treasurer');

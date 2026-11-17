@@ -2,8 +2,8 @@
     $finesArea = ($area ?? 'super_admin') === 'fines';
     $enhancedFines = $finesArea || $section === 'fines';
     $areaLabel = $finesArea ? auth()->user()->finesRoleLabel() : 'Super admin';
-    $sections = $finesArea ? ['fines' => 'Student fines', 'settings' => 'Account settings'] : ['dashboard' => 'Overview', 'students' => 'Student directory', 'approvals' => 'Student approvals', 'fines' => 'Student fines', 'audit-log' => 'Audit log', 'accounts' => 'Staff accounts', 'settings' => 'Account settings'];
-    $navigationRoutes = $finesArea ? ['fines' => 'fines.index', 'settings' => 'fines.settings'] : array_combine(array_keys($sections), array_map(fn ($key) => 'super-admin.'.$key, array_keys($sections)));
+    $sections = $finesArea ? ['fines' => 'Fine records', 'history' => 'Movement history', 'settings' => 'Account settings'] : ['dashboard' => 'Overview', 'students' => 'Student directory', 'approvals' => 'Student approvals', 'fines' => 'Student fines', 'audit-log' => 'Audit log', 'accounts' => 'Staff accounts', 'settings' => 'Account settings'];
+    $navigationRoutes = $finesArea ? ['fines' => 'fines.index', 'history' => 'fines.history', 'settings' => 'fines.settings'] : array_combine(array_keys($sections), array_map(fn ($key) => 'super-admin.'.$key, array_keys($sections)));
     $homeRoute = $finesArea ? 'fines.index' : 'super-admin.dashboard';
     $views = ['students' => 'students', 'approvals' => 'approvals', 'fines' => 'fines', 'audit-log' => 'audits', 'accounts' => 'administrators', 'settings' => 'account'];
 @endphp
@@ -25,9 +25,10 @@
         <script src="{{ asset('assets/js/fines-portal.js') }}?v={{ filemtime(public_path('assets/js/fines-portal.js')) }}" defer></script>
     @endif
     <link rel="stylesheet" href="{{ asset('assets/css/workspace.css') }}?v={{ filemtime(public_path('assets/css/workspace.css')) }}">
+    @if($finesArea)<link rel="stylesheet" href="{{ asset('assets/css/treasurer-workspace.css') }}?v={{ filemtime(public_path('assets/css/treasurer-workspace.css')) }}">@endif
     <script src="{{ asset('assets/js/workspace.js') }}?v={{ filemtime(public_path('assets/js/workspace.js')) }}" defer></script>
 </head>
-<body @class(['workspace-shell', 'fines-area' => $enhancedFines])>
+<body @class(['workspace-shell', 'fines-area' => $enhancedFines, 'treasurer-area' => $finesArea])>
     @include('partials.page-skeleton')
     <a class="skip-link" href="#main">Skip to content</a>
     <aside class="workspace-sidebar workspace-desktop-sidebar">
@@ -66,6 +67,8 @@
                     </div>
                     <div class="administration-actions"><a href="{{ route('super-admin.fines') }}">Open fine records</a><a href="{{ route('super-admin.audit-log') }}">View audit log</a></div>
                 </section>
+            @elseif($finesArea && $section === 'history')
+                @include('administration.fine-activity')
             @elseif($section === 'fines')
                 @include('administration.fines-workspace')
             @elseif($finesArea && $section === 'settings')
