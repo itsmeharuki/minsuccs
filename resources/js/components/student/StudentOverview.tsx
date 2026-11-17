@@ -6,19 +6,23 @@ import {
     TextLink,
     SearchBox,
     peso,
+    date,
+    StatusBadge,
 } from "@/components/shared";
-import type { ContentList, Shared, StudentFineSummary } from "@/types";
+import type { ContentList, FineRow, Shared, StudentFineSummary } from "@/types";
 
 export default function StudentOverview({
     announcements,
     events,
     fineSummary,
+    finePreview = [],
     search = "",
     profile,
 }: {
     announcements?: ContentList;
     events?: ContentList;
     fineSummary?: StudentFineSummary;
+    finePreview?: FineRow[];
     search?: string;
     profile?: {
         program: string | null;
@@ -134,6 +138,48 @@ export default function StudentOverview({
                     </span>
                 </Link>
             </div>
+            <Panel
+                title="My fines & violations"
+                className="student-dashboard-fines"
+                flush
+                action={
+                    <TextLink href="/student/fines">View all fines</TextLink>
+                }
+            >
+                {finePreview.length ? (
+                    <>
+                        <p className="student-fines-description">
+                            Your current records, with unpaid fines first.
+                        </p>
+                        <ul className="student-fines-preview">
+                            {finePreview.map((fine) => (
+                                <li key={fine.id}>
+                                    <div className="student-fine-violation">
+                                        <strong>{fine.violation}</strong>
+                                        <small>
+                                            Fine #{fine.id} · Issued{" "}
+                                            {date(fine.issued_on)}
+                                        </small>
+                                    </div>
+                                    <div className="student-fine-amount">
+                                        <strong>{peso(fine.amount)}</strong>
+                                        <StatusBadge status={fine.status} />
+                                    </div>
+                                </li>
+                            ))}
+                        </ul>
+                        {finePreview.length === 5 && (
+                            <p className="student-fines-description student-fines-more">
+                                View all fines for your complete record.
+                            </p>
+                        )}
+                    </>
+                ) : (
+                    <p className="student-fines-empty">
+                        No current fines on your account.
+                    </p>
+                )}
+            </Panel>
             <div className="workspace-section-heading">
                 <div>
                     <h2>From the college</h2>

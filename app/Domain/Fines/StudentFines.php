@@ -8,6 +8,17 @@ use Illuminate\Support\Facades\DB;
 /** Read-only view of the authenticated student's own fines; identity comes only from the session user. */
 final class StudentFines
 {
+    public function preview(User $user): array
+    {
+        abort_unless($user->role === 'student' && $user->canSignIn(), 403);
+
+        return $this->ownFines($user)->whereNull('fines.fine_reset_id')
+            ->orderByRaw("case fines.status when 'unpaid' then 0 else 1 end")
+            ->orderByDesc('fines.issued_on')->orderByDesc('fines.id')
+            ->limit(5)->get(['fines.id', 'fines.violation', 'fines.amount', 'fines.issued_on', 'fines.status', 'fines.settled_on', 'fines.reference'])
+            ->map(fn ($fine) => [...(array) $fine, 'amount' => number_format((float) $fine->amount, 2, '.', '')])->all();
+    }
+
     public function forStudent(User $user, bool $history = false, ?int $resetId = null, string $search = ''): array
     {
         abort_unless($user->role === 'student' && $user->canSignIn(), 403);

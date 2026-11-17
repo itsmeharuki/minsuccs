@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Domain\Academics\Student;
 use App\Domain\Fines\Fine;
+use App\Domain\Fines\FineReset;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -132,7 +133,40 @@ class FinesTest extends TestCase
         $this->fine($theirs, ['violation' => 'Another student fine', 'amount' => '999.00']);
         $this->actingAs($owner)->get('/student/fines')->assertOk()->assertInertia(fn (Assert $p) => $p->component('student/Portal')->has('fines.data', 2)->where('fines.data.0.violation', 'My unpaid fine')->where('fineSummary.unpaid_total', '20.00')->where('fineSummary.unpaid_count', 1)->missing('fines.data.0.notes'));
         $this->get('/student/fines')->assertDontSee('Another student fine')->assertDontSee('Private admin note');
-        $this->get('/student/dashboard')->assertInertia(fn (Assert $p) => $p->where('fineSummary.unpaid_total', '20.00')->where('fineSummary.unpaid_count', 1));
+        $this->get('/student/dashboard')->assertInertia(fn (Assert $p) => $p->where('fineSummary.unpaid_total', '20.00')->where('fineSummary.unpaid_count', 1)
+            ->has('finePreview', 2)->where('finePreview.0.violation', 'My unpaid fine')->where('finePreview.0.amount', '20.00')
+            ->where('finePreview.1.violation', 'My paid fine')->missing('finePreview.0.notes')->missing('finePreview.0.updated_by'))
+            ->assertDontSee('Another student fine')->assertDontSee('Private admin note');
+    }
+
+    public function test_dashboard_fine_preview_is_bounded_and_ignores_other_student_identifiers_and_archives(): void
+    {
+        [$owner, $mine] = $this->student('PREVIEW-OWN');
+        [$otherUser, $other] = $this->student('PREVIEW-OTHER');
+        for ($i = 1; $i <= 7; $i++) {
+            $this->fine($mine, ['violation' => 'Own settled violation '.$i, 'status' => $i === 1 ? 'waived' : 'paid']);
+        }
+        $unpaid = $this->fine($mine, ['violation' => 'Older unpaid violation', 'issued_on' => '2026-09-01', 'amount' => '35.00']);
+        $foreign = $this->fine($other, ['violation' => 'Private other violation', 'amount' => '900.00']);
+        $reset = FineReset::create(['request_key' => 'dashboard-archive', 'academic_year' => '2025-2026', 'semester' => 'Second', 'semester_key' => 'second', 'unpaid_handling' => 'archive_all', 'reason' => 'Private archive reason', 'created_by' => $this->user('admin')->id, 'fines_count' => 1, 'amount_total' => 100, 'unpaid_total' => 100, 'closed_at' => now()]);
+        $this->fine($mine, ['violation' => 'Archived own violation', 'fine_reset_id' => $reset->id]);
+        $this->actingAs($owner)->get('/student/dashboard?student_id='.$other->id.'&user_id='.$otherUser->id.'&fine_id='.$foreign->id)
+            ->assertOk()->assertInertia(fn (Assert $p) => $p->has('finePreview', 5)
+            ->where('finePreview.0.id', $unpaid->id)->where('finePreview.0.status', 'unpaid')
+            ->where('finePreview.1.violation', 'Own settled violation 7')
+            ->where('fineSummary.unpaid_total', '35.00')->where('fineSummary.unpaid_count', 1))
+            ->assertDontSee('Private other violation')->assertDontSee('Archived own violation')->assertDontSee('Private archive reason');
+        $this->get('/student/dashboard?q=missing-content')->assertInertia(fn (Assert $p) => $p->has('finePreview', 5)->where('finePreview.0.id', $unpaid->id));
+        $this->get('/student/fines')->assertInertia(fn (Assert $p) => $p->has('fines.data', 8));
+    }
+
+    public function test_dashboard_with_no_fines_or_student_record_returns_an_empty_own_preview(): void
+    {
+        [$owner] = $this->student('PREVIEW-EMPTY');
+        $this->actingAs($owner)->get('/student/dashboard')->assertOk()
+            ->assertInertia(fn (Assert $p) => $p->has('finePreview', 0)->where('fineSummary.unpaid_total', '0.00'));
+        $this->actingAs($this->user('student'))->get('/student/dashboard')->assertOk()
+            ->assertInertia(fn (Assert $p) => $p->has('finePreview', 0)->where('fineSummary.unpaid_count', 0));
     }
 
     public function test_fines_management_is_administrator_only_and_cannot_be_deleted(): void

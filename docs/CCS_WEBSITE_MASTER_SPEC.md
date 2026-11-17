@@ -447,3 +447,6 @@ Society treasurers can filter fine records by year level and exact section in ad
 
 
 Treasurer presentation refinement (2026-11-17): fine movement history has its own /fines/history page and navigation item. Use a searchable, paginated table with fine/audit identifiers, Manila timestamps, students, movements, before/after details and actors; support exact fine-number and movement-type filters within FineAccess. Current fine rows link directly to their own movement history. Preserve legacy activity URLs and the fixed homeroom scope. Treasury summaries and record forms keep their existing relational services; desktop and mobile styling follows the approved CCS palette.
+
+
+Student dashboard fines (2026-11-17): the dashboard displays up to five current fine/violation records belonging only to the authenticated student, with unpaid entries first. Show violation, amount, status, issued date and a link to the full own-fines list. Keep current totals complete regardless of preview size or college-content search. Other students' fines, private staff notes and audit actors must never enter dashboard props. Existing own-fines/previous-semester pages and all grade-privacy/CMS boundaries remain authoritative.

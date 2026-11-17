@@ -55,6 +55,7 @@ type Props = {
     }>;
     finePeriod?: number | null;
     fineSummary?: StudentFineSummary;
+    finePreview?: FineRow[];
     profile?: {
         student_number: string;
         program: string | null;
@@ -81,6 +82,7 @@ export default function Portal({
     finePeriods = [],
     finePeriod,
     fineSummary,
+    finePreview,
     profile,
 }: Props) {
     const { auth } = usePage<Shared>().props;
@@ -103,6 +105,7 @@ export default function Portal({
                     announcements={announcements}
                     events={events}
                     fineSummary={fineSummary}
+                    finePreview={finePreview}
                     search={search}
                     profile={profile}
                 />

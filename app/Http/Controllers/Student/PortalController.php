@@ -23,7 +23,7 @@ class PortalController
         $request->validate(['q' => 'nullable|string|max:120']);
         $search = $request->string('q')->trim()->toString();
 
-        return Inertia::render('student/Portal', ['section' => 'dashboard', 'profile' => Student::where('user_id', $request->user()->id)->first()?->only('student_number', 'program', 'year_level', 'section'), 'search' => $search, 'announcements' => $search !== '' ? $pages->listing('announcements', 'students', $search) : $this->announcements->announcements('students'), 'events' => $search !== '' ? $pages->listing('events', 'students', $search) : $this->events->events('students'), 'fineSummary' => $fines->summary($request->user())]);
+        return Inertia::render('student/Portal', ['section' => 'dashboard', 'profile' => Student::where('user_id', $request->user()->id)->first()?->only('student_number', 'program', 'year_level', 'section'), 'search' => $search, 'announcements' => $search !== '' ? $pages->listing('announcements', 'students', $search) : $this->announcements->announcements('students'), 'events' => $search !== '' ? $pages->listing('events', 'students', $search) : $this->events->events('students'), 'fineSummary' => $fines->summary($request->user()), 'finePreview' => $fines->preview($request->user())]);
     }
 
     public function fines(Request $request, StudentFines $fines)
