@@ -70,6 +70,44 @@ class WebsiteContentTest extends TestCase
         $this->get('/faculty/synthetic-faculty-12')->assertNotFound();
     }
 
+    public function test_reinitializing_website_preserves_live_faculty_officers_and_uploaded_photos(): void
+    {
+        $asset = $this->upload('reviewed-owner-portrait.png');
+        $this->postJson('/cp/collections/faculty/entries/default', $this->payload('faculty', ['image' => [$asset], 'position' => 'Program Chair']))->assertSuccessful();
+        $faculty = Entry::query()->where('collection', 'faculty')->where('slug', 'synthetic-faculty')->first();
+        $site = GlobalSet::findByHandle('site')->in('default');
+        $site->set('campus_image', 'reviewed-owner-portrait.png')->set('dean_message', 'Reviewed owner message')->saveQuietly();
+        $its = GlobalSet::findByHandle('its')->in('default');
+        $officers = $its->get('officers');
+        $officers[0]['name'] = 'Synthetic reviewed officer';
+        $officers[0]['photo'] = 'reviewed-owner-portrait.png';
+        $its->set('officers', $officers)->saveQuietly();
+
+        $disk = Storage::disk('editorial');
+        $ownerImage = $disk->get('reviewed-owner-portrait.png');
+        // An existing file at a bundled image path also belongs to the owner.
+        $disk->put('identity/ccs-campus-aerial.png', $ownerImage);
+        $protected = [$site->path(), $its->path(), $faculty->path()];
+        $hashes = array_map(fn ($path) => hash_file('sha256', $path), $protected);
+        $counts = Entry::query()->where('collection', 'faculty')->count();
+        foreach (['.website-initialized', '.research-extension-initialized'] as $marker) {
+            $path = config('ccs_content.collections_path').'/'.$marker;
+            if (is_file($path)) {
+                unlink($path);
+            }
+        }
+
+        foreach (range(1, 2) as $attempt) {
+            $this->assertSame(0, Artisan::call('ccs:initialize-website'));
+            $this->assertSame($hashes, array_map(fn ($path) => hash_file('sha256', $path), $protected));
+            $this->assertSame($ownerImage, $disk->get('reviewed-owner-portrait.png'));
+            $this->assertSame($ownerImage, $disk->get('identity/ccs-campus-aerial.png'));
+            $this->assertSame($counts, Entry::query()->where('collection', 'faculty')->count());
+        }
+        $this->get('/faculty/synthetic-faculty')->assertInertia(fn (Assert $page) => $page
+            ->where('record.position', 'Program Chair')->where('record.image.url', '/storage/editorial/reviewed-owner-portrait.png'));
+    }
+
     public function test_covers_gallery_and_event_end_times_are_mapped_and_drafts_stay_hidden(): void
     {
         $first = $this->upload('first.png');

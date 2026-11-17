@@ -195,4 +195,36 @@ BASH);
         $this->assertFalse($this->sync('check')->isSuccessful());
         $this->assertSame('title: Owner edit', file_get_contents($target.'/research-extension.yaml'));
     }
+
+    public function test_release_preview_data_cannot_replace_live_faculty_officers_or_uploads(): void
+    {
+        $seed = $this->directory.'/release/.content-seed';
+        $shared = $this->directory.'/shared';
+        foreach (['collections/faculty', 'globals/default'] as $directory) {
+            mkdir($seed.'/'.$directory, 0750, true);
+            mkdir($shared.'/content/'.$directory, 0750, true);
+        }
+        mkdir($shared.'/storage/app/public/editorial', 0750, true);
+        file_put_contents($seed.'/collections/faculty.yaml', 'title: Faculty');
+        file_put_contents($seed.'/collections/faculty/preview-only.md', 'Local preview faculty');
+        file_put_contents($seed.'/globals/default/its.yaml', 'Local preview officer photos');
+        file_put_contents($seed.'/globals/default/site.yaml', 'Local preview campus photo');
+        $protected = [
+            'content/collections/faculty/live-dean.md' => 'Reviewed live Dean with owner image reference',
+            'content/globals/default/its.yaml' => 'Reviewed live officer photo references',
+            'content/globals/default/site.yaml' => 'Reviewed live campus selection',
+            'storage/app/public/editorial/live-portrait.png' => 'Synthetic existing uploaded image bytes',
+        ];
+        foreach ($protected as $path => $contents) {
+            file_put_contents($shared.'/'.$path, $contents);
+        }
+        foreach (range(1, 2) as $attempt) {
+            $this->assertTrue($this->sync('check')->isSuccessful());
+            $this->assertTrue($this->sync('apply')->isSuccessful());
+            foreach ($protected as $path => $contents) {
+                $this->assertSame($contents, file_get_contents($shared.'/'.$path));
+            }
+            $this->assertFileDoesNotExist($shared.'/content/collections/faculty/preview-only.md');
+        }
+    }
 }
