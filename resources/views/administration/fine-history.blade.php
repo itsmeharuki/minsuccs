@@ -10,10 +10,11 @@
             <p>{{ $selectedPeriod->unpaid_handling === 'archive_all' ? 'All current fines were archived. Balances started at zero after this reset.' : 'Paid and waived fines were archived. Unpaid balances were carried forward.' }}</p>
         </div>
     @endif
-    <nav class="ccs-cms-nav" aria-label="Fine periods"><a href="{{ $administrationRoute('utilities.student-fines') }}">Current fines</a><a href="{{ $administrationRoute('utilities.student-fines', ['view' => 'history']) }}" aria-current="page">Previous semesters</a></nav>
+    <nav class="ccs-cms-nav" aria-label="Fine periods"><a href="{{ $administrationRoute('utilities.student-fines') }}">Current fines</a><a href="{{ $administrationRoute('utilities.student-fines', ['view' => 'history']) }}" aria-current="page">Previous semesters</a><a href="{{ $administrationRoute('utilities.student-fines', ['view' => 'activity']) }}">Movement history</a></nav>
     <form method="get" action="{{ $administrationRoute('utilities.student-fines') }}" class="ccs-cms-search">
         <input type="hidden" name="view" value="history">
         <input type="search" name="q" aria-label="Search fine history" value="{{ $search }}" placeholder="Name, student number or violation" maxlength="120">
+        @include('administration.fine-class-filters')
         <select name="semester" aria-label="Semester"><option value="">All semesters</option>@foreach($periods as $period)<option value="{{ $period->id }}" @selected(request('semester') == $period->id)>{{ $period->academic_year }} / {{ $period->semester }}</option>@endforeach</select>
         <select name="status" aria-label="Status at reset"><option value="">All statuses</option>@foreach(['unpaid', 'paid', 'waived'] as $value)<option value="{{ $value }}" @selected($status === $value)>{{ ucfirst($value) }}</option>@endforeach</select>
         <button type="submit">Filter history</button>

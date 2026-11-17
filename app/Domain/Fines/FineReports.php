@@ -4,6 +4,7 @@ namespace App\Domain\Fines;
 
 use App\Services\Fines\ResetFines;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 /** Administrator views of fines for the CMS utility and college overview. */
 final class FineReports
@@ -28,9 +29,27 @@ final class FineReports
     public function page(Request $request): array
     {
         $this->authorize();
-        $request->validate(['q' => 'nullable|string|max:120', 'status' => 'nullable|in:unpaid,paid,waived', 'edit' => 'nullable|integer', 'view' => 'nullable|in:current,history', 'semester' => 'nullable|integer|min:1']);
+        $request->validate(['q' => 'nullable|string|max:120', 'status' => 'nullable|in:unpaid,paid,waived', 'edit' => 'nullable|integer', 'view' => 'nullable|in:current,history,activity', 'semester' => 'nullable|integer|min:1', 'year_level' => 'nullable|integer|between:1,4', 'section' => 'nullable|string|max:40']);
         $history = $request->input('view') === 'history';
+        $scopedStudents = app(FineAccess::class)->students(auth()->user())
+            ->when($request->filled('year_level'), fn ($q) => $q->where('students.year_level', $request->integer('year_level')))
+            ->when($request->filled('section'), fn ($q) => $q->where('students.section', $request->input('section')));
+        $activity = $request->input('view') === 'activity';
+        $movements = $activity ? DB::table('audit_logs')
+            ->leftJoin('users as actors', 'actors.id', '=', 'audit_logs.actor_id')
+            ->join('fines as records', 'records.id', '=', 'audit_logs.subject_id')
+            ->join('students as owners', 'owners.id', '=', 'records.student_id')
+            ->join('users as student_users', 'student_users.id', '=', 'owners.user_id')
+            ->where('audit_logs.subject_type', 'fine')
+            ->whereIn('audit_logs.action', ['fine.created', 'fine.updated', 'fine.archived'])
+            ->whereIn('audit_logs.subject_id', app(FineAccess::class)->fines(auth()->user())->whereIn('fines.student_id', (clone $scopedStudents)->select('students.id'))->select('fines.id'))
+            // Both sides of a student reassignment must remain within the viewer's scope.
+            ->whereIn('metadata->student_id', app(FineAccess::class)->students(auth()->user())->select('students.id'))
+            ->where(fn ($q) => $q->whereNull('metadata->before->student_id')->orWhereIn('metadata->before->student_id', app(FineAccess::class)->students(auth()->user())->select('students.id')))
+            ->when($request->filled('q'), fn ($q) => $q->whereIn('audit_logs.subject_id', app(FineAccess::class)->fines(auth()->user())->whereHas('student', fn ($q) => $q->where('student_number', 'like', '%'.$request->q.'%')->orWhereHas('user', fn ($q) => $q->where('name', 'like', '%'.$request->q.'%')))->select('fines.id')))
+            ->orderByDesc('audit_logs.id')->select('audit_logs.*', 'actors.name as actor_name', 'owners.student_number', 'student_users.name as student_name')->paginate(20)->withQueryString() : null;
         $fines = app(FineAccess::class)->fines(auth()->user())->join('students', 'students.id', '=', 'fines.student_id')->join('users', 'users.id', '=', 'students.user_id')
+            ->whereIn('students.id', (clone $scopedStudents)->select('students.id'))
             ->leftJoin('fine_resets', 'fine_resets.id', '=', 'fines.fine_reset_id')
             ->when($history, fn ($q) => $q->whereNotNull('fines.fine_reset_id'), fn ($q) => $q->whereNull('fines.fine_reset_id'))
             ->when($history && $request->filled('semester'), fn ($q) => $q->where('fines.fine_reset_id', $request->integer('semester')))
@@ -48,6 +67,9 @@ final class FineReports
             'status' => $request->string('status')->toString(),
             'editing' => $editing,
             'history' => $history,
+            'activity' => $activity,
+            'movements' => $movements,
+            'fineSections' => app(FineAccess::class)->students(auth()->user())->whereNotNull('section')->where('section', '!=', '')->distinct()->orderBy('section')->pluck('section'),
             'selectedPeriod' => $history && auth()->user()->role !== 'homeroom_treasurer' && $request->filled('semester') ? FineReset::find($request->integer('semester')) : null,
             'resetPreview' => auth()->user()->role === 'admin' && $request->boolean('reset') ? app(ResetFines::class)->preview(auth()->user()) : null,
             'periods' => FineReset::when(auth()->user()->role === 'homeroom_treasurer', fn ($query) => $query->whereIn('id', app(FineAccess::class)->fines(auth()->user())->whereNotNull('fine_reset_id')->select('fine_reset_id')))->orderByDesc('closed_at')->get(['id', 'academic_year', 'semester', 'closed_at']),

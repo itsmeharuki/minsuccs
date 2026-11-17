@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Services\Fines\SaveFine;
 use Database\Seeders\StaffAccountSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
@@ -36,6 +37,76 @@ class TreasurerScopeTest extends TestCase
     private function payload(string $number): array
     {
         return ['student_number' => $number, 'violation' => 'Synthetic fine '.$number, 'amount' => '25.00', 'issued_on' => now()->toDateString(), 'status' => 'unpaid'];
+    }
+
+    public function test_society_class_filters_combine_with_status_search_and_preserve_links(): void
+    {
+        $society = $this->treasurer('society_treasurer');
+        foreach ([[3, 'F1'], [3, 'F10'], [2, 'F1']] as $index => [$year, $section]) {
+            $student = $this->student('FILTER-'.$index, $year, $section);
+            app(SaveFine::class)->execute($society, $this->payload($student->student_number));
+        }
+        $this->actingAs($society)->get('/fines?year_level=3&section=F1&q=FILTER&status=unpaid')->assertOk()
+            ->assertSee('Filter by year level')->assertSee('Filter by section')
+            ->assertViewHas('fines', fn ($rows) => $rows->total() === 1 && $rows->first()->student_number === 'FILTER-0')
+            ->assertSee('year_level=3&amp;section=F1', false);
+        $this->get('/fines?year_level=2')->assertViewHas('fines', fn ($rows) => $rows->total() === 1);
+        $this->get('/fines?section=F1')->assertViewHas('fines', fn ($rows) => $rows->total() === 2);
+        $this->getJson('/fines?year_level=5')->assertUnprocessable();
+        $this->actingAs($this->treasurer())->get('/fines?year_level=2&section=F1')
+            ->assertViewHas('fines', fn ($rows) => $rows->total() === 0);
+    }
+
+    public function test_movements_capture_all_edits_and_both_treasurers_see_only_authorized_fine_history(): void
+    {
+        $society = $this->treasurer('society_treasurer');
+        $home = $this->treasurer();
+        $student = $this->student('MOVEMENT-OWN', 3, 'F1');
+        $outside = $this->student('MOVEMENT-OUTSIDE', 3, 'F2');
+        $save = app(SaveFine::class);
+        $fine = $save->execute($home, $this->payload($student->student_number));
+        foreach (['paid', 'waived', 'unpaid'] as $status) {
+            $fine = $save->execute($society, [...$this->payload($student->student_number), 'amount' => '30.00', 'status' => $status, 'reference' => 'RECEIPT-SYN', 'notes' => '<b>Recorded proof</b>'], $fine);
+        }
+        $audit = DB::table('audit_logs')->where('action', 'fine.updated')->orderBy('id')->first();
+        $metadata = json_decode($audit->metadata, true);
+        $this->assertSame('25.00', $metadata['before']['amount']);
+        $this->assertSame('30.00', $metadata['after']['amount']);
+        $this->assertSame('unpaid', $metadata['before']['status']);
+        $this->assertSame('paid', $metadata['after']['status']);
+        $this->assertSame('RECEIPT-SYN', $metadata['after']['reference']);
+        $this->assertSame('Recorded proof', $metadata['after']['notes']);
+        $this->assertSame('society_treasurer', $metadata['actor_role']);
+        $save->execute($society, $this->payload($outside->student_number));
+        $this->actingAs($home)->get('/fines?view=activity')->assertOk()->assertSee('Movement history')
+            ->assertSee('RECEIPT-SYN')->assertSee('Recorded proof')->assertDontSee('MOVEMENT-OUTSIDE')
+            ->assertViewHas('movements', fn ($rows) => $rows->total() === 4);
+        $this->actingAs($society)->get('/fines?view=activity')->assertOk()
+            ->assertViewHas('movements', fn ($rows) => $rows->total() === 5);
+        $this->get('/fines?view=activity&year_level=3&section=F2')->assertOk()
+            ->assertViewHas('movements', fn ($rows) => $rows->total() === 1);
+        $this->get('/fines?view=activity&q=MOVEMENT-OWN')->assertViewHas('movements', fn ($rows) => $rows->total() === 4);
+        // Moving an outside fine into the class must not expose its previous private details.
+        $outsideFine = Fine::where('student_id', $outside->id)->sole();
+        $save->execute($society, $this->payload($student->student_number), $outsideFine);
+        $this->actingAs($home)->get('/fines?view=activity')->assertOk()
+            ->assertViewHas('movements', fn ($rows) => $rows->total() === 4);
+        $this->actingAs($this->treasurer('student'))->get('/fines?view=activity')->assertForbidden();
+    }
+
+    public function test_legacy_movement_and_pagination_remain_read_only_and_scoped(): void
+    {
+        $society = $this->treasurer('society_treasurer');
+        $student = $this->student('LEGACY-MOVE', 3, 'F1');
+        $fine = app(SaveFine::class)->execute($society, $this->payload($student->student_number));
+        DB::table('audit_logs')->where('subject_type', 'fine')->update(['metadata' => json_encode(['student_id' => $student->id, 'amount' => '25.00', 'status' => 'unpaid'])]);
+        $this->actingAs($this->treasurer())->get('/fines?view=activity')->assertOk()->assertSee('Legacy entry');
+        for ($i = 0; $i < 21; $i++) {
+            app(SaveFine::class)->execute($society, $this->payload($student->student_number), $fine);
+        }
+        $this->get('/fines?view=activity&section=F1&year_level=3&page=2')->assertOk()
+            ->assertViewHas('movements', fn ($rows) => $rows->total() === 22 && $rows->count() === 2)
+            ->assertSee('view=activity', false)->assertSee('section=F1', false);
     }
 
     public function test_homeroom_reads_totals_selectors_search_and_edit_are_scoped(): void

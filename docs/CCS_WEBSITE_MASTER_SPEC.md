@@ -439,3 +439,8 @@ Owner refinement (2026-11-12): laptop/desktop ITS cards and portraits are larger
 ## Research and Extension page (2026-11-12)
 
 Owner-approved public /research-extension and /research-extension/{slug} pages show CMS-authored research and extension activities. Native CMS admin manages the dedicated collection, type, photos, report, optional activity date/venue and draft/publication/archive state. Search and pagination reuse the public editorial contract. The supplied Project KUL-AI entry initializes once without guessing activity details or overwriting future CMS edits. Existing roles, academic privacy and editorial separation remain unchanged.
+
+
+### Treasurer fine filters and movement evidence (2026-11-17)
+
+Society treasurers can filter fine records by year level and exact section in addition to search/status, including previous-semester records. Both treasurer roles have read-only, paginated fine movement history showing actor, timestamp and recorded before/after values for creation, edits, settlements, waivers, reopening and new semester archiving. Homeroom reads remain restricted server-side to their current assigned year/exact section, including both sides of student reassignment; general administrative audit logs remain inaccessible. Existing limited audit metadata is labeled as legacy rather than reconstructed. Writes and their evidence commit transactionally in Laravel relational storage. CMS ownership, student data privacy and CMS-only reset authority remain unchanged.

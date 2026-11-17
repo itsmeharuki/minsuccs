@@ -26,6 +26,8 @@ final class SaveFine
                     }
                 }
                 $fine ??= new Fine;
+                $fields = ['student_id', 'violation', 'amount', 'issued_on', 'status', 'settled_on', 'reference', 'notes'];
+                $previous = $creating ? null : $fine->only($fields);
                 $student = app(FineAccess::class)->students($actor)->where('student_number', $data['student_number'])->firstOrFail();
                 $status = $data['status'] ?? 'unpaid';
                 $settled = $status !== 'unpaid';
@@ -43,7 +45,7 @@ final class SaveFine
                 ]);
                 $before = $creating ? null : $fine->getOriginal('status');
                 $fine->save();
-                DB::table('audit_logs')->insert(['actor_id' => $actor->id, 'action' => $creating ? 'fine.created' : 'fine.updated', 'subject_type' => 'fine', 'subject_id' => $fine->id, 'metadata' => json_encode(['student_id' => $student->id, 'amount' => $fine->amount, 'status' => $status, 'previous_status' => $before]), 'created_at' => now()]);
+                DB::table('audit_logs')->insert(['actor_id' => $actor->id, 'action' => $creating ? 'fine.created' : 'fine.updated', 'subject_type' => 'fine', 'subject_id' => $fine->id, 'metadata' => json_encode(['student_id' => $student->id, 'amount' => $fine->amount, 'status' => $status, 'previous_status' => $before, 'actor_role' => $actor->role, 'before' => $previous, 'after' => $fine->only($fields)]), 'created_at' => now()]);
 
                 return $fine;
             }));

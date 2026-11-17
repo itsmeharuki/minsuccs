@@ -74,6 +74,9 @@ class SemesterFineResetTest extends TestCase
         $this->assertSame('2026-10-21', $paid->fresh()->settled_on->toDateString());
         $this->assertSame('Private staff note', $paid->fresh()->notes);
         $this->assertDatabaseHas('audit_logs', ['action' => 'fines.semester_reset', 'subject_id' => $batch->id, 'actor_id' => $this->admin->id]);
+        $this->assertSame(3, DB::table('audit_logs')->where('action', 'fine.archived')->count());
+        $this->assertDatabaseHas('audit_logs', ['action' => 'fine.archived', 'subject_type' => 'fine', 'subject_id' => $paid->id, 'actor_id' => $this->admin->id]);
+        $this->get(self::PAGE.'?view=activity')->assertOk()->assertSee('Semester archived')->assertSee('2026-2027')->assertSee('First semester')->assertDontSee('Synthetic semester closing');
         $service = app(StudentFines::class);
         $this->assertSame('0.00', $service->summary($this->owner)['unpaid_total']);
         $this->assertSame(0, $service->forStudent($this->owner)['total']);

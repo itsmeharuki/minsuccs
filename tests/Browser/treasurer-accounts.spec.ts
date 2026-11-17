@@ -71,6 +71,86 @@ test("homeroom fine form selects an assigned student and retains the selection w
     await expect(
         page.getByRole("row").filter({ hasText: `${violation} revised` }),
     ).toBeVisible();
+    await page
+        .getByRole("link", { name: "Movement history", exact: true })
+        .click();
+    await expect(
+        page.getByRole("heading", { name: "Movement history", exact: true }),
+    ).toBeVisible();
+    await expect(
+        page
+            .locator(".fine-movement")
+            .filter({ hasText: `${violation} revised` }),
+    ).toBeVisible();
+    await expect(
+        page.getByRole("combobox", { name: "Filter by year level" }),
+    ).toHaveCount(0);
+    await expect
+        .poll(() =>
+            page.evaluate(
+                () => document.documentElement.scrollWidth <= innerWidth,
+            ),
+        )
+        .toBeTruthy();
+    await page.screenshot({
+        path: `test-results/fine-movement-${info.project.name}.png`,
+        animations: "disabled",
+    });
+});
+
+test("society fines filter by year and section and expose movement history", async ({
+    page,
+}, info) => {
+    await page.goto("/login");
+    await page.getByLabel("Email address").fill("fines@example.test");
+    await page
+        .getByLabel("Password", { exact: true })
+        .fill(process.env.BROWSER_TEST_PASSWORD!);
+    await page.getByRole("button", { name: "Sign in", exact: true }).click();
+    await expect(page).toHaveURL("/fines");
+    await page
+        .getByRole("combobox", { name: "Filter by year level" })
+        .selectOption("4");
+    await page
+        .getByRole("combobox", { name: "Filter by section" })
+        .selectOption("SYN-2A");
+    await page.getByRole("button", { name: "Search", exact: true }).click();
+    await expect(page.getByText("0 records", { exact: true })).toBeVisible();
+    await page
+        .getByRole("combobox", { name: "Filter by year level" })
+        .selectOption("2");
+    await page.getByRole("button", { name: "Search", exact: true }).click();
+    await page.getByRole("link", { name: "Unpaid", exact: true }).click();
+    await expect(page).toHaveURL(/year_level=2/);
+    await expect(
+        page.getByRole("combobox", { name: "Filter by section" }),
+    ).toHaveValue("SYN-2A");
+    await expect
+        .poll(() =>
+            page.evaluate(
+                () => document.documentElement.scrollWidth <= innerWidth,
+            ),
+        )
+        .toBeTruthy();
+    await page.screenshot({
+        path: `test-results/fine-filters-${info.project.name}.png`,
+        animations: "disabled",
+    });
+    await page
+        .getByRole("link", { name: "Movement history", exact: true })
+        .click();
+    await expect(
+        page.getByRole("heading", { name: "Movement history", exact: true }),
+    ).toBeVisible();
+    await page
+        .getByRole("combobox", { name: "Filter by year level" })
+        .selectOption("4");
+    await page
+        .getByRole("button", { name: "Filter history", exact: true })
+        .click();
+    await expect(
+        page.getByText("No movements match these filters."),
+    ).toBeVisible();
 });
 
 test("super admin creates a homeroom treasurer with a visible section scope", async ({

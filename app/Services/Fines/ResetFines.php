@@ -72,6 +72,15 @@ final class ResetFines
                     // Payment status, amount, reference and original dates remain intact.
                     Fine::whereIn('id', $ids)->whereNull('fine_reset_id')->update(['fine_reset_id' => $reset->id]);
                 }
+                foreach ($archiving->chunk(500) as $chunk) {
+                    DB::table('audit_logs')->insert($chunk->map(fn (Fine $fine) => [
+                        'actor_id' => $actor->id, 'action' => 'fine.archived', 'subject_type' => 'fine', 'subject_id' => $fine->id,
+                        'metadata' => json_encode(['student_id' => $fine->student_id, 'actor_role' => $actor->role,
+                            'before' => ['fine_reset_id' => null], 'after' => ['fine_reset_id' => $reset->id],
+                            'academic_year' => $reset->academic_year, 'semester' => $reset->semester]),
+                        'created_at' => now(),
+                    ])->all());
+                }
                 DB::table('audit_logs')->insert(['actor_id' => $actor->id, 'action' => 'fines.semester_reset', 'subject_type' => 'fine_reset', 'subject_id' => $reset->id, 'metadata' => json_encode(['academic_year' => $reset->academic_year, 'semester' => $reset->semester, 'unpaid_handling' => $reset->unpaid_handling, 'count' => $totals['count'], 'amount_total' => $totals['amount_total'], 'unpaid_total' => $totals['unpaid_total']]), 'created_at' => now()]);
 
                 return $reset;

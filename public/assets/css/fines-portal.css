@@ -1190,3 +1190,65 @@ html.fine-modal-open {
         margin-top: 18px;
     }
 }
+.fines-area .fines-search {
+    flex-wrap: wrap;
+    align-items: end;
+}
+.fines-area .fines-tabs {
+    flex-wrap: wrap;
+}
+.fines-area .fines-search > div {
+    flex: 1 1 200px;
+}
+.fine-filter {
+    display: grid;
+    gap: 5px;
+    font-size: 12px;
+    min-width: 100px;
+}
+.fine-filter select {
+    min-height: 40px;
+    border: 1px solid #d9dfd9;
+    border-radius: 6px;
+    background: white;
+    padding: 8px;
+    color: #25382c;
+    max-width: 100%;
+}
+.fine-movement {
+    border-top: 1px solid #d9dfd9;
+    padding-block: 20px;
+    overflow-wrap: anywhere;
+}
+.fine-movement h2 {
+    margin: 0;
+    font-size: 17px;
+}
+.fine-movement h2 small {
+    display: block;
+    margin-top: 6px;
+    font-size: 12px;
+    font-weight: 400;
+}
+.fine-changes {
+    display: grid;
+    gap: 10px;
+}
+.fine-changes > div {
+    display: grid;
+    grid-template-columns: minmax(100px, 180px) minmax(0, 1fr);
+    gap: 12px;
+}
+.fine-changes dt {
+    font-size: 12px;
+}
+.fine-changes dd {
+    margin: 0;
+    white-space: pre-wrap;
+}
+@media (max-width: 560px) {
+    .fine-changes > div {
+        grid-template-columns: 1fr;
+        gap: 4px;
+    }
+}
