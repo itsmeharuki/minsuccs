@@ -1,6 +1,6 @@
 import { Head, Link, router, usePage } from "@inertiajs/react";
 import { DropdownMenu } from "radix-ui";
-import { useEffect, useState } from "react";
+import { type CSSProperties, useEffect, useState } from "react";
 import {
     CalendarDays,
     Bell,
@@ -122,7 +122,16 @@ export default function PortalLayout({
         labels[section];
     return (
         <Sheet open={open} onOpenChange={setOpen}>
-            <div className="workspace-shell student-workspace">
+            <div
+                className="workspace-shell student-workspace"
+                style={
+                    {
+                        "--student-campus-image": site.branding.campusImage
+                            ? `url(${JSON.stringify(site.branding.campusImage.url)})`
+                            : "none",
+                    } as CSSProperties
+                }
+            >
                 <Head title={title || current} />
                 <a className="skip-link" href="#portal-main">
                     Skip to content

@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
 use Statamic\Facades\Entry;
 use Statamic\Facades\GlobalSet;
@@ -56,6 +57,17 @@ class WebsiteContentTest extends TestCase
         $this->assertDatabaseHas('audit_logs', ['action' => 'media.uploaded']);
         $this->getJson('/cp/assets/browse/folders/ccs_media')->assertSuccessful();
         $this->postJson('/cp/assets-fieldtype', ['assets' => [$id]])->assertSuccessful();
+    }
+
+    public function test_complete_faculty_hierarchy_fits_one_page_while_drafts_remain_hidden(): void
+    {
+        foreach (range(1, 12) as $index) {
+            Entry::make()->id((string) Str::uuid())->collection('faculty')->slug('synthetic-faculty-'.$index)
+                ->published($index <= 11)->data(['title' => 'Synthetic faculty '.$index, 'summary' => 'Synthetic faculty summary', 'body' => 'Synthetic faculty biography', 'audience' => 'public', 'is_archived' => false, 'released_at' => now()->subDay()->toDateTimeString()])->save();
+        }
+        $this->get('/faculty')->assertInertia(fn (Assert $page) => $page
+            ->has('records.items', 11)->where('records.total', 11)->where('records.lastPage', 1));
+        $this->get('/faculty/synthetic-faculty-12')->assertNotFound();
     }
 
     public function test_covers_gallery_and_event_end_times_are_mapped_and_drafts_stay_hidden(): void
@@ -164,9 +176,10 @@ class WebsiteContentTest extends TestCase
         $this->patchJson('/cp/globals/site/variables', $values)->assertUnprocessable();
         $values['featured_video_thumbnail'] = [];
         $this->patchJson('/cp/globals/site/variables', $values)->assertSuccessful();
-        $this->get('/')->assertInertia(fn (Assert $page) => $page->where('site.home.video.thumbnail.url', '/storage/editorial/identity/campus.webp'));
+        $campusThumbnail = '/storage/editorial/'.GlobalSet::findByHandle('site')->in('default')->get('campus_image');
+        $this->get('/')->assertInertia(fn (Assert $page) => $page->where('site.home.video.thumbnail.url', $campusThumbnail));
         GlobalSet::findByHandle('site')->in('default')->set('featured_video_thumbnail', '../private.png')->saveQuietly();
-        $this->get('/')->assertInertia(fn (Assert $page) => $page->where('site.home.video.thumbnail.url', '/storage/editorial/identity/campus.webp'));
+        $this->get('/')->assertInertia(fn (Assert $page) => $page->where('site.home.video.thumbnail.url', $campusThumbnail));
     }
 
     public function test_admin_can_replace_or_hide_the_featured_video_with_safe_muted_autoplay_props(): void

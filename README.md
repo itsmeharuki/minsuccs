@@ -26,6 +26,18 @@ Staff workspaces support website content, student approvals, student records and
 
 ## 1. Install Docker
 
+### Existing Windows / Laragon installation
+
+If this checkout already has its native `.env`, database and dependencies, start MySQL in Laragon and run from the project root:
+
+```powershell
+npm.cmd run dev:local
+```
+
+Open **http://127.0.0.1:8000** and keep the terminal open. This starts Laravel and Vite together using an installed Laragon PHP version **8.4.1 or newer**, as required by the locked dependencies, even if the terminal's default PHP is 8.3. It checks database readiness without applying migrations or resetting records. Ctrl+C stops both servers. To select a specific PHP executable, set `$env:CCS_PHP_BINARY` before running the command.
+
+Public uploads require `public/storage` to link to `storage/app/public`. If images are missing, run `artisan storage:link` with the same compatible PHP. Preserve any real files in an existing `public/storage` directory before replacing it with a link. The Docker instructions below describe a separate local environment with its own data.
+
 ### Windows
 
 1. Install [Git](https://git-scm.com/downloads) and [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/).

@@ -2,7 +2,9 @@ import { Head, Link, usePage } from "@inertiajs/react";
 import PublicLayout from "@/layouts/PublicLayout";
 import SiteLink from "@/components/SiteLink";
 import { Button } from "@/components/ui/button";
-import { ContentCards, Empty, TextLink } from "@/components/shared";
+import { TextLink } from "@/components/shared";
+import { ContentOutlines } from "@/components/ContentOutlines";
+import { Newsroom, ProgramCollection } from "@/components/PublicDirectory";
 import CollegeUpdates from "@/components/home/CollegeUpdates";
 import CampusStats from "@/components/home/CampusStats";
 import DeanMessage from "@/components/home/DeanMessage";
@@ -58,7 +60,7 @@ export default function Home({
                         fetchPriority="high"
                         decoding="async"
                         data-campus-photo
-                        className="absolute inset-0 -z-20 size-full object-cover object-[60%_center]"
+                        className="absolute inset-0 -z-20 size-full object-cover object-center"
                     />
                 )}
                 <div className="home-hero-wash absolute inset-0 -z-10" />
@@ -182,13 +184,9 @@ export default function Home({
                     </p>
                 )}
                 {programs.items.length ? (
-                    <ContentCards records={programs} />
+                    <ProgramCollection records={programs} />
                 ) : (
-                    <Empty
-                        kind="programs"
-                        title="No programs published"
-                        text="Program information will appear here when published."
-                    />
+                    <ContentOutlines kind="programs" />
                 )}
             </section>
 
@@ -202,12 +200,11 @@ export default function Home({
                         {sectionPages.news.summary}
                     </p>
                 )}
-                <ContentCards
-                    records={news}
-                    emptyTitle="No news yet"
-                    emptyKind="news"
-                    emptyText="Stories and updates from the college will appear here."
-                />
+                {news.items.length ? (
+                    <Newsroom records={news} />
+                ) : (
+                    <ContentOutlines kind="news" />
+                )}
             </section>
 
             <CampusStats />

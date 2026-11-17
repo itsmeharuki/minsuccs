@@ -2,14 +2,13 @@ import { Link, usePage } from "@inertiajs/react";
 import { ArrowLeft, IdCard, Layers, Users } from "lucide-react";
 import PortalLayout from "@/layouts/PortalLayout";
 import StudentOverview from "@/components/student/StudentOverview";
+import StudentUpdates from "@/components/student/StudentUpdates";
 import StudentProfileForm, {
     type ProfileEdit,
 } from "@/components/student/StudentProfileForm";
 import ProfileAvatarEditor from "@/components/student/ProfileAvatarEditor";
 import {
     Article,
-    ContentCards,
-    ContentPager,
     date,
     Empty,
     PageHeader,
@@ -64,6 +63,8 @@ type Props = {
     } | null;
 };
 const intro: Record<string, string> = {
+    announcements: "College notices and information for students.",
+    events: "Dates, venues and details for college activities.",
     dashboard: "Recent announcements and upcoming events.",
     fines: "Fines recorded on your account.",
     profile: "Student details on record.",
@@ -89,7 +90,9 @@ export default function Portal({
     return (
         <PortalLayout section={section} compact={!!record}>
             {!record && section !== "dashboard" && section !== "profile" && (
-                <div className="workspace-heading">
+                <div
+                    className={`workspace-heading${records ? " student-updates-page-heading" : ""}`}
+                >
                     <PageHeader
                         title={
                             section === "dashboard"
@@ -284,29 +287,11 @@ export default function Portal({
                 </div>
             )}
             {records && (
-                <Panel>
-                    <div className="mb-5">
-                        <SearchBox
-                            action={`/student/${section}`}
-                            initial={search}
-                        />
-                    </div>
-                    <ContentCards
-                        records={records}
-                        prefix="/student"
-                        emptyTitle={search ? "No matching updates" : undefined}
-                        emptyText={
-                            search
-                                ? "Try another keyword or clear your search."
-                                : undefined
-                        }
-                    />
-                    <ContentPager
-                        records={records}
-                        base={`/student/${section}`}
-                        search={search}
-                    />
-                </Panel>
+                <StudentUpdates
+                    records={records}
+                    section={section}
+                    search={search}
+                />
             )}
             {record && (
                 <Panel>
@@ -317,7 +302,13 @@ export default function Portal({
                         <ArrowLeft className="size-4" />
                         Back to {labels[section].toLowerCase()}
                     </Link>
-                    <Article record={record} />
+                    <Article
+                        record={{
+                            ...record,
+                            title: record.title.normalize("NFKC"),
+                            summary: record.summary.normalize("NFKC"),
+                        }}
+                    />
                 </Panel>
             )}
             {section === "profile" && (

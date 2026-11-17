@@ -2,6 +2,7 @@ import { Head, usePage } from "@inertiajs/react";
 import PublicLayout from "@/layouts/PublicLayout";
 import { Article, Empty, PageHeader } from "@/components/shared";
 import type { Content, Shared } from "@/types";
+import AboutCollege from "@/components/AboutCollege";
 
 export default function Information({
     slug,
@@ -16,7 +17,9 @@ export default function Information({
         <PublicLayout>
             <Head title={title} />
             <section className="container-page py-10 sm:py-14">
-                {record ? (
+                {record && slug === "about" ? (
+                    <AboutCollege record={record} />
+                ) : record ? (
                     <Article record={record} />
                 ) : (
                     <>

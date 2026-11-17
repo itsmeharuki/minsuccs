@@ -614,3 +614,230 @@
         font-size: 27px;
     }
 }
+
+/* Treasury presentation: calm summaries, clear actions and generous touch targets. */
+.treasurer-area .fines-intro {
+    padding: 26px;
+    border: 1px solid #e4e4cf;
+    border-radius: 18px;
+    background: linear-gradient(115deg, #faf0cf, #f3f6e9);
+    gap: 20px;
+}
+.treasurer-area .fines-intro h1,
+.fine-history-heading h1 {
+    color: #254b35;
+}
+.treasurer-area .fines-totals {
+    gap: 14px;
+    border: 0;
+    border-radius: 0;
+    overflow: visible;
+    background: none;
+}
+.treasurer-area .fine-total {
+    padding: 22px;
+    border: 1px solid #dee6d5;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 5px 20px #244b3205;
+    min-width: 0;
+}
+.treasurer-area .fine-total + .fine-total {
+    border-left: 1px solid #dee6d5;
+}
+.treasurer-area .fine-total-unpaid {
+    background: #fffaf0;
+    border-color: #e9dfbf;
+}
+.treasurer-area .fine-total span {
+    font-size: 12px;
+    font-weight: 550;
+}
+.treasurer-area .fine-total strong {
+    font-size: clamp(23px, 2.6vw, 34px);
+    overflow-wrap: anywhere;
+}
+.treasurer-area .fines-panel,
+.fine-history-panel {
+    border-radius: 16px;
+    border-color: #dfe6d5;
+    box-shadow: 0 5px 24px #244b3205;
+}
+.treasurer-area .fines-panel-heading {
+    padding: 24px 24px 16px;
+}
+.treasurer-area .fines-toolbar {
+    padding-inline: 24px;
+}
+.treasurer-area .fines-panel-heading h2 {
+    font-size: 18px;
+}
+.treasurer-area .fines-search :is(input, select, button),
+.fine-history-filters :is(input, select, button) {
+    min-height: 44px;
+    height: auto;
+    border-radius: 9px;
+    font-size: 13px;
+}
+.treasurer-area .fines-toolbar .fines-tabs a {
+    min-height: 40px;
+    padding: 9px 14px;
+    font-size: 12px;
+    border-radius: 8px;
+}
+.treasurer-area .fines-primary-link,
+.fines-area .fine-entry-submit {
+    background: #25583c;
+    color: white;
+    border-color: #25583c;
+    border-radius: 10px;
+    min-height: 44px;
+    box-shadow: 0 4px 12px #254b3512;
+}
+.treasurer-area .fines-primary-link:hover,
+.fines-area .fine-entry-submit:hover {
+    background: #18432b;
+}
+.fine-history-link {
+    border-radius: 10px;
+    min-height: 44px;
+}
+.treasurer-area .fines-table th,
+.fine-history-table th {
+    background: #f3f6ec;
+    color: #5e7055;
+    padding-block: 15px;
+}
+.treasurer-area .fines-table td {
+    padding-block: 20px;
+}
+.treasurer-area .fines-table tr:hover,
+.fine-history-table tbody tr:hover {
+    background: #fafcf6;
+}
+.treasurer-area .fines-table tr:hover td {
+    background: transparent;
+}
+.fines-area .staff-modal {
+    border-radius: 18px;
+    border: 1px solid #dbe3d3;
+    box-shadow: 0 24px 100px #173b3333;
+}
+.fines-area .staff-modal::backdrop {
+    background: #173b3366;
+    backdrop-filter: blur(3px);
+}
+.fines-area .staff-modal-heading {
+    background: #f6f8ef;
+    border-bottom: 1px solid #e3e8da;
+}
+.fines-area .staff-modal .fine-field :is(input, select, textarea) {
+    border-radius: 9px;
+    background: #fffefa;
+    min-height: 44px;
+}
+.fines-area .staff-modal :is(input, select, textarea):focus-visible {
+    outline: 2px solid #588363;
+    outline-offset: 2px;
+}
+.fine-history-heading {
+    padding-bottom: 8px;
+}
+.fine-history-page .fine-filter-submit {
+    border-radius: 9px;
+}
+@media (max-width: 700px) {
+    .treasurer-area .fines-intro {
+        padding: 22px 18px;
+    }
+    .treasurer-area .fine-heading-actions {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    .treasurer-area .fine-heading-actions > a {
+        white-space: normal;
+        text-align: center;
+    }
+    .treasurer-area .fines-totals {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+    .treasurer-area .fine-total {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        padding: 18px;
+        gap: 6px 12px;
+    }
+    .treasurer-area .fine-total span {
+        min-height: 0;
+        font-size: 12px;
+    }
+    .treasurer-area .fine-total strong {
+        font-size: 25px;
+        text-align: right;
+    }
+    .treasurer-area .fine-total small {
+        display: block;
+        grid-column: 1 / -1;
+    }
+    .treasurer-area .fines-panel-heading {
+        padding: 20px 16px 14px;
+    }
+    .treasurer-area .fines-toolbar {
+        padding-inline: 16px;
+    }
+    .treasurer-area .fines-search {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+    .treasurer-area .fines-search > div {
+        grid-column: 1 / -1;
+    }
+    .treasurer-area .fines-search > button {
+        grid-column: 1 / -1;
+    }
+    .treasurer-area .fines-search:not(:has(.fine-filter)) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .treasurer-area .fines-search label {
+        min-width: 0;
+    }
+    .treasurer-area .fines-search :is(input, select),
+    .fine-history-filters :is(input, select) {
+        font-size: 16px;
+        width: 100%;
+    }
+    .treasurer-area .fines-table-wrap::before {
+        content: "Scroll across to view all columns ?";
+        display: block;
+        padding: 10px 16px;
+        color: #66755c;
+        font-size: 11px;
+        background: #f9fbf4;
+    }
+    .fines-area .staff-modal {
+        max-height: calc(100dvh - 24px);
+        width: calc(100% - 24px);
+        border-radius: 14px;
+    }
+    .fine-history-filters {
+        gap: 14px 10px;
+    }
+    .fine-history-filters .fine-filter-submit {
+        min-height: 44px;
+    }
+}
+@media (min-width: 701px) and (max-width: 900px) {
+    .treasurer-area .fines-table-wrap::before {
+        content: 'Scroll across to view all columns ?';
+        display: block;
+        padding: 10px 20px;
+        color: #66755c;
+        font-size: 11px;
+        background: #f9fbf4;
+    }
+}
+.treasurer-area .fines-table-wrap:focus-visible {
+    outline: 2px solid #568264;
+    outline-offset: -2px;
+}

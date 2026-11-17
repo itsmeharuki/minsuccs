@@ -103,20 +103,20 @@ test("supplied officers keep their portraits, editable labels and class privacy 
                         .evaluate(
                             (image) => image.getBoundingClientRect().width,
                         ),
-                ).toBe(144);
+                ).toBeGreaterThanOrEqual(280);
                 expect(
                     await photos
                         .nth(2)
                         .evaluate(
                             (image) => image.getBoundingClientRect().width,
                         ),
-                ).toBe(112);
+                ).toBeGreaterThanOrEqual(200);
                 expect(
                     await section
                         .locator("h3")
                         .first()
                         .evaluate((name) => getComputedStyle(name).fontSize),
-                ).toBe("16px");
+                ).toBe("17px");
                 expect(
                     await page.evaluate(
                         () =>
@@ -134,13 +134,13 @@ test("supplied officers keep their portraits, editable labels and class privacy 
                 await photos
                     .first()
                     .evaluate((image) => image.getBoundingClientRect().width),
-            ).toBe(72);
+            ).toBeGreaterThanOrEqual(200);
             expect(
                 await section
                     .locator("h3")
                     .first()
                     .evaluate((name) => getComputedStyle(name).fontSize),
-            ).toBe("14px");
+            ).toMatch(/^(16|17)px$/);
         }
         await page.evaluate(() => window.scrollTo(0, 0));
         await page.screenshot({

@@ -1,7 +1,7 @@
 ﻿import { test, expect } from "@playwright/test";
 import { resolve } from "node:path";
 
-test("student photo persists in navigation and student pages stay neutral", async ({
+test("student photo persists in navigation and student pages stay responsive", async ({
     page,
 }, info) => {
     await page.goto("/login");
@@ -132,7 +132,8 @@ test("student photo persists in navigation and student pages stay neutral", asyn
             const avatar = await page
                 .locator(".student-overview-banner > .relative")
                 .boundingBox();
-            expect(avatar!.y + avatar!.height).toBeGreaterThan(
+            expect(avatar!.y).toBeGreaterThanOrEqual(banner!.y);
+            expect(avatar!.y + avatar!.height).toBeLessThanOrEqual(
                 banner!.y + banner!.height,
             );
             await expect(
@@ -144,7 +145,7 @@ test("student photo persists in navigation and student pages stay neutral", asyn
             await expect(
                 page.locator(".student-overview-details"),
             ).toContainText("SYNTHETIC-BROWSER-ONLY");
-            expect(banner!.height).toBeLessThanOrEqual(230);
+            expect(banner!.height).toBeGreaterThanOrEqual(avatar!.height);
             await expect(page.locator(".student-overview-banner")).toHaveCount(
                 1,
             );
@@ -155,30 +156,22 @@ test("student photo persists in navigation and student pages stay neutral", asyn
             for (const card of await page
                 .locator(".workspace-quick-card")
                 .all()) {
-                await expect(card).toHaveCSS(
-                    "background-image",
-                    /linear-gradient/,
-                );
+                expect(
+                    await card.evaluate(
+                        (node) =>
+                            node.scrollWidth <= node.clientWidth &&
+                            node.scrollHeight <= node.clientHeight,
+                    ),
+                ).toBeTruthy();
             }
             if (page.viewportSize()!.width <= 700) {
                 const cards = page.locator(".workspace-quick-card");
                 const first = await cards.nth(0).boundingBox();
                 const second = await cards.nth(1).boundingBox();
-                const grid = await page
-                    .locator(".workspace-quick-grid")
-                    .boundingBox();
-                expect(Math.abs(first!.y - second!.y)).toBeLessThan(2);
-                expect(second!.x).toBeGreaterThan(first!.x + first!.width);
-                expect(grid!.height).toBeLessThan(260);
-            }
-            if (page.viewportSize()!.width > 700) {
-                for (const card of await page
-                    .locator(".workspace-quick-card")
-                    .all()) {
-                    expect((await card.boundingBox())!.height).toBeLessThan(
-                        150,
-                    );
-                }
+                expect(second!.y).toBeGreaterThanOrEqual(
+                    first!.y + first!.height,
+                );
+                expect(Math.abs(first!.x - second!.x)).toBeLessThan(2);
             }
             for (const panel of await page
                 .locator(".student-updates-panel")

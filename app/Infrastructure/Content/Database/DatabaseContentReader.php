@@ -37,7 +37,7 @@ final class DatabaseContentReader implements AnnouncementReader, EventReader, Me
 
     public function listing(string $kind, string $audience = 'public', string $search = '', int $page = 1): array
     {
-        $records = EditorialRecord::visibleTo($audience)->where('kind', $kind)->when($search, fn ($q) => $q->where(fn ($q) => $q->where('title', 'like', '%'.$search.'%')->orWhere('summary', 'like', '%'.$search.'%')))->orderByDesc('published_at')->orderByDesc('id')->paginate(9, ['*'], 'page', max(1, $page));
+        $records = EditorialRecord::visibleTo($audience)->where('kind', $kind)->when($search, fn ($q) => $q->where(fn ($q) => $q->where('title', 'like', '%'.$search.'%')->orWhere('summary', 'like', '%'.$search.'%')))->orderByDesc('published_at')->orderByDesc('id')->paginate($kind === 'faculty' ? 12 : 9, ['*'], 'page', max(1, $page));
 
         return ['items' => $records->getCollection()->map(fn ($r) => $this->data($r))->all(), 'page' => $records->currentPage(), 'lastPage' => $records->lastPage(), 'total' => $records->total()];
     }

@@ -19,6 +19,7 @@ class FinesPortalController
         }
         $routes = [
             'utilities.student-fines' => 'fines.index',
+            'utilities.student-fines.export' => 'fines.export',
             'utilities.student-fines.store' => 'fines.store',
             'utilities.student-fines.update' => 'fines.update',
             'utilities.account-security.password' => 'fines.password',

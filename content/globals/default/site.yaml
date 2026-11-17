@@ -5,7 +5,7 @@
   "college_short": "CCS",
   "school_logo": "identity/school-seal.webp",
   "department_logo": "identity/ccs-logo.webp",
-  "campus_image": "identity/campus.webp",
+  "campus_image": "identity/ccs-campus-aerial.png",
   "notice": "College information, news and events.",
   "featured_video_title": "College of Computer Studies",
   "featured_video_url": "https://www.facebook.com/reel/909640301869455",
@@ -41,12 +41,12 @@
   "portal_title": "Your CCS account",
   "portal_description": "Sign in with your account email and password.",
   "portal_button": "Sign in",
-  "dean_enabled": false,
+  "dean_enabled": true,
   "dean_heading": "Message from the dean",
   "dean_name": "John Edgar S. Anthony",
   "dean_position": "Dean, College of Computer Studies",
   "dean_photo": "identity/dean.webp",
-  "dean_message": "",
+  "dean_message": "Welcome to the College of Computer Studies of Mindoro State University. Our college is a place where curiosity becomes knowledge, ideas become practical solutions, and learning opens opportunities to serve others. To every student beginning or continuing this journey, I encourage you to ask questions, explore new possibilities, and take pride in the steady work of learning.\n\nComputing calls for more than technical skill. It also calls for integrity, creativity, teamwork, and care for the people who use the systems we build. Let us approach each lesson, project, and challenge with a willingness to learn from one another and a commitment to use technology responsibly.\n\nTo our faculty, staff, alumni, and community partners, thank you for helping create a supportive learning environment. Together, let us inspire our students to grow in confidence, turn thoughtful ideas into meaningful work, and contribute to our communities in Mindoro and beyond. Welcome to CCS, and may your time with us be filled with purpose, discovery, and growth.",
   "statistics_enabled": true,
   "statistics_heading": "University at a glance",
   "statistics": [
@@ -91,6 +91,10 @@
     {
       "label": "Contact",
       "url": "/contact"
+    },
+    {
+      "label": "Research & Extension",
+      "url": "/research-extension"
     }
   ],
   "mobile_links": [

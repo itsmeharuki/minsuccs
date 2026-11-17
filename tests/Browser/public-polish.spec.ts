@@ -76,10 +76,7 @@ test("public pages, empty states and sign in fit the viewport", async ({
     if (page.viewportSize()!.width >= 768) {
         await expect(portrait).toBeVisible();
         await expect(portrait).toHaveCSS("overflow", "hidden");
-        await expect(portrait.locator("img")).toHaveCSS(
-            "transform",
-            "matrix(1.12, 0, 0, 1.12, 0, 0)",
-        );
+        await expect(portrait.locator("img")).toHaveCSS("transform", "none");
         const image = portrait.locator("img");
         const frame = await portrait.boundingBox();
         expect(frame!.width / frame!.height).toBeGreaterThanOrEqual(1);

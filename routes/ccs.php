@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\FineCsvController;
 use App\Http\Controllers\FinesPortalController;
 use App\Http\Controllers\Public\SiteController;
 use App\Http\Controllers\PushController;
@@ -57,6 +58,7 @@ Route::middleware(['auth', 'role:student'])->prefix('student')->group(function (
 Route::get('/admin/{path?}', fn () => redirect(auth()->user()->homePath()))->where('path', '.*')->middleware(['auth', 'role:admin']);
 
 Route::middleware(['auth', 'role:super_admin'])->prefix('super-admin')->name('super-admin.')->group(function () {
+    Route::get('/fines/export', FineCsvController::class)->name('fines.export');
     Route::get('/', fn () => redirect('/super-admin/dashboard'));
     foreach (['dashboard', 'students', 'approvals', 'fines', 'audit-log', 'accounts', 'settings'] as $section) {
         Route::get('/'.$section, [SuperAdminController::class, 'index'])->defaults('section', $section)->name($section);
@@ -70,6 +72,7 @@ Route::middleware(['auth', 'role:super_admin'])->prefix('super-admin')->name('su
 
 // Fines staff use Laravel without becoming CMS users or administrators.
 Route::middleware(['auth', 'role:fines'])->prefix('fines')->name('fines.')->group(function () {
+    Route::get('/export', FineCsvController::class)->name('export');
     Route::get('/', [FinesPortalController::class, 'index'])->name('index');
     Route::get('/history', [FinesPortalController::class, 'index'])->defaults('section', 'history')->name('history');
     Route::get('/settings', [FinesPortalController::class, 'index'])->defaults('section', 'settings')->name('settings');

@@ -17,10 +17,12 @@
         <div class="fine-total fine-total-students"><span>Students with unpaid fines</span><strong>{{ number_format($summary['unpaid_students']) }}</strong><small>Students with a balance</small></div>
         <div class="fine-total fine-total-paid"><span>Collected</span><strong>{{ $peso($summary['paid_total']) }}</strong><small>Fines marked as paid</small></div>
     </section>
+    @include('administration.fine-payment-overview')
     <nav class="fines-tabs" aria-label="Fine periods"><a href="{{ $administrationRoute('utilities.student-fines') }}" aria-current="page">Current fines</a><a href="{{ $administrationRoute('utilities.student-fines', ['view' => 'history']) }}">Previous semesters</a></nav>
     <div class="fines-columns">
         <section class="fines-panel fines-records" aria-labelledby="fine-records-title">
-            <div class="fines-panel-heading"><div><h2 id="fine-records-title">Fine records <span class="fines-count">{{ number_format($fines->total()) }}</span></h2><p>Review balances and update payment status.</p></div></div>
+            <div class="fines-panel-heading"><div><h2 id="fine-records-title">Fine records <span class="fines-count">{{ number_format($fines->total()) }}</span></h2><p>Review balances and update payment status.</p></div><a class="fine-history-link" href="{{ $administrationRoute('utilities.student-fines.export', request()->only(['q', 'status', 'year_level', 'section']) + ['report' => 'fines']) }}">Export fine records CSV</a></div>
+            @if(auth()->user()->role !== 'homeroom_treasurer')
             <div class="fines-toolbar">
                 <nav class="fines-tabs" aria-label="Fine status">
                     <a href="{{ $administrationRoute('utilities.student-fines', array_filter(['year_level' => request('year_level'), 'section' => request('section'), 'q' => $search])) }}" @if($status === '') aria-current="page" @endif>All</a>
@@ -34,8 +36,9 @@
                 @if($search)<p class="fines-search-note">Results for <strong>“{{ $search }}”</strong><a href="{{ $administrationRoute('utilities.student-fines', array_filter(['status' => $status, 'year_level' => request('year_level'), 'section' => request('section')])) }}">Clear search</a></p>@endif
                 @if(request()->filled('year_level') || request()->filled('section'))<p class="fines-search-note"><a href="{{ $administrationRoute('utilities.student-fines') }}">Clear filters</a></p>@endif
             </div>
+            @endif
             @if($fines->isNotEmpty())
-                <div class="fines-table-wrap"><table class="fines-table" role="table"><caption class="sr-only">Student fine records</caption><thead><tr><th scope="col">{{ ($area ?? null) === 'fines' ? 'Student' : 'Student / violation' }}</th>@if(($area ?? null) === 'fines')<th scope="col">Fine details</th>@endif<th scope="col">Amount</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead><tbody>
+                <div class="fines-table-wrap" role="region" aria-label="Student fine records, scroll horizontally for all columns" tabindex="0"><table class="fines-table" role="table"><caption class="sr-only">Student fine records</caption><thead><tr><th scope="col">{{ ($area ?? null) === 'fines' ? 'Student' : 'Student / violation' }}</th>@if(($area ?? null) === 'fines')<th scope="col">Fine details</th>@endif<th scope="col">Amount</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead><tbody>
                 @foreach($fines as $fine)
                     <tr @class(['fine-row-editing' => $editing?->id === $fine->id])>
                         <td class="fine-person"><strong>{{ $fine->name }}</strong><span class="fine-student-number">{{ $fine->student_number }} · Year {{ $fine->year_level ?? '—' }} / {{ $fine->section ?? '—' }}</span>@if(($area ?? null) === 'fines')</td><td class="fine-details">@endif<span class="fine-reason">{{ $fine->violation }}</span><span class="fine-issued">Fine #{{ $fine->id }} · Issued {{ \Illuminate\Support\Carbon::parse($fine->issued_on)->format('M j, Y') }}</span></td>

@@ -450,3 +450,23 @@ Treasurer presentation refinement (2026-11-17): fine movement history has its ow
 
 
 Student dashboard fines (2026-11-17): the dashboard displays up to five current fine/violation records belonging only to the authenticated student, with unpaid entries first. Show violation, amount, status, issued date and a link to the full own-fines list. Keep current totals complete regardless of preview size or college-content search. Other students' fines, private staff notes and audit actors must never enter dashboard props. Existing own-fines/previous-semester pages and all grade-privacy/CMS boundaries remain authoritative.
+
+## Approved payment reporting update (2026-11-17)
+
+The owner requested a current-semester student payment overview in the native CMS fine utility and existing society/super-admin fine workspaces, with overall counts, names, paid/unpaid filtering and a year/section breakdown. Report each student once: any current unpaid fine means unpaid (including mixed paid/unpaid records); paid in full requires at least one paid fine and no unpaid fines; waived-only and no-current-fines remain separate. Archived fines do not affect current payment status. Existing financial writes, audit logs and semester resets remain unchanged.
+
+All reporting must use the existing FineAccess authorization boundary. Society/admin/super_admin retain their authorized scope; homeroom sees its exact assigned year and section automatically, with unpaid students first and no payment/class filters on the current overview. Tables remain paginated, section charts use scoped aggregate totals rather than the current page, and simulations must use isolated synthetic test data rather than application or production ledgers.
+
+## Approved CSV reporting update (2026-11-17)
+
+The owner authorized CSV downloads from fines staff accounts. Student-payment exports must match the current payment roster filters across all pages, and fine-record exports must match current or archived fine-record filters. Keep the existing server-owned FineAccess scope for every export, including an exact assigned homeroom class. Native CMS admin and super-admin fine views may use the same exports under their existing access rules. Exports must preserve current student privacy, semester boundaries and ledger/audit behavior; exporting does not change fines or mark payments. Stream large result sets in bounded chunks and produce properly escaped UTF-8 CSV with spreadsheet formula protection.
+
+## Owner-supplied campus background and dean copy (2026-11-17)
+
+The owner supplied Two Campus Emblems on the Green Lawn.png and requested that photograph behind the homepage hero, Faculty and About, with only a slight blur. Preserve the original identity/campus.webp asset; the new photograph is an additional approved asset. Use the existing CMS campus_image field across those pages, retain CMS replacement controls, and apply blur in CSS without altering the source image. The owner requested replacement of placeholder dean copy with a substantive welcome message; keep the resulting editorial draft editable in the Site globals for dean review. These changes do not alter academic data or role permissions.
+
+Faculty listings use 12 profiles per page so the approved eleven-person faculty hierarchy fits together; other public collections retain their existing nine-item pagination. Publication, audience, expiry and archive filtering continue to apply.
+
+## Replacement campus photograph (2026-11-17)
+
+The owner replaced the prior two-emblem campus background with Aerial View of a Tropical Campus.png. The active CMS campus_image is now identity/ccs-campus-aerial.png. Use that shared setting for public/auth campus backgrounds, homepage statistics and student overview backgrounds. Preserve existing readability treatments, centered framing and previously supplied source assets; the replacement does not authorize academic or account changes.

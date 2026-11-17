@@ -301,3 +301,256 @@
     min-width: 0;
     flex: 1;
 }
+
+/* CCS skin uses native theme variables so editors keep their standard controls. */
+html:not(.dark) #statamic {
+    --theme-color-primary: #255b3e;
+    --theme-color-success: #337b50;
+    --theme-color-body-bg: #f5f7f0;
+    --theme-color-body-border: #e0e6d7;
+    --theme-color-content-bg: #fffefa;
+    --theme-color-content-border: #dfe5d6;
+    --theme-color-global-header-bg: #fffefa;
+    --theme-color-progress-bar: #d5a52d;
+    --theme-color-focus-outline: #3b7953;
+    --theme-color-ui-accent-bg: #edf3e5;
+    --theme-color-ui-accent-text: #255b3e;
+}
+.cms-home {
+    max-width: 1240px;
+    padding: 16px 10px 40px;
+}
+.cms-home-header {
+    padding: 30px;
+    border-radius: 18px;
+    background: linear-gradient(115deg, #fff0bf, #f0f5e5);
+    border: 1px solid #e5dfc5;
+}
+.cms-home h1 {
+    font-size: clamp(27px, 3vw, 36px);
+    letter-spacing: -0.045em;
+}
+.cms-home .cms-home-eyebrow {
+    color: #7a652f;
+    letter-spacing: 0.12em;
+}
+.cms-home .cms-home-header p {
+    font-size: 13px;
+    line-height: 1.7;
+}
+.cms-home .cms-home-website {
+    min-height: 44px;
+    border-radius: 10px;
+    background: #fffefa;
+}
+.cms-home-stats {
+    gap: 16px;
+    margin-block: 24px 36px;
+}
+.cms-home-stats > * {
+    background: #fffefa;
+    border-radius: 14px;
+    box-shadow: 0 5px 22px #254b3505;
+    padding: 24px;
+}
+.cms-home-stats > :first-child {
+    border-top-color: #d5ad3d;
+}
+.cms-home-stats strong {
+    font-size: 36px;
+    margin-block: 12px;
+    letter-spacing: -0.04em;
+}
+.cms-home-stats span {
+    font-size: 13px;
+}
+.cms-home-section h2 {
+    color: #264d36;
+    letter-spacing: -0.02em;
+}
+.cms-content-links {
+    column-gap: 28px;
+}
+.cms-content-links a {
+    padding: 18px 12px;
+    border-radius: 8px;
+    min-height: 64px;
+}
+.cms-content-links strong {
+    font-size: 14px;
+}
+.cms-content-links div > span {
+    font-size: 12px;
+    line-height: 1.6;
+}
+.cms-student-links a {
+    padding: 22px;
+    border-radius: 14px;
+    background: #f5f8ee;
+    border-color: #e0e7d5;
+}
+.cms-student-links strong {
+    font-size: 13px;
+}
+.cms-recent {
+    margin-top: 32px;
+}
+.cms-recent li {
+    padding-block: 16px;
+}
+.cms-entry-state {
+    border-radius: 20px;
+    padding: 5px 10px;
+}
+#statamic .ccs-cms {
+    padding: 24px;
+    border: 1px solid #e0e6d7;
+    border-radius: 16px;
+    background: #fffefa;
+}
+#statamic .ccs-cms h1 {
+    color: #254b35;
+    letter-spacing: -0.035em;
+}
+#statamic .ccs-cms-card {
+    border-radius: 12px;
+    background: #f7f9f1;
+    border-color: #dfe6d5;
+}
+#statamic .ccs-cms-table {
+    position: relative;
+    max-width: 100%;
+    border: 1px solid #e3e8da;
+    border-radius: 10px;
+}
+#statamic .ccs-cms th {
+    background: #f2f6e9;
+    color: #607253;
+}
+#statamic
+    .ccs-cms
+    :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+    border-radius: 8px;
+    min-height: 44px;
+    background: #fff;
+    border-color: #d8e0ce;
+}
+#statamic .ccs-cms :is(input, select, textarea):focus-visible {
+    outline: 2px solid #5e885f;
+    outline-offset: 2px;
+}
+@media (max-width: 700px) {
+    .cms-home {
+        padding-inline: 0;
+    }
+    .cms-home-header {
+        padding: 24px 18px;
+        border-radius: 14px;
+    }
+    .cms-home-stats {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+    .cms-home-stats > * {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        padding: 18px;
+    }
+    .cms-home-stats strong {
+        font-size: 30px;
+        margin: 0;
+    }
+    .cms-home .cms-home-stats small {
+        grid-column: 1 / -1;
+        font-size: 11px;
+        margin-top: 6px;
+    }
+    .cms-home-stats span {
+        font-size: 13px;
+    }
+    .cms-home-identity {
+        align-items: flex-start;
+    }
+    .cms-home-identity > div {
+        min-width: 0;
+    }
+    .cms-home h1 {
+        overflow-wrap: anywhere;
+    }
+    .cms-content-links a {
+        padding-inline: 4px;
+    }
+    .cms-student-links a {
+        min-height: 80px;
+    }
+    #statamic .ccs-cms {
+        padding: 20px 14px;
+    }
+    #statamic .ccs-cms :is(input, select, textarea) {
+        font-size: 16px;
+    }
+}
+#statamic .ccs-cms-nav {
+    gap: 8px;
+    align-items: center;
+}
+#statamic .ccs-cms-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 9px 14px;
+    border-radius: 8px;
+    text-decoration: none;
+    background: #f3f6ec;
+    color: #486044;
+    font-size: 13px;
+}
+#statamic .ccs-cms-nav a[aria-current] {
+    background: #255b3e;
+    color: #fff;
+}
+#statamic .ccs-cms-nav a:hover {
+    box-shadow: inset 0 0 0 1px #b6c8a7;
+}
+#statamic .ccs-cms-search {
+    flex-wrap: wrap;
+    max-width: none;
+    align-items: end;
+}
+#statamic .ccs-cms-search > input {
+    flex: 1 1 200px;
+    width: auto;
+    min-width: 0;
+}
+#statamic .ccs-cms-search > label {
+    flex: 1 1 120px;
+    min-width: 0;
+    margin: 0;
+}
+#statamic .ccs-cms button {
+    border-radius: 8px;
+    min-height: 44px;
+}
+#statamic .ccs-cms .ccs-cms-form {
+    max-width: 760px;
+}
+#statamic .ccs-cms .fine-entry-form {
+    padding: 24px;
+    background: #f7f9f2;
+    border: 1px solid #e2e8d8;
+    border-radius: 12px;
+}
+@media (max-width: 700px) {
+    #statamic .ccs-cms-search > input {
+        flex-basis: auto;
+        width: 100%;
+    }
+    #statamic .ccs-cms-search > label {
+        flex-basis: auto;
+        width: 100%;
+    }
+    #statamic .ccs-cms .fine-entry-form {
+        padding: 18px 14px;
+    }
+}

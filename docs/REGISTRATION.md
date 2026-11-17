@@ -33,6 +33,8 @@ The previous role migration remains historical; it does not give super_admin CMS
 
 ## Email setup
 
+Native Laragon reads `.env`; Docker reads `.env.docker`. A working SMTP configuration in one does not configure the other. The message "Email verification is not available yet" means the selected mail driver cannot deliver registration email (for example, `MAIL_MAILER=log`). Configure the approved provider's `MAIL_*` settings in the environment used by the running app, keeping credentials private. Preserve the existing application key and database settings. For native Windows startup, restart `npm.cmd run dev:local` after changing mail settings. SMTP connection/authentication and actual inbox delivery must be verified separately; selecting `smtp` alone does not prove delivery.
+
 Configure a real sender in private `.env`. Example for an SMTP provider using port 587:
 
 ```dotenv

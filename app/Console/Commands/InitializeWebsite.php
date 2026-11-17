@@ -30,6 +30,13 @@ class InitializeWebsite extends Command
             }
             AssetContainer::find('ccs_media')->contents()->add($path)->save();
         }
+        foreach (['ccs-campus-emblems', 'ccs-campus-aerial'] as $campusName) {
+            $campusPath = 'identity/'.$campusName.'.png';
+            if (! Storage::disk('editorial')->exists($campusPath)) {
+                Storage::disk('editorial')->put($campusPath, file_get_contents(public_path('assets/images/'.$campusName.'.png')));
+            }
+            AssetContainer::find('ccs_media')->contents()->add($campusPath)->save();
+        }
         $marker = rtrim(config('ccs_content.collections_path'), '/\\').'/.website-initialized';
         $this->initializeResearchExtension();
         foreach (glob(resource_path('officers/*.png')) as $source) {

@@ -18,6 +18,8 @@
         <div class="ccs-cms-card">Students with unpaid fines<strong>{{ $summary['unpaid_students'] }}</strong></div>
         <div class="ccs-cms-card">Collected<strong>{{ $peso($summary['paid_total']) }}</strong></div>
     </div>
+    @include('administration.fine-payment-overview')
+    <p><a href="{{ $administrationRoute('utilities.student-fines.export', request()->only(['q', 'status', 'year_level', 'section']) + ['report' => 'fines']) }}">Export fine records CSV</a> <small>All matching records, across all pages.</small></p>
     <nav class="ccs-cms-nav" aria-label="Fine status">
         <a href="{{ $administrationRoute('utilities.student-fines', array_filter(['year_level' => request('year_level'), 'section' => request('section'), 'q' => $search])) }}" @if($status === '') aria-current="page" @endif>All</a>
         @foreach(['unpaid', 'paid', 'waived'] as $value)<a href="{{ $administrationRoute('utilities.student-fines', array_filter(['status' => $value, 'year_level' => request('year_level'), 'section' => request('section'), 'q' => $search])) }}" @if($status === $value) aria-current="page" @endif>{{ ucfirst($value) }}</a>@endforeach

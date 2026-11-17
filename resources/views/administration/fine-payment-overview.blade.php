@@ -1,0 +1,46 @@
+@once
+<link rel="stylesheet" href="{{ asset('assets/css/fine-payment-overview.css') }}?v={{ filemtime(public_path('assets/css/fine-payment-overview.css')) }}">
+@endonce
+@php
+    $isHomeroom = auth()->user()->role === 'homeroom_treasurer';
+    $paymentLabels = ['unpaid' => 'Unpaid', 'paid' => 'Paid in full', 'waived' => 'Waived only', 'no_fines' => 'No fines'];
+@endphp
+<section class="fine-payment-overview" aria-labelledby="payment-overview-title">
+    <header class="fines-panel-heading"><div><p class="fines-eyebrow">Current semester · Student overview</p><h2 id="payment-overview-title">Who still needs to pay?</h2><p>{{ $isHomeroom ? 'Your assigned section only. Unpaid students appear first.' : 'Unpaid students appear first. Compare payment progress across all authorized sections.' }}</p></div></header>
+    <div class="payment-stat-grid" aria-label="Student payment totals">
+        <div class="payment-stat payment-stat-unpaid"><span>Unpaid students</span><strong>{{ number_format($paymentTotals->unpaid ?? 0) }}</strong><small>At least one unpaid fine</small></div>
+        <div class="payment-stat payment-stat-paid"><span>Paid in full</span><strong>{{ number_format($paymentTotals->paid ?? 0) }}</strong><small>Paid fines and no unpaid fines</small></div>
+        <div class="payment-stat"><span>No fines</span><strong>{{ number_format($paymentTotals->no_fines ?? 0) }}</strong><small>No current fines recorded</small></div>
+        <div class="payment-stat"><span>Waived only</span><strong>{{ number_format($paymentTotals->waived ?? 0) }}</strong><small>No payment required</small></div>
+    </div>
+    <p class="payment-definition">Student counts, not fine counts. A student with paid and unpaid fines is counted as unpaid. Previous-semester fines are excluded.</p>
+    <section class="payment-student-panel" aria-labelledby="payment-roster-title">
+        <div class="payment-subheading"><div><h3 id="payment-roster-title">Student payment list</h3><p>{{ $isHomeroom ? 'All students in your assigned section, with unpaid students first.' : 'Filter by payment status, year or section to see the students behind each total.' }}</p></div><div class="payment-list-actions"><strong>{{ number_format($paymentRoster->total()) }} students</strong><a class="payment-export-link" href="{{ $administrationRoute('utilities.student-fines.export', array_merge(request()->only(['q', 'year_level', 'section']), ['report' => 'students', 'payment_status' => $paymentStatus])) }}">Export student payments CSV</a></div></div>
+        <p class="payment-definition">CSV includes all matching students across all pages, within your authorized scope.</p>
+        @unless($isHomeroom)
+        <form method="get" action="{{ $administrationRoute('utilities.student-fines') }}#payment-roster-title" class="payment-roster-filters" role="search">
+            <label class="fine-filter">Payment status<select name="payment_status" aria-label="Filter students by payment status"><option value="" @selected($paymentStatus === '')>All students</option>@foreach($paymentLabels as $paymentValue => $paymentLabel)<option value="{{ $paymentValue }}" @selected($paymentStatus === $paymentValue)>{{ $paymentLabel }}</option>@endforeach</select></label>
+            <label class="fine-filter">Year level<select name="year_level" aria-label="Payment list year level"><option value="">All years</option>@foreach(range(1, 4) as $year)<option value="{{ $year }}" @selected(request('year_level') == $year)>Year {{ $year }}</option>@endforeach</select></label>
+            <label class="fine-filter">Section<select name="section" aria-label="Payment list section"><option value="">All sections</option>@foreach($fineSections as $classSection)<option value="{{ $classSection }}" @selected(request('section') === $classSection)>{{ $classSection }}</option>@endforeach</select></label>
+            <label class="fine-filter">Student name or ID<input type="search" name="q" value="{{ $search }}" maxlength="120" aria-label="Search student payments" placeholder="Name or student ID"></label>
+            <button type="submit" class="fine-filter-submit">Show students</button><a href="{{ $administrationRoute('utilities.student-fines') }}#payment-roster-title">Reset</a>
+        </form>
+        @endunless
+        <div class="payment-table-wrap" role="region" aria-label="Student payment list, scroll horizontally for all columns" tabindex="0"><table class="payment-table"><caption class="sr-only">One row per student, current semester only</caption><thead><tr><th scope="col">Student</th><th scope="col">Year / section</th><th scope="col">Payment status</th><th scope="col">Outstanding</th><th scope="col">Collected</th></tr></thead><tbody>
+            @forelse($paymentRoster as $paymentStudent)<tr><td class="fine-person"><strong>{{ $paymentStudent->name }}</strong><span class="fine-student-number">{{ $paymentStudent->student_number }}</span></td><td>Year {{ $paymentStudent->year_level ?? '—' }}<small>{{ $paymentStudent->section ?: 'Unassigned' }}</small></td><td><span class="fine-badge fine-badge-{{ $paymentStudent->payment_status }}">{{ $paymentLabels[$paymentStudent->payment_status] }}</span></td><td class="fine-money">{{ $peso($paymentStudent->outstanding) }}</td><td class="fine-money">{{ $peso($paymentStudent->collected) }}</td></tr>@empty<tr><td colspan="5">No students match this payment view.</td></tr>@endforelse
+        </tbody></table></div>
+        <nav class="fines-pagination" aria-label="Student payment pagination"><span>{{ number_format($paymentRoster->total()) }} students</span><div>@if($paymentRoster->previousPageUrl())<a href="{{ $paymentRoster->previousPageUrl() }}#payment-roster-title" rel="prev">Previous students</a>@endif<span>Page {{ $paymentRoster->currentPage() }} of {{ $paymentRoster->lastPage() }}</span>@if($paymentRoster->nextPageUrl())<a href="{{ $paymentRoster->nextPageUrl() }}#payment-roster-title" rel="next">Next students</a>@endif</div></nav>
+    </section>
+    <section class="payment-section-panel" aria-labelledby="payment-sections-title">
+        <div class="payment-subheading"><h3 id="payment-sections-title">{{ $isHomeroom ? 'Your section at a glance' : 'Payment progress per section' }}</h3><span>{{ number_format($paymentTotals->students ?? 0) }} students in authorized scope</span></div>
+        <div class="payment-table-wrap" role="region" aria-label="Section payment breakdown, scroll horizontally for all columns" tabindex="0">
+            <table class="payment-table payment-section-table"><caption class="sr-only">Current student payment totals by year and exact section, independent of roster filters</caption><thead><tr><th scope="col">Year / section</th><th scope="col">Payment distribution</th><th scope="col">Unpaid</th><th scope="col">Paid in full</th><th scope="col">No fines / waived</th><th scope="col">Outstanding</th></tr></thead><tbody>
+            @forelse($paymentSections as $paymentSection)
+                @php($sectionParameters = array_filter(['year_level' => $paymentSection->year_level, 'section' => $paymentSection->section], fn ($value) => $value !== null && $value !== ''))
+                <tr><th scope="row">Year {{ $paymentSection->year_level ?? '—' }}<small>Section {{ $paymentSection->section ?: 'Unassigned' }}</small></th><td><div class="payment-bar" role="img" aria-label="{{ $paymentSection->unpaid }} unpaid, {{ $paymentSection->paid }} paid in full, {{ $paymentSection->no_fines }} with no fines, {{ $paymentSection->waived }} waived only"><span class="payment-bar-unpaid" style="width: {{ 100 * $paymentSection->unpaid / max(1, $paymentSection->students) }}%"></span><span class="payment-bar-paid" style="width: {{ 100 * $paymentSection->paid / max(1, $paymentSection->students) }}%"></span><span class="payment-bar-clear" style="width: {{ 100 * ($paymentSection->no_fines + $paymentSection->waived) / max(1, $paymentSection->students) }}%"></span></div><small>{{ $paymentSection->students }} students</small></td><td>@if(!$isHomeroom && $paymentSection->section && $paymentSection->year_level)<a href="{{ $administrationRoute('utilities.student-fines', $sectionParameters + ['payment_status' => 'unpaid']) }}#payment-roster-title">{{ $paymentSection->unpaid }} unpaid</a>@else{{ $paymentSection->unpaid }} unpaid @endif</td><td>@if(!$isHomeroom && $paymentSection->section && $paymentSection->year_level)<a href="{{ $administrationRoute('utilities.student-fines', $sectionParameters + ['payment_status' => 'paid']) }}#payment-roster-title">{{ $paymentSection->paid }} paid</a>@else{{ $paymentSection->paid }} paid @endif</td><td>{{ $paymentSection->no_fines }} no fines<small>{{ $paymentSection->waived }} waived</small></td><td class="fine-money">{{ $peso($paymentSection->outstanding) }}</td></tr>
+            @empty<tr><td colspan="6">No students in your authorized scope.</td></tr>@endforelse
+            </tbody></table>
+        </div>
+        <p class="payment-legend"><span><i class="payment-bar-unpaid" aria-hidden="true"></i>Unpaid</span><span><i class="payment-bar-paid" aria-hidden="true"></i>Paid in full</span><span><i class="payment-bar-clear" aria-hidden="true"></i>No fines / waived</span></p>
+    </section>
+</section>

@@ -4,6 +4,7 @@
     "type": "module",
     "scripts": {
         "dev": "vite --host 127.0.0.1",
+        "dev:local": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/dev-local.ps1",
         "build": "tsc --noEmit && vite build",
         "types": "tsc --noEmit",
         "test:browser": "playwright test",

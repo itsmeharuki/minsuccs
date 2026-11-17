@@ -32,6 +32,7 @@ class SuperAdminController
             'utilities.student-approvals' => 'super-admin.approvals',
             'utilities.student-approvals.review' => 'super-admin.approvals.review',
             'utilities.student-fines' => 'super-admin.fines',
+            'utilities.student-fines.export' => 'super-admin.fines.export',
             'utilities.student-fines.store' => 'super-admin.fines.store',
             'utilities.student-fines.update' => 'super-admin.fines.update',
             'utilities.administrator-accounts' => 'super-admin.accounts',

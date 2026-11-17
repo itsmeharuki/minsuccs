@@ -11,6 +11,7 @@
         </div>
     @endif
     <nav class="ccs-cms-nav" aria-label="Fine periods"><a href="{{ $administrationRoute('utilities.student-fines') }}">Current fines</a><a href="{{ $administrationRoute('utilities.student-fines', ['view' => 'history']) }}" aria-current="page">Previous semesters</a><a href="{{ $administrationRoute('utilities.student-fines', ['view' => 'activity']) }}">Movement history</a></nav>
+    <p><a href="{{ $administrationRoute('utilities.student-fines.export', request()->only(['q', 'status', 'year_level', 'section', 'semester']) + ['report' => 'fines', 'view' => 'history']) }}">Export fine records CSV</a> <small>All matching archived records.</small></p>
     <form method="get" action="{{ $administrationRoute('utilities.student-fines') }}" class="ccs-cms-search">
         <input type="hidden" name="view" value="history">
         <input type="search" name="q" aria-label="Search fine history" value="{{ $search }}" placeholder="Name, student number or violation" maxlength="120">

@@ -1,8 +1,9 @@
-import { Head, Link } from "@inertiajs/react";
+import { Head, Link, usePage } from "@inertiajs/react";
 import { ArrowUpRight, CalendarDays, MapPin } from "lucide-react";
 import PublicLayout from "@/layouts/PublicLayout";
 import { ContentPager, Empty, SearchBox, date } from "@/components/shared";
-import type { Content, ContentList } from "@/types";
+import type { Content, ContentList, Shared } from "@/types";
+import { ContentOutlines, ImageOutline } from "@/components/ContentOutlines";
 
 export default function ResearchExtension({
     records,
@@ -14,11 +15,15 @@ export default function ResearchExtension({
     introPage: Content | null;
 }) {
     const title = introPage?.title || "Research & Extension";
+    const { site } = usePage<Shared>().props;
     return (
         <PublicLayout>
             <Head title={title} />
             <section className="research-introduction">
                 <div className="container-page">
+                    <p className="public-eyebrow">
+                        {site.branding.collegeName}
+                    </p>
                     <h1>{title}</h1>
                     {introPage?.summary && <p>{introPage.summary}</p>}
                     {introPage?.body && (
@@ -54,7 +59,7 @@ export default function ResearchExtension({
                                     prefetch
                                     className="research-activity-card"
                                 >
-                                    {record.image && (
+                                    {record.image ? (
                                         <div className="research-activity-photo">
                                             <img
                                                 src={record.image.url}
@@ -68,6 +73,10 @@ export default function ResearchExtension({
                                                 loading="lazy"
                                                 decoding="async"
                                             />
+                                        </div>
+                                    ) : (
+                                        <div className="research-activity-photo">
+                                            <ImageOutline label="Activity image not yet provided" />
                                         </div>
                                     )}
                                     <div className="research-activity-copy">
@@ -117,6 +126,8 @@ export default function ResearchExtension({
                             </li>
                         ))}
                     </ul>
+                ) : !search ? (
+                    <ContentOutlines kind="research-extension" />
                 ) : (
                     <Empty
                         kind="research-extension"

@@ -1,0 +1,294 @@
+.fine-payment-overview {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    margin: 24px 0;
+    padding: 24px;
+    border: 1px solid #dce6da;
+    border-radius: 20px;
+    background: #fff;
+    color: #23392d;
+    box-shadow: 0 8px 28px #244b3510;
+}
+.fine-payment-overview h2 {
+    font-size: clamp(1.35rem, 3vw, 1.8rem);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+}
+.fine-payment-overview h3 {
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+.fine-payment-overview p {
+    line-height: 1.65;
+}
+.payment-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin: 20px 0 12px;
+}
+.payment-stat {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 18px;
+    border-radius: 14px;
+    background: #f6f8f2;
+    border: 1px solid #e2e8d9;
+}
+.payment-stat > span {
+    font-size: 0.8rem;
+    font-weight: 650;
+}
+.payment-stat > strong {
+    font-size: 2rem;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+}
+.payment-stat small,
+.payment-definition,
+.payment-subheading p,
+.payment-subheading > span {
+    font-size: 0.76rem;
+    color: #5b6b60;
+}
+.payment-stat-unpaid {
+    background: #fff5e7;
+    border-color: #f1dbb7;
+    color: #824b12;
+}
+.payment-stat-paid {
+    background: #edf7ef;
+    border-color: #cfe4d1;
+    color: #285b39;
+}
+.payment-section-panel,
+.payment-student-panel {
+    margin-top: 26px;
+    min-width: 0;
+    border-top: 1px solid #e2e8dc;
+    padding-top: 22px;
+}
+.payment-subheading {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+}
+.payment-subheading > strong {
+    font-size: 0.8rem;
+    background: #f1f5e9;
+    padding: 6px 10px;
+    border-radius: 20px;
+}
+.payment-list-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.8rem;
+}
+.fine-payment-overview .payment-export-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 10px 14px;
+    border: 1px solid #c9d8c6;
+    border-radius: 9px;
+    background: #f5f8f0;
+    color: #285b39;
+    font-weight: 650;
+    text-decoration: none;
+}
+.payment-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid #e0e7dc;
+    border-radius: 12px;
+}
+.fine-payment-overview table {
+    width: 100%;
+    min-width: 660px;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 0.8rem;
+}
+.fine-payment-overview table th,
+.fine-payment-overview table td {
+    padding: 14px 16px;
+    border-bottom: 1px solid #e7ece3;
+    vertical-align: middle;
+}
+.fine-payment-overview table thead {
+    background: #f6f8f2;
+    font-size: 0.72rem;
+    color: #52634e;
+}
+.fine-payment-overview table th {
+    font-weight: 650;
+}
+.fine-payment-overview table small {
+    display: block;
+    margin-top: 4px;
+    font-size: 0.72rem;
+    color: #61715d;
+}
+.fine-payment-overview table a {
+    color: #275f40;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+.payment-bar {
+    display: flex;
+    width: 170px;
+    height: 10px;
+    border-radius: 6px;
+    overflow: hidden;
+    background: #dce5d6;
+}
+.payment-bar > span {
+    display: block;
+    height: 100%;
+}
+.payment-bar-unpaid {
+    background: #c77a23;
+}
+.payment-bar-paid {
+    background: #32805a;
+}
+.payment-bar-clear {
+    background: #c5d2b9;
+}
+.payment-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 12px;
+    color: #53624e;
+    font-size: 0.72rem;
+}
+.payment-legend > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.payment-legend i {
+    display: block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+}
+.payment-roster-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: end;
+    margin-bottom: 18px;
+}
+.payment-roster-filters .fine-filter {
+    display: flex;
+    flex: 1 1 140px;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    font-size: 0.76rem;
+    font-weight: 600;
+}
+.payment-roster-filters input,
+.payment-roster-filters select {
+    width: 100%;
+    min-height: 44px;
+    border: 1px solid #ccd8c7;
+    border-radius: 9px;
+    padding: 9px 12px;
+    background: #fff;
+    color: #243a2d;
+    font: inherit;
+}
+.payment-roster-filters button {
+    min-height: 44px;
+    border: 0;
+    border-radius: 9px;
+    background: #285c3e;
+    color: #fff;
+    padding: 10px 18px;
+    font-size: 0.8rem;
+    font-weight: 650;
+    cursor: pointer;
+}
+.payment-roster-filters > a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: #315b3e;
+    font-size: 0.8rem;
+}
+.fine-payment-overview :is(a, button, input, select, [tabindex]):focus-visible {
+    outline: 3px solid #d7ac39;
+    outline-offset: 3px;
+}
+.fine-payment-overview .fine-badge-no_fines {
+    background: #eef2e8;
+    color: #4d6247;
+}
+.fine-payment-overview .fine-badge {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 0.72rem;
+    font-weight: 650;
+    white-space: nowrap;
+}
+.fine-payment-overview .fine-badge-unpaid {
+    color: #824b12;
+    background: #fff0d8;
+}
+.fine-payment-overview .fine-badge-paid {
+    color: #285b39;
+    background: #e5f3e8;
+}
+.fine-payment-overview .fine-student-number {
+    display: block;
+    margin-top: 4px;
+    font-size: 0.72rem;
+    color: #61715d;
+}
+.fine-payment-overview .fine-money {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+.fine-payment-overview .fine-badge-waived {
+    background: #edf0fa;
+    color: #545b83;
+}
+.fine-payment-overview [id] {
+    scroll-margin-top: 90px;
+}
+@media (max-width: 900px) {
+    .payment-stat-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+@media (max-width: 480px) {
+    .fine-payment-overview {
+        padding: 16px 12px;
+        border-radius: 14px;
+    }
+    .payment-stat-grid {
+        gap: 8px;
+    }
+    .payment-stat {
+        padding: 12px;
+    }
+    .payment-stat > strong {
+        font-size: 1.6rem;
+    }
+    .payment-roster-filters .fine-filter,
+    .payment-roster-filters button {
+        flex-basis: 100%;
+    }
+}

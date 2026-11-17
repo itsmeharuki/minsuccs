@@ -1,6 +1,7 @@
 import { Link, useForm } from "@inertiajs/react";
 import { useState } from "react";
 import StudentConfirmation from "@/components/student/StudentConfirmation";
+import { ImageOutline } from "@/components/ContentOutlines";
 import {
     CalendarDays,
     BookOpen,
@@ -228,6 +229,7 @@ export function ContentCards({
     emptyTitle,
     emptyText,
     emptyKind,
+    outlineMissingMedia = false,
 }: {
     records: ContentList;
     prefix?: string;
@@ -235,6 +237,7 @@ export function ContentCards({
     emptyTitle?: string;
     emptyText?: string;
     emptyKind?: string;
+    outlineMissingMedia?: boolean;
 }) {
     if (!records.items.length)
         return (
@@ -310,7 +313,7 @@ export function ContentCards({
                     prefetch
                     className="content-card group flex flex-col gap-2 border-t-2 border-border py-5 transition-colors hover:border-ccs-yellow"
                 >
-                    {record.image && (
+                    {record.image ? (
                         <img
                             src={record.image.url}
                             alt={record.image.alt}
@@ -325,7 +328,9 @@ export function ContentCards({
                                     : "aspect-[16/10]",
                             )}
                         />
-                    )}
+                    ) : outlineMissingMedia ? (
+                        <ImageOutline />
+                    ) : null}
                     <span className="text-xs font-medium text-muted-foreground">
                         {record.kind === "faculty"
                             ? record.position || labels[record.kind]
@@ -464,7 +469,9 @@ export function SearchBox({
 }
 export function Article({ record }: { record: Content }) {
     return (
-        <article className="max-w-3xl">
+        <article
+            className={`public-article public-article-${record.kind} max-w-3xl`}
+        >
             <p className="text-sm text-muted-foreground">
                 <span className="font-semibold text-ccs-green">
                     {record.activityType === "research"
@@ -504,12 +511,10 @@ export function Article({ record }: { record: Content }) {
                             height={record.image.height ?? 800}
                             decoding="async"
                             className={cn(
-                                "w-full rounded-lg object-cover",
+                                "w-full rounded-lg",
                                 record.kind === "faculty"
-                                    ? "aspect-[4/5] object-top"
-                                    : record.kind === "research-extension"
-                                      ? "h-auto object-contain"
-                                      : "max-h-[32rem]",
+                                    ? "aspect-[4/5] object-contain object-top"
+                                    : "h-auto object-contain",
                             )}
                         />
                         {record.image.caption && (

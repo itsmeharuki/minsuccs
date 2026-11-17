@@ -38,6 +38,7 @@ export default function PublicLayout({
     const footerLinks = site.footer.groups;
     const path = usePage().url.split("?")[0];
     const isOfficersPage = path === "/its-officers";
+    const hasCampusBackdrop = path === "/about" || path.startsWith("/faculty");
     const portal = auth.user?.homePath ?? "/login";
     const active = (href: string) =>
         href === "/" ? path === "/" : path.startsWith(href);
@@ -201,9 +202,16 @@ export default function PublicLayout({
                 id="main"
                 className={cn(
                     "min-w-0 flex-1",
+                    hasCampusBackdrop && "public-campus-page",
+                    path === "/about" && "public-about-page",
                     isOfficersPage && "flex flex-col [&>.its-officers]:flex-1",
                 )}
             >
+                {hasCampusBackdrop && site.branding.campusImage && (
+                    <div className="public-campus-backdrop" aria-hidden="true">
+                        <img src={site.branding.campusImage.url} alt="" />
+                    </div>
+                )}
                 {children}
             </main>
             <footer

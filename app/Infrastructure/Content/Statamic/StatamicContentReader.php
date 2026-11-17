@@ -47,16 +47,16 @@ final class StatamicContentReader implements AnnouncementReader, EventReader, Me
         return $entry ? $this->data($entry) : null;
     }
 
-    private function paginate($query, int $page): array
+    private function paginate($query, int $page, int $perPage = 9): array
     {
-        $records = $query->paginate(9, ['*'], 'page', max(1, $page));
+        $records = $query->paginate($perPage, ['*'], 'page', max(1, $page));
 
         return ['items' => $records->getCollection()->map(fn ($e) => $this->data($e))->values()->all(), 'page' => $records->currentPage(), 'lastPage' => $records->lastPage(), 'total' => $records->total()];
     }
 
     public function listing(string $kind, string $audience = 'public', string $search = '', int $page = 1): array
     {
-        return $this->paginate($this->visible($kind, $audience)->when($search, fn ($q) => $q->where(fn ($q) => $q->where('title', 'like', '%'.$search.'%')->orWhere('summary', 'like', '%'.$search.'%')))->orderBy('released_at', 'desc')->orderBy('id'), $page);
+        return $this->paginate($this->visible($kind, $audience)->when($search, fn ($q) => $q->where(fn ($q) => $q->where('title', 'like', '%'.$search.'%')->orWhere('summary', 'like', '%'.$search.'%')))->orderBy('released_at', 'desc')->orderBy('id'), $page, $kind === 'faculty' ? 12 : 9);
     }
 
     public function announcements(string $audience = 'public', int $page = 1): array

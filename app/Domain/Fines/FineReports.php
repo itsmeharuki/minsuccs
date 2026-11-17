@@ -3,6 +3,7 @@
 namespace App\Domain\Fines;
 
 use App\Services\Fines\ResetFines;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -28,8 +29,7 @@ final class FineReports
 
     public function page(Request $request): array
     {
-        $this->authorize();
-        $request->validate(['q' => 'nullable|string|max:120', 'status' => 'nullable|in:unpaid,paid,waived', 'edit' => 'nullable|integer', 'view' => 'nullable|in:current,history,activity', 'semester' => 'nullable|integer|min:1', 'year_level' => 'nullable|integer|between:1,4', 'section' => 'nullable|string|max:40', 'fine_id' => 'nullable|integer|min:1', 'movement' => 'nullable|in:fine.created,fine.updated,fine.archived']);
+        $this->validateRequest($request);
         $history = $request->input('view') === 'history';
         $scopedStudents = app(FineAccess::class)->students(auth()->user())
             ->when($request->filled('year_level'), fn ($q) => $q->where('students.year_level', $request->integer('year_level')))
@@ -50,19 +50,10 @@ final class FineReports
             ->where(fn ($q) => $q->whereNull('metadata->before->student_id')->orWhereIn('metadata->before->student_id', app(FineAccess::class)->students(auth()->user())->select('students.id')))
             ->when($request->filled('q'), fn ($q) => $q->whereIn('audit_logs.subject_id', app(FineAccess::class)->fines(auth()->user())->whereHas('student', fn ($q) => $q->where('student_number', 'like', '%'.$request->q.'%')->orWhereHas('user', fn ($q) => $q->where('name', 'like', '%'.$request->q.'%')))->select('fines.id')))
             ->orderByDesc('audit_logs.id')->select('audit_logs.*', 'actors.name as actor_name', 'owners.student_number', 'student_users.name as student_name')->paginate(20)->withQueryString() : null;
-        $fines = app(FineAccess::class)->fines(auth()->user())->join('students', 'students.id', '=', 'fines.student_id')->join('users', 'users.id', '=', 'students.user_id')
-            ->whereIn('students.id', (clone $scopedStudents)->select('students.id'))
-            ->leftJoin('fine_resets', 'fine_resets.id', '=', 'fines.fine_reset_id')
-            ->when($history, fn ($q) => $q->whereNotNull('fines.fine_reset_id'), fn ($q) => $q->whereNull('fines.fine_reset_id'))
-            ->when($history && $request->filled('semester'), fn ($q) => $q->where('fines.fine_reset_id', $request->integer('semester')))
-            ->when($request->filled('q'), fn ($q) => $q->where(fn ($q) => $q->where('users.name', 'like', '%'.$request->q.'%')->orWhere('students.student_number', 'like', '%'.$request->q.'%')->orWhere('fines.violation', 'like', '%'.$request->q.'%')))
-            ->when($request->filled('status'), fn ($q) => $q->where('fines.status', $request->status))
-            ->orderByDesc('fines.issued_on')->orderByDesc('fines.id')
-            ->select('fines.id', 'fines.violation', 'fines.amount', 'fines.issued_on', 'fines.status', 'fines.settled_on', 'students.student_number', 'students.year_level', 'students.section', 'users.name', 'fine_resets.academic_year', 'fine_resets.semester', 'fine_resets.closed_at')
-            ->paginate(20)->withQueryString();
+        $fines = $this->recordsQuery($request)->paginate(20)->withQueryString();
         $editing = $request->filled('edit') ? app(FineAccess::class)->fines(auth()->user())->with('student:id,student_number')->whereNull('fine_reset_id')->findOrFail($request->integer('edit')) : null;
 
-        return [
+        return (! $history && ! $activity ? app(FinePaymentOverview::class)->page($request) : []) + [
             'fines' => $fines,
             'summary' => $this->summary(),
             'search' => $request->string('q')->toString(),
@@ -78,5 +69,28 @@ final class FineReports
             'students' => app(FineAccess::class)->students(auth()->user())->join('users', 'users.id', '=', 'students.user_id')->orderBy('students.student_number')->limit(2000)->get(['students.student_number', 'users.name']),
             'today' => now()->toDateString(),
         ];
+    }
+
+    public function validateRequest(Request $request): void
+    {
+        $this->authorize();
+        $request->validate(['q' => 'nullable|string|max:120', 'status' => 'nullable|in:unpaid,paid,waived', 'edit' => 'nullable|integer', 'view' => 'nullable|in:current,history,activity', 'semester' => 'nullable|integer|min:1', 'year_level' => 'nullable|integer|between:1,4', 'section' => 'nullable|string|max:40', 'fine_id' => 'nullable|integer|min:1', 'movement' => 'nullable|in:fine.created,fine.updated,fine.archived', 'payment_status' => 'nullable|in:unpaid,paid,waived,no_fines']);
+    }
+
+    public function recordsQuery(Request $request): Builder
+    {
+        $this->validateRequest($request);
+        $history = $request->input('view') === 'history';
+
+        return app(FineAccess::class)->fines($request->user())->join('students', 'students.id', '=', 'fines.student_id')->join('users', 'users.id', '=', 'students.user_id')
+            ->when($request->filled('year_level'), fn ($q) => $q->where('students.year_level', $request->integer('year_level')))
+            ->when($request->filled('section'), fn ($q) => $q->where('students.section', $request->input('section')))
+            ->leftJoin('fine_resets', 'fine_resets.id', '=', 'fines.fine_reset_id')
+            ->when($history, fn ($q) => $q->whereNotNull('fines.fine_reset_id'), fn ($q) => $q->whereNull('fines.fine_reset_id'))
+            ->when($history && $request->filled('semester'), fn ($q) => $q->where('fines.fine_reset_id', $request->integer('semester')))
+            ->when($request->filled('q'), fn ($q) => $q->where(fn ($q) => $q->where('users.name', 'like', '%'.$request->input('q').'%')->orWhere('students.student_number', 'like', '%'.$request->input('q').'%')->orWhere('fines.violation', 'like', '%'.$request->input('q').'%')))
+            ->when($request->filled('status'), fn ($q) => $q->where('fines.status', $request->input('status')))
+            ->orderByDesc('fines.issued_on')->orderByDesc('fines.id')
+            ->select('fines.id', 'fines.violation', 'fines.amount', 'fines.issued_on', 'fines.status', 'fines.settled_on', 'students.student_number', 'students.year_level', 'students.section', 'users.name', 'fine_resets.academic_year', 'fine_resets.semester', 'fine_resets.closed_at');
     }
 }

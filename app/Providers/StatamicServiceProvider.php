@@ -7,6 +7,7 @@ use App\Domain\Fines\FineReports;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CmsFineController;
 use App\Http\Controllers\CmsStudentApprovalController;
+use App\Http\Controllers\FineCsvController;
 use App\Http\Middleware\RequireCmsAdministrator;
 use App\Infrastructure\Content\Statamic\CmsAccount;
 use App\Infrastructure\Content\Statamic\CmsUser;
@@ -111,6 +112,7 @@ class StatamicServiceProvider extends ServiceProvider
             Utility::register('account_security')->title('Account settings')->description('Update your administrator password.')->view('administration.account', fn () => $links())->routes(fn ($router) => $router->put('password', [AuthController::class, 'password'])->middleware('throttle:5,1')->name('password'));
             Utility::register('student_approvals')->title('Student approvals')->description('Review email-verified student registrations.')->view('administration.approvals', fn ($request) => [...app(AdministrationQueries::class)->approvals($request), ...$links()])->routes(fn ($router) => $router->post('{id}/review', [CmsStudentApprovalController::class, 'update'])->whereNumber('id')->middleware('throttle:30,1')->name('review'));
             Utility::register('student_fines')->title('Student fines')->description('Record student fines and mark them paid or waived.')->view('administration.fines', fn ($request) => [...app(FineReports::class)->page($request), ...$links()])->routes(function ($router) {
+                $router->get('export', FineCsvController::class)->name('export');
                 $router->post('/', [CmsFineController::class, 'store'])->middleware('throttle:30,1')->name('store');
                 $router->post('reset', [CmsFineController::class, 'reset'])->middleware('throttle:5,1,fine-reset:')->name('reset');
                 $router->put('{id}', [CmsFineController::class, 'update'])->whereNumber('id')->middleware('throttle:30,1')->name('update');

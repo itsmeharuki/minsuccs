@@ -35,7 +35,7 @@ export default function DeanMessage() {
                 >
                     {dean.heading}
                 </h2>
-                <div className="prose-plain mt-5 text-[1.05rem] leading-relaxed">
+                <div className="prose-plain mt-5 whitespace-pre-line text-[1.05rem] leading-relaxed">
                     {dean.message}
                 </div>
             </div>
