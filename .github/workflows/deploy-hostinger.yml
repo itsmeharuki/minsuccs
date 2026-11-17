@@ -100,11 +100,12 @@ jobs:
           printf '%s\n' "$DEPLOY_KEY" > "$HOME/.ssh/hostinger_deploy"
           chmod 600 "$HOME/.ssh/hostinger_deploy"
           cp docs/deployment/hostinger_known_hosts "$HOME/.ssh/hostinger_known_hosts"
-          SSH=(-i "$HOME/.ssh/hostinger_deploy" -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$HOME/.ssh/hostinger_known_hosts")
+          source deploy/hostinger/ssh-retry.sh
+          SSH=(-i "$HOME/.ssh/hostinger_deploy" -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$HOME/.ssh/hostinger_known_hosts" -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -o ControlMaster=auto -o ControlPersist=120 -o ControlPath="$HOME/.ssh/hostinger-%C")
           REMOTE=u337314102@145.79.26.70
-          ssh "${SSH[@]}" -p 65002 "$REMOTE" "mkdir -p '$DEPLOY_ROOT/incoming' && chmod 711 '$DEPLOY_ROOT' && chmod 700 '$DEPLOY_ROOT/incoming'"
-          scp "${SSH[@]}" -P 65002 release.tar.gz "$REMOTE:$DEPLOY_ROOT/incoming/$GITHUB_SHA.tar.gz"
-          scp "${SSH[@]}" -P 65002 deploy/hostinger/deploy.sh "$REMOTE:$DEPLOY_ROOT/incoming/deploy.sh"
+          retry_ssh_transfer 'Prepare upload directory' ssh "${SSH[@]}" -p 65002 "$REMOTE" "mkdir -p '$DEPLOY_ROOT/incoming' && chmod 711 '$DEPLOY_ROOT' && chmod 700 '$DEPLOY_ROOT/incoming'"
+          retry_ssh_transfer 'Upload release archive' scp "${SSH[@]}" -P 65002 release.tar.gz "$REMOTE:$DEPLOY_ROOT/incoming/$GITHUB_SHA.tar.gz"
+          retry_ssh_transfer 'Upload deployment script' scp "${SSH[@]}" -P 65002 deploy/hostinger/deploy.sh "$REMOTE:$DEPLOY_ROOT/incoming/deploy.sh"
           DIGEST=$(cut -d ' ' -f 1 release.sha256)
           ssh "${SSH[@]}" -p 65002 "$REMOTE" "bash '$DEPLOY_ROOT/incoming/deploy.sh' '$DEPLOY_ROOT' '$GITHUB_SHA' '$DIGEST' '$DEPLOY_URL'"
       - name: Remove the runner's deployment key

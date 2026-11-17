@@ -4,6 +4,7 @@ namespace Tests\Unit;
 
 use Illuminate\Filesystem\Filesystem;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Process\ExecutableFinder;
 use Symfony\Component\Process\Process;
 use Symfony\Component\Yaml\Yaml;
 
@@ -120,6 +121,53 @@ class HostingerDeploymentTest extends TestCase
                 $this->assertMatchesRegularExpression('/@[a-f0-9]{40}$/', $step['uses']);
             }
         }
+    }
+
+    public function test_ssh_transfer_retries_transport_failures_with_a_limit_and_preserves_command_arguments(): void
+    {
+        $bash = is_file('C:/Program Files/Git/bin/bash.exe') ? 'C:/Program Files/Git/bin/bash.exe' : (new ExecutableFinder)->find('bash');
+        if (! $bash) {
+            $this->markTestSkipped('Bash is required for deployment transport checks.');
+        }
+        $helper = str_replace('\\', '/', dirname(__DIR__, 2).'/deploy/hostinger/ssh-retry.sh');
+        $fixture = $this->directory.'/retry-test.sh';
+        file_put_contents($fixture, <<<'BASH'
+#!/usr/bin/env bash
+set -euo pipefail
+source "$1"
+attempts=0
+delays=''
+sleep() { delays+=" $1"; }
+upload() {
+    attempts=$((attempts + 1))
+    [[ "$1" == 'path with spaces' && "$2" == 'literal $value' ]] || return 99
+    if [[ "$MODE" == recover ]] && (( attempts == 3 )); then return 0; fi
+    return "$FAILURE"
+}
+status=0
+retry_ssh_transfer 'Synthetic upload' upload 'path with spaces' 'literal $value' || status=$?
+printf '%s|%s|%s' "$attempts" "$status" "$delays"
+exit "$status"
+BASH);
+        foreach ([['recover', '255', 0, '3|0| 10 20'], ['fail', '255', 255, '4|255| 10 20 30'], ['fail', '1', 1, '1|1|']] as [$mode, $failure, $status, $expected]) {
+            $process = new Process([$bash, str_replace('\\', '/', $fixture), $helper], null, ['MODE' => $mode, 'FAILURE' => $failure]);
+            $process->run();
+            $this->assertSame($status, $process->getExitCode(), $process->getErrorOutput());
+            $this->assertSame($expected, $process->getOutput());
+        }
+    }
+
+    public function test_workflow_retries_only_preparation_and_uploads_and_keeps_host_verification(): void
+    {
+        $workflow = Yaml::parseFile(dirname(__DIR__, 2).'/.github/workflows/deploy-hostinger.yml');
+        $transfer = collect($workflow['jobs']['deploy']['steps'])->firstWhere('name', 'Transfer and deploy with pinned SSH host identity')['run'];
+        $this->assertStringContainsString('StrictHostKeyChecking=yes', $transfer);
+        $this->assertStringContainsString('IdentitiesOnly=yes', $transfer);
+        $this->assertStringContainsString('ControlMaster=auto', $transfer);
+        $this->assertStringContainsString('ConnectTimeout=20', $transfer);
+        $this->assertSame(3, substr_count($transfer, 'retry_ssh_transfer '));
+        $this->assertStringContainsString('ssh "${SSH[@]}" -p 65002 "$REMOTE" "bash ', $transfer);
+        $this->assertStringNotContainsString('retry_ssh_transfer \'Deploy', $transfer);
     }
 
     public function test_packaged_collection_definitions_sync_without_copying_entries_or_markers(): void

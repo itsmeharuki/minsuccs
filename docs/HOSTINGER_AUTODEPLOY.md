@@ -87,6 +87,14 @@ Review pending migrations before pushing: a committed migration's `up()` method 
 
 ## Operations
 
+### SSH reset during archive upload
+
+`kex_exchange_identification: read: Connection reset by peer` and `scp: Connection closed` mean that the SSH transport closed before the operation completed. The message alone does not establish why the server or network closed it. Retain the pinned host key; do not disable identity verification or replace the deployment key solely because of this error.
+
+The transfer step reuses one SSH connection when available, applies a 20-second connection timeout and sends keepalives. Repeatable directory preparation and SCP uploads retry exit 255 up to four attempts with 10/20/30-second delays; other exit codes stop immediately. Uploads replace only the incoming artifact/script, and deployment still verifies the archive checksum before activation. The final remote deployment command is invoked once, so a dropped connection cannot silently replay migrations or production activation. If that final command disconnects, inspect the active release and server deployment state before rerunning.
+
+The retry changes take effect only in a workflow run using the updated commit. Rerunning an older failed run uses its original workflow and does not pick up the repair. Push the reviewed fix to main and start a new run, or use Run workflow on the updated main.
+
 ### Brevo SMTP and school email registration (2026-11-02)
 
 Production mail credentials belong in `ccs-deploy/shared/.env`, not local `.env.docker`, the public directory, or the GitHub release. Preserve the existing application key and database settings. Back up the private environment before changing only the mail values:
